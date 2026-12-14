@@ -84,3 +84,54 @@ def prayer_room(cr, t):
         cr.new_path(); x0 = wx + 40 + i * 110
         cr.move_to(x0, wy + 40); cr.line_to(x0 + 50, wy + 40); cr.line_to(x0 - 200, VH); cr.line_to(x0 - 330, VH); cr.close_path()
         col(cr, h("FFF3D1"), 0.10 + 0.03 * math.sin(t * 0.8 + i)); cr.fill()
+
+def kitchen_table(cr, t, dusk=True):
+    wall(cr, "E9D7B8", "D2B98F")
+    # window with dusk sky
+    wx, wy = 620, 300
+    vgrad(cr, wx, wy, 360, 470, h("F2A66B") if dusk else h("BFE0F5"), h("6C5B8E") if dusk else h("E6F3FB"))
+    for i in range(4):
+        bx = wx + 15 + i * 85; bh = 90 + (i * 61) % 120
+        rect(cr, bx, wy + 470 - bh, 70, bh, h("3B3557"), 0.9)
+        for j in range(int(bh / 40)):
+            if (i + j) % 2 == 0: rect(cr, bx + 20, wy + 470 - bh + 15 + j * 40, 14, 14, h("FFD98A"))
+    rrect(cr, wx - 12, wy - 12, 384, 494, 6, h("8A6A48"), 1, False, 22)
+    line(cr, [(wx + 180, wy), (wx + 180, wy + 470)], h("8A6A48"), 12)
+    # hanging lamp
+    line(cr, [(300, 0), (300, 330)], h("3A2E28"), 6)
+    cr.new_path(); cr.move_to(220, 420); cr.line_to(380, 420); cr.line_to(340, 330); cr.line_to(260, 330); cr.close_path(); col(cr, h("C9A24A")); cr.fill()
+    glow(cr, 300, 470, 380, h("FFD98A"), 0.35)
+    # cupboard
+    rect(cr, 40, 560, 420, 300, h("B08A5E")); rect(cr, 60, 580, 180, 260, h("C29B6C")); rect(cr, 260, 580, 180, 260, h("C29B6C"))
+
+def table_front(cr, t, bills=True, laptop=True):
+    rect(cr, 0, 1500, VW, 420, h("8A5A35")); rect(cr, 0, 1490, VW, 30, h("A06C42"))
+    if bills:
+        for i, (x, r) in enumerate(((160, -0.15), (260, 0.1), (360, -0.05))):
+            cr.save(); cr.translate(x, 1600); cr.rotate(r); rect(cr, -70, -90, 140, 180, h("FFFFFF"))
+            for j in range(5): rect(cr, -50, -70 + j * 26, 100 - (j % 2) * 30, 8, h("9AA6B2"))
+            rect(cr, -50, 60, 60, 12, h("C0453A")); cr.restore()
+    if laptop:
+        cr.new_path(); cr.move_to(640, 1560); cr.line_to(1000, 1560); cr.line_to(1040, 1620); cr.line_to(600, 1620); cr.close_path()
+        col(cr, h("6E7681")); cr.fill()
+        rrect(cr, 660, 1330, 320, 230, 10, h("2A2F38")); rect(cr, 675, 1345, 290, 200, h("EEF2F6"))
+        rect(cr, 675, 1345, 290, 36, h("3B82F6"))
+
+def car_evening(cr, t):
+    vgrad(cr, 0, 0, VW, VH, h("2B3A5E"), h("6A4E72"))
+    # car park lights + block windows outside
+    for i in range(6):
+        bx = 60 + i * 170
+        rect(cr, bx, 240, 140, 640, h("1E2742"))
+        for j in range(7):
+            if (i * 3 + j) % 3: rect(cr, bx + 25, 270 + j * 85, 36, 40, h("FFD98A"), 0.9)
+            if (i + j) % 2: rect(cr, bx + 80, 270 + j * 85, 36, 40, h("FFD98A"), 0.7)
+    for i, x in enumerate((180, 620, 980)):
+        glow(cr, x, 230, 150, h("FFE7B0"), 0.5); circle_ = ellipse(cr, x, 230, 14, 14, h("FFF6D8"))
+    # windscreen frame + dashboard
+    cr.new_path(); cr.rectangle(0, 0, VW, VH); cr.move_to(70, 140); cr.line_to(1010, 140); cr.line_to(1060, 960); cr.line_to(20, 960); cr.close_path()
+    cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); col(cr, h("1A1D24")); cr.fill(); cr.set_fill_rule(cairo.FILL_RULE_WINDING)
+    rect(cr, 0, 1500, VW, 420, h("22262E"))
+    # steering wheel (in front of her)
+    cr.new_path(); cr.arc(540, 1640, 260, math.pi * 1.05, math.pi * 1.95); col(cr, h("111318")); cr.set_line_width(46); cr.stroke()
+    rearview = rrect(cr, 430, 160, 220, 60, 14, h("111318"))
