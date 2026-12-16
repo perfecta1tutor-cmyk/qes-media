@@ -130,9 +130,17 @@ class Person:
         ellipse(cr, 0, hy, hw, hh, self.skin); ellipse(cr, 0, hy, hw, hh, INK, 0.9, False, 5)
         # hair / cap / hijab front band
         if self.kind == "woman":
-            cr.new_path(); cr.arc(0, hy + 10, hw + 6, math.pi * 1.08, math.pi * 1.92)
-            cr.arc_negative(0, hy + 30, hw - 10, math.pi * 1.85, math.pi * 1.15); cr.close_path()
-            col(cr, self.hijab); cr.fill_preserve(); outline(cr, lw=4)
+            # one continuous hijab: everything above the hairline is fabric (no forehead/hair gap)
+            def edge():
+                cr.move_to(-hw - 1, hy - 4); cr.curve_to(-hw + 6, hy - 52, -62, hy - 80, 0, hy - 80)
+                cr.curve_to(62, hy - 80, hw - 6, hy - 52, hw + 1, hy - 4)
+            cr.new_path(); edge(); cr.line_to(hw + 8, hy - 8)
+            cr.curve_to(hw + 8, hy - 100, 66, hy - hh - 10, 0, hy - hh - 10)
+            cr.curve_to(-66, hy - hh - 10, -hw - 8, hy - 100, -hw - 8, hy - 8); cr.close_path()
+            col(cr, self.hijab); cr.fill()
+            cr.new_path(); edge(); outline(cr, lw=5)
+            cr.new_path(); cr.move_to(-70, hy - 92); cr.curve_to(-30, hy - 118, 40, hy - 116, 84, hy - 78)
+            col(cr, shade(self.hijab, 0.82), 0.8); cr.set_line_width(4); cr.stroke()   # soft fabric fold
         elif self.kind in ("man", "boy"):
             cr.new_path(); cr.arc(0, hy - 8, hw + 2, math.pi * 1.0, math.pi * 2.0)
             cr.curve_to(hw, hy - 40, 60, hy - 85, 0, hy - 70); cr.curve_to(-60, hy - 85, -hw, hy - 40, -hw - 2, hy - 8)
