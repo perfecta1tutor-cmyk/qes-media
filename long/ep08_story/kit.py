@@ -85,7 +85,7 @@ def hand(cr, x, y, s, skin, sleeve, flip=1, curl=0):
 def nt(s): return s.replace(" ﷺ", "\u00a0ﷺ").replace(" ﷻ", "\u00a0ﷻ")
 def mix_w(d, s, f): 
     big = F(AM, int(f.size * 1.4)); return sum(d.textlength(c, font=big) if c in "ﷺﷻ" else 0 for c in s) + d.textlength("".join(c for c in s if c not in "ﷺﷻ"), font=f)
-def kin(im, t, s0, e0, txt, y=300, size=78, x=960, maxw=1500, serif=False, dur=None):
+def kin(im, t, s0, e0, txt, y=300, size=78, x=960, maxw=1660, serif=False, dur=None):
     """words rise in one by one while spoken; *word* = gold key word. Stays until e0."""
     if not (s0 - .1 <= t <= e0 + .35): return
     f = F(PB, size) if not serif else F(GF + "Lora-Variable.ttf", size); ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
@@ -145,7 +145,9 @@ def pill(im, t, s0, e0, txt, y=60, c=MINT):
     a = kk(t, s0, .3) * (1 - kk(t, e0, .3))
     if a <= 0: return
     ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov); f = F(PM, 30); w = mix_w(d, nt(txt), f); al = int(255 * a)
-    d.rounded_rectangle((960 - w / 2 - 26, y - 30, 960 + w / 2 + 26, y + 30), 28, fill=NAVY + (int(225 * a),)); mixed(d, (960, y), nt(txt), f, c + (al,)); im.alpha_composite(ov)
+    for j, l in enumerate(nt(txt).split("|")):
+        w = mix_w(d, l, f); yy = y + j * 62; d.rounded_rectangle((960 - w / 2 - 26, yy - 30, 960 + w / 2 + 26, yy + 30), 28, fill=NAVY + (int(225 * a),)); mixed(d, (960, yy), l, f, c + (al,))
+    im.alpha_composite(ov)
 def big_ar(im, t, s0, e0, txt, y, size, sub=None):
     a = kk(t, s0, .5) * (1 - kk(t, e0, .35))
     if a <= 0: return

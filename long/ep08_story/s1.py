@@ -39,10 +39,10 @@ def rock(cr, x, y, s, crack=0):
     cr.restore()
 def h8(cr, t, u, k):                  # gate, rock, mountain, shore
     rect(cr, 0, 0, W_, H_, h("141B30"))
-    for i, t0 in enumerate((25.5, 26.4, 27.1, 27.9)):
-        q = kk(t, t0 - .25, .45)
+    for i, (t0, hi) in enumerate(((23.4, 25.5), (23.65, 26.4), (23.9, 27.1), (24.15, 27.9))):
+        q = kk(t, t0 - .1, .4); on = kk(t, hi - .2, .3)
         if q > 0:
-            x = 30 + i * 470; cr.save(); cr.rectangle(x, 110 + 60 * (1 - q), 450, 780); cr.clip(); cr.translate(x + 225 - 960 * .74, 110 + 60 * (1 - q)); cr.scale(.74, .74); mini(cr, t, i); cr.restore()
+            x = 30 + i * 470; cr.save(); cr.rectangle(x, 110 + 60 * (1 - q), 450, 780); cr.clip(); cr.translate(x + 225 - 960 * .74, 110 + 60 * (1 - q)); cr.scale(.74, .74); mini(cr, t, i); cr.restore(); rect(cr, x, 110 + 60 * (1 - q), 450, 780, h("141B30"), .62 * (1 - on)); on > .02 and rrect(cr, x + 4, 114, 442, 772, 6, h("E8C26A"), on, False, 10)
 def h9(cr, t, u, k):                  # one road, two ways
     cam(cr, 1.0 + .10 * k, 960, 640); sky(cr, "6F86B8", "F3C795"); sun(cr, 960, 560, 50, .6); hills(cr, 640, 30, "B88D68", 1); ground(cr, 690, "C99C6C", "A87B50")
     poly(cr, [(820, 1300), (1100, 1300), (990, 900), (930, 900)], "E9CFA2"); q = kk(t, 33.1, .8)
@@ -79,7 +79,10 @@ def stone(cr, t, broken=0, y=560):    # the words they were given, cut in stone
     sky(cr, "B98C62", "D9B286"); [rect(cr, -60 + c_ * 250 + (r % 2) * 125, r * 130 - 20, 240, 120, shade(h("C49A6C"), .93 + .05 * ((r * 3 + c_) % 3))) for r in range(10) for c_ in range(9)]; rrect(cr, 380, 330, 1160, 470, 30, h("E2CBA0")); rrect(cr, 380, 330, 1160, 470, 30, h("8B6641"), 1, False, 10)
     if broken > 0: line(cr, [(950, 330), (990, 430), (930, 540), (985, 660), (945, 800)][:2 + int(3 * broken)], h("5B4028"), 12)
 def v59a(cr, t, u, k): cam(cr, 1.0 + .05 * k); stone(cr, t, kk(t, 82.4, 1.2))
-def plain(cr, t, a="3A3550", b="8E6A62", c="4A3B45", y=800): sky(cr, a, b); hills(cr, y, 24, c, 2); ground(cr, y + 70, c, "2F2833")
+def plain(cr, t, a="3A3550", b="8E6A62", c="4A3B45", y=800):     # bare land, wind and drifting cloud: nothing that pictures the punishment
+    sky(cr, a, b); clouds(cr, t * 3.2, 130, "B9A6B4", .20, 5); hills(cr, y - 110, 40, shade_hex(c, 1.22), 5, t * 16); hills(cr, y, 24, c, 2, t * 9); ground(cr, y + 70, c, "2F2833")
+    for j in range(16): x = (j * 173 + t * 150) % 2300 - 200; yy = y + 40 + (j * 61) % 230; line(cr, [(x, yy), (x + 90, yy - 6 * math.sin(t + j))], h("C9B3A6"), 4, .30)
+def shade_hex(c, k): return "%02X%02X%02X" % tuple(int(min(1, v * k) * 255) for v in h(c))
 def v59b(cr, t, u, k): cam(cr, 1.0 + .06 * k, 960, 800); plain(cr, t)
 def gate_c(cr, t, u, k): cam(cr, 1.0 + .08 * k, 960, 700); sky(cr, "8FC7E0", "FBE7BD"); clouds(cr, t); wall_gate(cr, t, .6 + .4 * k); ground(cr); back(cr, 660, 1040, .95, 0, 0, t); back(cr, 1270, 1050, .9, 2, 0, t)
 def load(cr, t, u, k):                # a heavy load, carried (ordinary image for 'off our shoulders')
@@ -121,7 +124,7 @@ K(55.95, 60.0, "1 · *One Word*", y=200, size=120, dur=.5); C(60.4, 63.6, "Here 
 R(63.9, 78.6, "2:58", V[58]); R(79.9, 91.6, "2:59", V[59]); Y = 400
 K(64.0, 65.3, "Remember when We said:", y=Y, size=66, dur=.7); K(65.4, 66.4, "“Enter *this town,*", y=Y, size=92, dur=.6); K(66.5, 68.8, "and *eat freely* from it wherever you like.", y=Y, size=78); K(68.95, 71.5, "Go in through the gate with *humility,*", y=Y, size=84)
 K(71.65, 73.7, "and ask for your sins to be *lifted.*", y=Y, size=84); K(73.9, 75.4, "We will *forgive* you your sins,", y=Y, size=84); K(75.7, 78.5, "and We will give *even more* to those who do good.”", y=Y, size=80)
-K(80.1, 81.6, "But those who did wrong", y=440, size=70, dur=1.1); K(81.7, 83.9, "replaced what they had been told to say", y=560, size=72); K(84.0, 85.3, "with *different words.*", y=700, size=88, dur=.7)
+K(80.1, 81.6, "But those who did wrong", y=430, size=70, dur=1.1); K(81.7, 83.9, "replaced what they had been told to say", y=560, size=66, maxw=1060); K(84.0, 85.3, "with *different words.*", y=700, size=76, dur=.7)
 K(85.8, 89.2, "So We sent *a punishment* down from the sky on those who did wrong,", y=520, size=74); K(89.8, 91.5, "because they *kept disobeying.*", y=520, size=80)
 for a in ((93.1, 95.85, "Allah told them: enter this town."), (95.9, 97.95, "Eat from it wherever you like."), (98.0, 100.4, "Go through the gate humbly, and say:"), (101.2, 106.7, "Ibn Abbas (radiyallahu anhuma) explained that word as asking for Allah's forgiveness."), (106.85, 110.9, "In other words: ya Allah, take our sins off our shoulders."),
           (111.4, 115.3, "That was the command. Go in humbly, and ask for forgiveness."), (115.8, 118.3, "And with it came a promise from Allah:"), (118.4, 122.6, "We will forgive your sins, and We will give more to those who do good."), (125.7, 129.0, "The Prophet ﷺ told us how."), (129.05, 131.95, "Instead of going in humbly, they dragged themselves in."),
@@ -129,4 +132,4 @@ for a in ((93.1, 95.85, "Allah told them: enter this town."), (95.9, 97.95, "Eat
 AR_ += [(100.45, 106.6, "حِطَّةٌ", 225, 150, "hittah"), (158.4, 163.2, "أَسْتَغْفِرُ اللّٰهَ", 130, 110, "Astaghfirullah")]
 PIL_ += [(101.3, 110.8, "Tafsir Ibn Kathir 2:58", 60), (116.0, 122.4, "Which town? The verse doesn’t name it. Ibn Kathir: Jerusalem is the correct view; Jericho is also recorded.", 60), (125.9, 139.1, "Sahih al-Bukhari 3403", 60), (150.2, 156.0, "Sahih al-Bukhari 6307", 60)]
 K(122.95, 125.5, "But those who did wrong *changed the word.*", y=180, size=84); K(135.3, 136.6, "“a grain in a hair”", y=260, size=96, dur=.8); K(136.8, 139.1, "*A joke.* At the gate of mercy.", y=190, size=88)
-K(142.6, 144.4, "It wasn't a *long* command.", y=430, size=84); K(144.6, 146.0, "It wasn't a *hard* one.", y=550, size=84); K(146.1, 147.8, "They just wanted *their own version.*", y=690, size=84); K(148.0, 148.95, "*Follow it…*", y=170, size=104, dur=.4); K(149.05, 150.0, "or *edit it?*", y=170, size=104, dur=.4); K(152.8, 155.9, "More than *seventy* times a day", y=330, size=88)
+K(142.6, 144.4, "It wasn't a *long* command.", y=430, size=84); K(144.6, 146.0, "It wasn't a *hard* one.", y=550, size=84); K(146.1, 147.8, "They just wanted *their own version.*", y=690, size=64, maxw=1100); K(148.0, 148.95, "*Follow it…*", y=170, size=104, dur=.4); K(149.05, 150.0, "or *edit it?*", y=170, size=104, dur=.4); K(152.8, 155.9, "More than *seventy* times a day", y=330, size=88)
