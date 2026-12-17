@@ -69,11 +69,28 @@ def blink(t, seed=0):
     ph = (t + seed * 0.71) % period
     return max(0.0, 1 - abs(ph - 0.09) / 0.09) if ph < 0.18 else 0.0
 
+def pattern(cr, kind, x, y, w, hh, c2, c3, a=1.0, u=1.0):
+    """simple woven patterns, drawn inside the current clip"""
+    if kind == "stripes":
+        for i in range(int(w / (44 * u)) + 1): rect(cr, x + i * 44 * u, y, 9 * u, hh, h(c2 if i % 2 else c3), a)
+    elif kind == "bands":
+        for i in range(int(hh / (74 * u)) + 1): rect(cr, x, y + 34 * u + i * 74 * u, w, 12 * u, h(c2), a); rect(cr, x, y + 50 * u + i * 74 * u, w, 5 * u, h(c3), a)
+    elif kind == "zigzag":
+        for i in range(int(hh / (66 * u)) + 1):
+            pts = [(x + j * 24 * u, y + 40 * u + i * 66 * u + (12 * u if j % 2 else -6 * u)) for j in range(int(w / (24 * u)) + 2)]; line(cr, pts, h(c2 if i % 2 else c3), 7 * u, a)
+    elif kind == "dots":
+        for i in range(int(hh / (46 * u)) + 1):
+            for j in range(int(w / (46 * u)) + 1): ellipse(cr, x + j * 46 * u + (23 * u if i % 2 else 0), y + 26 * u + i * 46 * u, 6 * u, 6 * u, h(c2), a)
+    elif kind == "panel": rect(cr, x + w / 2 - 34 * u, y, 68 * u, hh, h(c2), a); [rect(cr, x + w / 2 - 34 * u, y + i * 40 * u, 68 * u, 10 * u, h(c3), a) for i in range(int(hh / (40 * u)) + 1)]
+
 # ---------- character ----------
 class Person:
     def __init__(self, kind="man", skin="medium", top="#5E8FC9", hijab="#F1E6D2", hair="#2B211C", beard=True,
-                 cap=False, seed=1, age="adult", scarf_trim="#D9C7A8", glasses=False):
+                 cap=False, seed=1, age="adult", scarf_trim="#D9C7A8", glasses=False,
+                 fw=1.0, fh=1.0, hairstyle="short", beardstyle="full", brow=1.0, nose=1.0, eye=1.0, elder=False, band=None, robe=None):
         self.glasses = glasses
+        # variety: face width/height, hair (short/long/curly/bald/cloth), beard (full/long/jaw/stubble), brows, nose, eyes, age, headband, robe dict
+        self.fw, self.fh, self.hs, self.bs, self.bt, self.ns, self.es, self.elder, self.band, self.robe = fw, fh, hairstyle, beardstyle, brow, nose, eye, elder, band, robe
         self.kind, self.skin, self.top, self.hijab, self.hair = kind, SKINS[skin], h(top), h(hijab), h(hair)
         self.beard, self.cap, self.seed, self.age, self.trim = beard, cap, seed, age, h(scarf_trim)
 
@@ -91,6 +108,21 @@ class Person:
         for p in (((-a + 26, hy + 96), (-60, by + 40), (40, by + 70), (sh - 34, by + 84)), ((-a + 34, hy + 128), (-50, by + 80), (20, by + 118), (sh - 76, by + 124)),
                   ((a - 24, hy + 104), (70, by + 24), (40, by + 36), (6, by + 46)), ((-hw * .55, hy - hh + 2), (-30, hy - hh - 10), (30, hy - hh - 10), (hw * .5, hy - hh + 6))):
             cr.new_path(); cr.move_to(*p[0]); cr.curve_to(*p[1], *p[2], *p[3]); col(cr, d); cr.set_line_width(5); cr.stroke()
+
+    def _longhair(self, cr, hy, hw, hh):
+        cr.new_path(); cr.move_to(-hw + 4, hy - 40); cr.curve_to(-hw - 34, hy + 20, -hw - 30, hy + 110, -hw + 2, hy + 168); cr.line_to(hw - 2, hy + 168); cr.curve_to(hw + 30, hy + 110, hw + 34, hy + 20, hw - 4, hy - 40); cr.close_path(); col(cr, self.hair); cr.fill()
+    def _headcloth(self, cr, hy, hw, hh):
+        c = self.hijab; cr.new_path(); cr.move_to(-hw - 12, hy + 6); cr.curve_to(-hw - 16, hy - 90, -70, hy - hh - 18, 0, hy - hh - 18); cr.curve_to(70, hy - hh - 18, hw + 16, hy - 90, hw + 12, hy + 6)
+        cr.curve_to(hw + 22, hy + 70, hw + 14, hy + 130, hw - 2, hy + 176); cr.curve_to(hw - 26, hy + 150, hw - 10, hy + 40, hw - 6, hy - 20); cr.curve_to(hw - 20, hy - 66, 60, hy - 74, 0, hy - 74); cr.curve_to(-60, hy - 74, -hw + 20, hy - 66, -hw + 6, hy - 20)
+        cr.curve_to(-hw + 10, hy + 40, -hw + 26, hy + 150, -hw + 2, hy + 176); cr.curve_to(-hw - 14, hy + 130, -hw - 22, hy + 70, -hw - 12, hy + 6); cr.close_path(); col(cr, c); cr.fill_preserve(); outline(cr)
+    def _robe(self, cr, sw, by):
+        """woven wool/linen tunic: pattern, contrast borders, belt, cloak, bag strap. Must be called with the body just drawn."""
+        R = self.robe; cr.save(); cr.new_path(); cr.move_to(-sw, by + 70); cr.curve_to(-sw, by + 10, -60, by - 5, -40, by - 10); cr.line_to(40, by - 10); cr.curve_to(60, by - 5, sw, by + 10, sw, by + 70); cr.line_to(sw + 25, by + 600); cr.line_to(-sw - 25, by + 600); cr.close_path(); cr.clip()
+        pattern(cr, R.get("pat", "plain"), -sw - 30, by - 10, 2 * sw + 60, 620, R.get("c2", "F1E4C8"), R.get("trim", "7A2E22"), 1.0)
+        if R.get("cloak"): cr.new_path(); cr.move_to(-sw - 30, by - 20); cr.line_to(-20, by - 20); cr.curve_to(10, by + 120, 60, by + 260, sw + 40, by + 330); cr.line_to(sw + 40, by + 620); cr.line_to(-sw - 40, by + 620); cr.close_path(); col(cr, h(R["cloak"])); cr.fill_preserve(); outline(cr, lw=4, a=.6); cr.new_path(); cr.move_to(-20, by - 20); cr.curve_to(10, by + 120, 60, by + 260, sw + 40, by + 330); col(cr, h(R.get("trim", "7A2E22"))); cr.set_line_width(9); cr.stroke()
+        if R.get("belt"): rect(cr, -sw - 40, by + 250, 2 * sw + 80, 30, h(R["belt"])); rect(cr, -14, by + 244, 28, 60, shade(h(R["belt"]), .8))
+        if R.get("strap"): line(cr, [(-sw + 30, by - 4), (sw - 10, by + 300)], h("6B4A30"), 16)
+        cr.restore()
 
     def draw(self, cr, x, y, s, t, expr="neutral", expr2=None, ek=0.0, talk=0.0, look=(0, 0),
              arms=None, tilt=0.0, tears=0.0):
@@ -111,7 +143,8 @@ class Person:
         cr.line_to(40, body_y - 10); cr.curve_to(60, body_y - 5, sw, body_y + 10, sw, body_y + 70)
         cr.line_to(sw + 25, body_y + 600); cr.line_to(-sw - 25, body_y + 600); cr.close_path()
         col(cr, top); cr.fill_preserve(); outline(cr)
-        if self.kind != "woman":
+        if self.robe: self._robe(cr, sw, body_y)
+        elif self.kind != "woman":
             # collar
             cr.new_path(); cr.move_to(-38, body_y - 8); cr.line_to(0, body_y + 40); cr.line_to(38, body_y - 8)
             col(cr, shade(top, 0.8)); cr.set_line_width(7); cr.stroke()
@@ -132,8 +165,11 @@ class Person:
             ellipse(cr, hx, hy, 30, 34, self.skin); ellipse(cr, hx, hy, 30, 34, INK, 0.9, False, 5)
         # ---- neck ----
         if self.kind != "woman":
-            rect(cr, -28, -30, 56, 70, shade(self.skin, 0.88))
+            rect(cr, -28, -30, 56, 70 if not self.robe else 62, shade(self.skin, 0.88))
+            if self.robe: ellipse(cr, 0, body_y + 2, 46, 22, shade(self.skin, 0.88)); cr.new_path(); cr.arc(0, body_y - 4, 47, 0.12, math.pi - 0.12); col(cr, h(self.robe["trim"])); cr.set_line_width(11); cr.stroke()
         # ---- head ----
+        cr.save(); cr.translate(0, -15); cr.scale(self.fw, self.fh); cr.translate(0, 15)
+        if self.kind == "man" and self.hs == "long": self._longhair(cr, -140, hw, hh)
         hw, hh = (108, 125) if not child else (100, 112)
         hy = -140
         if self.kind == "woman":
@@ -151,9 +187,16 @@ class Person:
         if self.kind == "woman":
             pass
         elif self.kind in ("man", "boy"):
-            cr.save(); cr.translate(0, hy - 8); cr.scale(hw + 2, hh - 4); cr.new_path(); cr.arc(0, 0, 1, math.pi, 2 * math.pi); cr.restore()
-            cr.curve_to(hw, hy - 40, 60, hy - 85, 0, hy - 70); cr.curve_to(-60, hy - 85, -hw, hy - 40, -hw - 2, hy - 8)
-            col(cr, self.hair); cr.fill()
+            if self.hs == "bald":
+                for q in (-1, 1): ellipse(cr, q * (hw - 6), hy - 18, 15, 34, self.hair)
+            elif self.hs == "cloth": self._headcloth(cr, hy, hw, hh)
+            else:
+                cr.save(); cr.translate(0, hy - 8); cr.scale(hw + 2, hh - 4); cr.new_path(); cr.arc(0, 0, 1, math.pi, 2 * math.pi); cr.restore()
+                cr.curve_to(hw, hy - 40, 60, hy - 85, 0, hy - 70); cr.curve_to(-60, hy - 85, -hw, hy - 40, -hw - 2, hy - 8)
+                col(cr, self.hair); cr.fill()
+                if self.hs == "curly":
+                    for q in range(11): aa = math.pi * (1.02 + .096 * q); ellipse(cr, (hw + 4) * math.cos(aa), hy - 14 + (hh + 2) * math.sin(aa), 27, 25, self.hair)
+            if self.band: cr.new_path(); cr.move_to(-hw + 1, hy - 46); cr.curve_to(-60, hy - 78, 60, hy - 78, hw - 1, hy - 46); col(cr, h(self.band)); cr.set_line_width(19); cr.stroke(); cr.new_path(); cr.move_to(-hw + 1, hy - 46); cr.curve_to(-60, hy - 78, 60, hy - 78, hw - 1, hy - 46); col(cr, h("F1E4C8")); cr.set_line_width(4); cr.set_dash([9, 9]); cr.stroke(); cr.set_dash([])
             if self.cap:
                 cr.new_path(); cr.move_to(-hw + 6, hy - 60); cr.curve_to(-hw + 10, hy - 140, hw - 10, hy - 140, hw - 6, hy - 60)
                 cr.close_path(); col(cr, h("FFFFFF")); cr.fill_preserve(); outline(cr, lw=4)
@@ -171,24 +214,24 @@ class Person:
                 line(cr, [(ex - 18, ey + 2), (ex, ey + 9), (ex + 18, ey + 2)], INK, 5)
                 ir, orr = E["brow"]; sxn = -1 if ex < 0 else 1
                 inner = (ex - sxn * 16, ey - 40 - ir); outer = (ex + sxn * 22, ey - 38 - orr)
-                line(cr, [inner, ((inner[0] + outer[0]) / 2, (inner[1] + outer[1]) / 2 - 4), outer], self.hair if self.kind != "woman" else INK, 8)
+                line(cr, [inner, ((inner[0] + outer[0]) / 2, (inner[1] + outer[1]) / 2 - 4), outer], self.hair if self.kind != "woman" else INK, 8 * self.bt)
                 continue
-            ellipse(cr, ex, ey, 21, 25, h("FFFFFF"))
+            ellipse(cr, ex, ey, 21 * self.es, 25 * self.es, h("FFFFFF"))
             ellipse(cr, ex + lx * 6, ey + 3 + ly * 5, 12, 14, INK)
             ellipse(cr, ex + lx * 6 + 4, ey - 3 + ly * 5, 4, 4, h("FFFFFF"))
             if lid > 0.02:   # upper lid
-                cr.save(); cr.translate(ex, ey); cr.scale(21, 25); cr.new_path(); cr.arc(0, 0, 1.02, 0, 2 * math.pi); cr.restore(); cr.clip()
+                cr.save(); cr.translate(ex, ey); cr.scale(21 * self.es, 25 * self.es); cr.new_path(); cr.arc(0, 0, 1.02, 0, 2 * math.pi); cr.restore(); cr.clip()
                 rect(cr, ex - 24, ey - 28, 48, 56 * lid + 1, self.skin)
                 if lid > 0.6:
                     line(cr, [(ex - 18, ey - 28 + 56 * lid - 2), (ex, ey - 28 + 56 * lid + 4), (ex + 18, ey - 28 + 56 * lid - 2)], INK, 4)
                 cr.reset_clip()
-            ellipse(cr, ex, ey, 21, 25, INK, 0.9, False, 4)
+            ellipse(cr, ex, ey, 21 * self.es, 25 * self.es, INK, 0.9, False, 4)
             if self.kind in ("woman", "girl"):
                 q = -1 if ex < 0 else 1; line(cr, [(ex + q * 18, ey - 14), (ex + q * 29, ey - 22)], INK, 5)
             # brows: inner raise / outer raise
             ir, orr = E["brow"]; sxn = -1 if ex < 0 else 1
             inner = (ex - sxn * 16, ey - 40 - ir); outer = (ex + sxn * 22, ey - 38 - orr)
-            line(cr, [inner, ((inner[0] + outer[0]) / 2, (inner[1] + outer[1]) / 2 - 4), outer], self.hair if self.kind != "woman" else INK, 8)
+            line(cr, [inner, ((inner[0] + outer[0]) / 2, (inner[1] + outer[1]) / 2 - 4), outer], self.hair if self.kind != "woman" else INK, 8 * self.bt)
         # tears
         if tears > 0:
             for ex in (-42, 42):
@@ -198,10 +241,21 @@ class Person:
             for ex in (-42, 42): ellipse(cr, ex, hy - 6, 33, 33, h("5B4A3F"), 1, False, 6)
             line(cr, [(-9, hy - 8), (9, hy - 8)], h("5B4A3F"), 6)
         # nose
-        cr.new_path(); cr.move_to(-9, hy + 30); cr.curve_to(-7, hy + 40, 8, hy + 40, 10, hy + 30)
+        cr.new_path(); n_ = self.ns; (line(cr, [(-3 * n_, hy + 8), (-8 * n_, hy + 28)], shade(self.skin, 0.74), 5) if n_ > 1.1 else None); cr.new_path(); cr.move_to(-9 * n_, hy + 29); cr.curve_to(-8 * n_, hy + 33 + 8 * n_, 8 * n_, hy + 33 + 8 * n_, 10 * n_, hy + 29)
         col(cr, shade(self.skin, 0.68)); cr.set_line_width(5); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
         # beard: one full shape that follows the jaw and joins the moustache (never a band across the mouth)
         bearded = self.kind == "man" and self.beard
+        if self.elder:
+            for q in (-1, 1): line(cr, [(q * 70, hy + 4), (q * 84, hy - 2)], shade(self.skin, .72), 4); line(cr, [(q * 30, hy + 44), (q * 46, hy + 58)], shade(self.skin, .74), 4)
+            line(cr, [(-34, hy - 66), (34, hy - 66)], shade(self.skin, .78), 4)
+        if bearded and self.bs == "long":
+            cr.new_path(); cr.move_to(-hw + 10, hy + 50); cr.curve_to(-hw + 14, hy + 130, -44, hy + hh + 92, 0, hy + hh + 98); cr.curve_to(44, hy + hh + 92, hw - 14, hy + 130, hw - 10, hy + 50); cr.close_path(); col(cr, self.hair); cr.fill()
+            for q in (-34, 0, 34): line(cr, [(q, hy + hh + 6), (q * .6, hy + hh + 70)], shade(self.hair, .8 if self.hair[0] > .5 else 1.5), 4)
+        if bearded and self.bs == "jaw":      # full beard, no moustache (as in the Beni Hasan painting)
+            cr.new_path(); cr.move_to(-hw - 1, hy + 2); cr.curve_to(-hw + 2, hy + 84, -66, hy + hh + 26, 0, hy + hh + 28); cr.curve_to(66, hy + hh + 26, hw - 2, hy + 84, hw + 1, hy + 2)
+            cr.curve_to(hw - 14, hy + 46, hw - 30, hy + 82, 44, hy + 92); cr.curve_to(26, hy + 98, -26, hy + 98, -44, hy + 92); cr.curve_to(-hw + 30, hy + 82, -hw + 14, hy + 46, -hw - 1, hy + 2); cr.close_path(); col(cr, self.hair); cr.fill(); bearded = False
+        if bearded and self.bs == "stubble":
+            ellipse(cr, 0, hy + 74, hw - 24, 46, self.hair, .22); bearded = False
         if bearded:
             cr.new_path(); cr.move_to(-hw - 1, hy + 2)
             cr.curve_to(-hw + 2, hy + 80, -66, hy + hh + 14, 0, hy + hh + 14); cr.curve_to(66, hy + hh + 14, hw - 2, hy + 80, hw + 1, hy + 2)
@@ -220,6 +274,7 @@ class Person:
             col(cr, h("6E2328")); cr.fill_preserve(); col(cr, lip); cr.set_line_width(7); cr.stroke()
         else:
             cr.move_to(-w2, my); cr.curve_to(-w2 * .5, my + curve * 1.2, w2 * .5, my + curve * 1.2, w2, my); col(cr, lip); cr.set_line_width(8); cr.stroke()
+        cr.restore()
         cr.restore()
 
 def arm_phone_ear(side="R"):   # hand at the side of the head

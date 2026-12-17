@@ -22,16 +22,20 @@ def springs(cr, t, u, k, tents=0, n0=0, dur=1.3):
             for j in range(3): yy = 620 + ((t * 170 + j * 160 + i * 47) % 440); ellipse(cr, lerp(x0, ex, min(1, (yy - 470) / 420)), yy, 9, 5, (1, 1, 1), .75 if yy < 470 + 650 * q else 0)
     rock(cr, 960, 520, .95, 1)
     if tents:
-        for i, m in enumerate(SPR): q = kk(u, .1 * i, .35); x = 960 + m * 168 + 84; (tent(cr, x, 800 + 40 * (i % 2), .62 * q, i) if q > .02 and m < 5.4 else None)
-        q = kk(u, 1.1, .35); (tent(cr, 960 - 5.5 * 168 - 84 + 20, 800, .62 * q, 11) if q > .02 else None)
-def tent(cr, x, y, s, i=0):
-    c = h(["B65B45", "5E7288", "C08A3E", "6E7F5C", "7D5C7A", "3F7F83"][i % 6]); cr.save(); cr.translate(x, y); cr.scale(s, s); poly(cr, [(-110, 0), (0, -170), (110, 0)], c, ol=5); poly(cr, [(-28, 0), (0, -120), (28, 0)], "3A2A20"); line(cr, [(-140, 8), (-84, -42)], h("6B4A30"), 5); line(cr, [(140, 8), (84, -42)], h("6B4A30"), 5); cr.restore()
+        for i, m in enumerate(SPR): q = kk(u, .1 * i, .35); x = 960 + m * 168 + 84; (tent(cr, x, 800 + 46 * (i % 2), .40 * q, i) if q > .02 and m < 5.4 else None)
+        q = kk(u, 1.1, .35); (tent(cr, 960 - 5.5 * 168 - 84 + 20, 800, .40 * q, 11) if q > .02 else None)
+def tent(cr, x, y, s, i=0):           # low woven goat-hair tent on poles
+    c = ["3E332C", "4A3A30", "352C29", "54433A"][i % 4]; cr.save(); cr.translate(x, y); cr.scale(s, s); rect(cr, -150, -78, 300, 78, shade(h(c), .62))
+    poly(cr, [(-190, 0), (-150, -84), (-74, -142), (0, -112), (78, -146), (150, -84), (190, 0), (150, -8), (96, -70), (-96, -70), (-150, -8)], c, ol=4); [line(cr, [(-146 + j * 8, -76 - j * 13), (146 - j * 8, -78 - j * 13)], h("C2A679" if j % 2 else "8E3F31"), 5, .85) for j in range(2)]
+    for q in (-74, 78): line(cr, [(q, -150), (q, 0)], h("8A6A48"), 7)
+    for q in (-1, 1): line(cr, [(q * 180, -4), (q * 232, 14)], h("B59A6C"), 4)
+    cr.restore()
 def sp1(cr, t, u, k): springs(cr, t, u, k)
 def sp2(cr, t, u, k): springs(cr, t, u, k, 1, -3)
 def pool(cr, t, u, k):                # eat and drink
     cam(cr, 1.0 + .06 * k, 960, 760); sky(cr, "BFE0EC", "FBE7BD"); hills(cr, 560, 46, "CFA870", 2); ground(cr, 640, "8FAE62", "6E9450"); ellipse(cr, 960, 900, 780, 190, h("3F8DB0")); ellipse(cr, 960, 890, 740, 168, h("67B4D0"))
     for j in range(3): q = ((t * .5 + j / 3) % 1); ellipse(cr, 960, 890, 100 + 560 * q, 22 + 120 * q, (1, 1, 1), .5 * (1 - q), False, 5)
-    pot(cr, 420, 900, 1.35, 1); pot(cr, 1520, 910, 1.35, 1); bread(cr, 1290, 730, 1.1); basket(cr, 640, 720, .9, ["E9A23B", "C0392B"]); palm(cr, 230, 800, 1.6, t); palm(cr, 1740, 800, 1.5, t)
+    pot(cr, 420, 900, 1.35, 1); pot(cr, 1520, 910, 1.35, 1); bread(cr, 1290, 730, 1.1); basket(cr, 640, 720, .9, ["8A5A32", "B23A32"]); palm(cr, 230, 800, 1.6, t); palm(cr, 1740, 800, 1.5, t)
 def valley(cr, t, u, k):
     cam(cr, 1.08 - .07 * k, 960, 640); sky(cr, "9CCFE6", "FCEBC4"); clouds(cr, t); hills(cr, 520, 70, "9DB07A", 5); hills(cr, 640, 46, "86A35F", 2); hills(cr, 780, 24, "6F9450", 1)
     cr.new_path(); cr.move_to(1180, 600); cr.curve_to(900, 720, 1250, 820, 860, 1100); col(cr, h("67B4D0")); cr.set_line_width(64); cr.stroke(); [tent(cr, x, y, s, i) for i, (x, y, s) in enumerate(((520, 760, .55), (700, 830, .7), (1480, 800, .7), (1640, 740, .5)))]; [palm(cr, x, 900, 1.1, t) for x in (250, 400, 1330)]
@@ -59,7 +63,7 @@ def yours(cr, t, u, k):               # tap / job / quiet night
             for j in range(4): rect(cr, 20 + j * 145, 400 - 50 * (j % 2), 130, 300, h("10182F")); [rect(cr, 44 + j * 145 + 46 * (q_ % 2), 430 - 50 * (j % 2) + 60 * (q_ // 2), 24, 30, h("FFD98A") if (j + q_) % 3 == 0 else h("1E2A4D")) for q_ in range(6)]
         cr.restore(); rect(cr, x, 150 + 50 * (1 - q), 600, 660, h("141B30"), .6 * (1 - on)); on > .02 and rrect(cr, x + 4, 154, 592, 652, 8, h("E8C26A"), on, False, 10)
 # ---- chapter 3 ----
-def cloth(cr, t, k=0): cam(cr, 1.0 + .04 * k, 960, 700); sky(cr, "EBC796", "F7E3BC"); hills(cr, 520, 40, "D9AE74", 2); rect(cr, 0, 640, W_, 500, h("A9734A")); poly(cr, [(180, 700), (1740, 700), (1900, 1120), (20, 1120)], "EBDCC0"); [poly(cr, [(180 + i * 260, 700), (250 + i * 260, 700), (150 + i * 313, 1120), (66 + i * 313, 1120)], "C0503F", .35) for i in range(6)]
+def cloth(cr, t, k=0): cam(cr, 1.0 + .04 * k, 960, 700); sky(cr, "EBC796", "F7E3BC"); hills(cr, 520, 40, "D9AE74", 2); rect(cr, 0, 640, W_, 500, h("A9734A")); poly(cr, [(180, 700), (1740, 700), (1900, 1120), (20, 1120)], "EBDCC0"); [poly(cr, [(180 + i * 260, 700), (250 + i * 260, 700), (150 + i * 313, 1120), (66 + i * 313, 1120)], "8E3F31", .35) for i in range(6)]
 def food(cr, kind, x, y, s):
     cr.save(); cr.translate(x, y); cr.scale(s, s); ellipse(cr, 0, 8, 110, 18, (0, 0, 0), .14)
     if kind == "manna": poly(cr, [(-110, -40), (110, -40), (76, 10), (-76, 10)], "B5683F", ol=5); [ellipse(cr, -80 + i * 20, -46 - 14 * (i % 3), 18, 15, h("FBF4E2")) for i in range(9)]; [ellipse(cr, -80 + i * 20, -46 - 14 * (i % 3), 18, 15, h("BBA884"), .8, False, 3) for i in range(9)]
@@ -79,7 +83,7 @@ def many(cr, t, u, k):
 def covered(cr, x, y, s, c): cr.save(); cr.translate(x, y); cr.scale(s, s); poly(cr, [(-130, -40), (130, -40), (100, 70), (-100, 70)], "B07B45", ol=5); [line(cr, [(-118 + i * 9, -12 + i * 30), (118 - i * 9, -12 + i * 30)], h("8A5B2E"), 6, .8) for i in range(3)]; cr.new_path(); cr.move_to(-146, -30); cr.curve_to(-120, -150, 120, -150, 146, -30); cr.curve_to(90, -14, 50, -44, 0, -24); cr.curve_to(-50, -44, -90, -14, -146, -30); cr.close_path(); col(cr, h(c)); cr.fill_preserve(); outline(cr, lw=5, a=.6); cr.restore()
 def swap(cr, t, u, k):                # an exchange; no food is called bad
     cloth(cr, t, k); q = inout((u - .7) / 1.6); a = math.pi * q; covered(cr, 960 - 330 * math.cos(a), 900 - 110 * math.sin(a), 1.7, "C79A3E"); covered(cr, 960 + 330 * math.cos(a), 900 + 60 * math.sin(a), 1.7, "5E7288")
-def downroad(cr, t, u, k): cam(cr, 1.0 + .10 * k, 960, 700); desert_day(cr, t, "A9D3E6", "FCE9C2"); cr.save(); cr.translate(1180, 700); cr.scale(.30, .30); cr.translate(-960, -880); wall_gate(cr, t, 1); cr.restore(); cr.new_path(); cr.move_to(1180, 704); cr.curve_to(1100, 800, 700, 820, 620, 1120); col(cr, h("EBD0A0")); cr.set_line_width(110); cr.stroke(); [back(cr, x, y, s, i, 0, t, walk=1, pack=i == 1) for i, (x, y, s) in enumerate(((700, 1010, .62), (820, 950, .5), (910, 900, .4)))]
+def downroad(cr, t, u, k): cam(cr, 1.0 + .10 * k, 960, 700); desert_day(cr, t, "A9D3E6", "FCE9C2"); cr.save(); cr.translate(1180, 700); cr.scale(.30, .30); cr.translate(-960, -880); wall_gate(cr, t, 1); cr.restore(); cr.new_path(); cr.move_to(1180, 704); cr.curve_to(1100, 800, 700, 820, 620, 1120); col(cr, h("EBD0A0")); cr.set_line_width(110); cr.stroke(); [back(cr, x, y, s, (3, 5, 4)[i], 0, t, walk=1, pack=False) for i, (x, y, s) in enumerate(((700, 1010, .62), (820, 950, .5), (910, 900, .4)))]
 def text1(cr, t, u, k): cam(cr, 1.0 + .06 * k, 960, 800); plain(cr, t, "443A52", "9A7365", "50404A", 840)
 def text2(cr, t, u, k): cam(cr, 1.0 + .06 * k, 960, 800); plain(cr, t, "2F2E46", "75586A", "3A323F", 840)
 def onion1(cr, t, u, k): cloth(cr, t, k); food(cr, "onion", 960, 960, 2.4)

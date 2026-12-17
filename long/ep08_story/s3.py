@@ -22,10 +22,10 @@ def scroll(cr, t, u, k, read=0):
     cam(cr, 1.0 + .07 * k, 960, 560); sky(cr, "B98862", "F0D3A2"); hills(cr, 860, 30, "9A6F4A", 2); rrect(cr, 520, 360, 880, 430, 10, h("F3E4C2")); rrect(cr, 520, 360, 880, 430, 10, h("9A7A4E"), 1, False, 6)
     for i in range(7): w = 760 - (i * 67) % 190; q = kk(u, .25 * i, .5) if read else 1; line(cr, [(1340, 420 + i * 52), (1340 - w * q, 420 + i * 52)], h("B59A6C"), 11) if q > .02 else None
     for x in (490, 1430): rrect(cr, x - 38, 320, 76, 510, 34, h("8A5B2E")); rrect(cr, x - 38, 320, 76, 510, 34, INK, .6, False, 5)
-    g = 10 * math.sin(min(1, u) * math.pi); hand(cr, 490 + g, 600, 1.25, father.skin, h("8C5A4A"), 1, 1.0); hand(cr, 1430 - g, 600, 1.25, father.skin, h("8C5A4A"), -1, 1.0)
+    g = 10 * math.sin(min(1, u) * math.pi); hand(cr, 490 + g, 600, 1.25, father.skin, h("9C4A3A"), 1, 1.0); hand(cr, 1430 - g, 600, 1.25, father.skin, h("9C4A3A"), -1, 1.0)
 def scr2(cr, t, u, k): scroll(cr, t, u, k, 1)
 def leave(cr, t, u, k):               # they turned away: the scroll left on a stone, people going
-    cam(cr, 1.0 + .05 * k, 960, 700); sky(cr, "5B6690", "D9A98A"); hills(cr, 660, 44, "8A7076", 2); ground(cr, 750, "83695F", "594944"); [back(cr, x + 70 * k * (1 if x > 900 else -1), 860 - 70 * k, .52 - .14 * k, i, 0, t, walk=1) for i, x in enumerate((700, 830, 1180, 1320, 1010))]
+    cam(cr, 1.0 + .05 * k, 960, 700); sky(cr, "5B6690", "D9A98A"); hills(cr, 660, 44, "8A7076", 2); ground(cr, 750, "83695F", "594944"); [back(cr, x + 70 * k * (1 if x > 900 else -1), 860 - 70 * k, .52 - .14 * k, (3, 10, 6, 7, 8)[i], 0, t, walk=1) for i, x in enumerate((700, 830, 1180, 1320, 1010))]
     poly(cr, [(560, 1000), (620, 900), (1000, 880), (1080, 1000)], "A08B78", ol=5); rrect(cr, 680, 850, 270, 46, 22, h("F3E4C2")); rrect(cr, 680, 850, 270, 46, 22, h("8A5B2E"), 1, False, 6); rrect(cr, 662, 842, 26, 62, 12, h("8A5B2E")); rrect(cr, 942, 842, 26, 62, 12, h("8A5B2E"))
 def ramadan(cr, t, u, k): cam(cr, 1.0 + .07 * k, 960, 560); room(cr, t); rect(cr, 560, 800, 900, 30, h("8A5C3E")); lamp(cr, 1180, 800, .8, t); bread(cr, 760, 786, .9); [ellipse(cr, 930 + 34 * i, 784 - 16 * (i % 2), 22, 15, h("6B3A22")) for i in range(4)]
 def hospital(cr, t, u, k):
@@ -55,7 +55,7 @@ def sh_net2(cr, t, u, k): sea(cr, t, k, 7, 1, ("7FA9C6", "F3D6AE"))
 def steps(cr, t, u, k):               # a lesson: footprints that stop and turn round
     cam(cr, 1.0 + .06 * k, 960, 700); sky(cr, "7D93BC", "F5CFA2"); rect(cr, -200, 430, 2400, 200, h("4E97BA")); ground(cr, 600, "EBD3A0", "D4B47C")
     for i in range(14): q = kk(u, .12 * i, .2); s = 1.35 - i * .07; y = 1030 - i * 30; (ellipse(cr, 960 + (36 if i % 2 else -36) * s + 10 * i, y, 22 * s, 13 * s, h("BE9C66"), q))
-m2 = Person("man", skin="medium", top="#6E7F5C", seed=31); sis = Person("woman", skin="light", top="#2F6F73", hijab="#F3D9C9", seed=9)
+m2 = Person("man", skin="medium", top="#6E7F5C", seed=31); sis = Person("woman", skin="light", top="#4B5A7A", hijab="#8FB3A4", seed=9, fw=.96, fh=.97, nose=.85)
 def cafe(cr, t, u, k):                # 'technically...'
     cam(cr, 1.0 + .06 * k, 960, 560); rect(cr, -200, -200, 2400, 1500, h("E9DCC6")); rect(cr, 180, 150, 520, 480, h("BFE0F0")); line(cr, [(440, 150), (440, 630)], h("FFFFFF"), 16); rrect(cr, 180, 150, 520, 480, 6, h("FFFFFF"), 1, False, 20); [line(cr, [(x, 0), (x, 170)], h("5A4233"), 7) for x in (900, 1500)]; [poly(cr, [(x - 80, 240), (x + 80, 240), (x + 40, 165), (x - 40, 165)], "C0703F") for x in (900, 1500)]; [glow(cr, x, 260, 240, h("FFE3A0"), .4) for x in (900, 1500)]
     b = t > 505; man.draw(cr, 640, 660, 1.5, t, "calm" if not b else "smile", talk=.6 * abs(math.sin(t * 10)) if 503 < t < 505 else 0, look=(.8, 0)); sis.draw(cr, 1300, 660, 1.5, t, "calm", talk=.6 * abs(math.sin(t * 10)) if b and t < 507.2 else 0, look=(-.8, 0)); rect(cr, -100, 900, 2300, 260, h("8A5C3E")); rect(cr, -100, 890, 2300, 24, h("A6714E")); [(rrect(cr, x, 830, 74, 66, 14, h("FFFFFF")), ellipse(cr, x + 84, 862, 16, 20, h("FFFFFF"), 1, False, 8)) for x in (800, 1060)]
@@ -97,7 +97,7 @@ PIL_ += [(467.0, 469.8, "Quran 7:163", 60), (474.7, 487.6, "From Tafsir Ibn Kath
 K(494.3, 497.2, "Nobody shouted “we refuse.”", y=180, size=84); K(497.3, 499.2, "They looked for *a way around it.*", y=180, size=84); K(499.35, 500.0, "*Follow it…*", y=170, size=104, dur=.3); K(500.1, 500.95, "or *edit it?*", y=170, size=104, dur=.3)
 K(502.9, 505.1, "“*Technically,* it's not a lie.”", y=130, size=80); K(505.2, 507.3, "“*Technically,* I didn't say her name.”", y=130, size=80); K(509.7, 512.0, "Allah knows *what the net was for.*", y=250, size=96)
 for a in ((512.5, 514.3, "So let's go back to the gate."), (514.4, 516.2, "The father is next in line."), (516.25, 517.7, "The people ahead are laughing."), (517.8, 519.5, "He lowers his head."), (519.6, 522.4, "And he says the word. Just as he was told."), (523.2, 525.6, "Ya Allah, take this off my shoulders.")): C(*a)
-PIL_ += [(512.5, 527.4, "Dramatisation", 60)]; AR_ += [(522.45, 525.5, "حِطَّةٌ", 215, 140, "hittah")]; K(525.7, 527.4, "And he *walks in.*", y=170, size=100, dur=.6)
+PIL_ += [(512.5, 527.4, "Dramatisation", 60)]; AR_ += [(522.45, 525.5, "حِطَّةٌ", 290, 170, "hittah", 1110)]; K(525.7, 527.4, "And he *walks in.*", y=170, size=100, dur=.6)
 K(527.7, 529.5, "3 *small steps* this week", y=260, size=100, dur=.9)
 K(529.6, 535.8, "*1* · Say astaghfirullah slowly tonight. Think of one thing you want *lifted off you.*", y=770, x=1270, size=60, maxw=1120, dur=5.2); K(536.0, 541.1, "*2* · Name one blessing you've got bored of. And *thank Allah* for it.", y=720, x=1330, size=60, maxw=1040, dur=4.2); K(541.4, 546.8, "*3* · Find one *“technically”* in your life. And *drop it* this week.", y=200, size=74, dur=3.6)
 K(547.3, 548.1, "*Follow it…*", y=170, size=104, dur=.3); K(548.15, 549.1, "or *edit it?*", y=170, size=104, dur=.3); C(549.2, 551.15, "You get to answer that tomorrow morning.")

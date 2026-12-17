@@ -56,23 +56,62 @@ def wall_gate(cr, t, op=1.0, inner="day", y0=330, gx=960, gw=330, gh=470, base=8
         for yy in (.3, .6, .88): rect(cr, x0, base - gh + gh * yy, w, 16, h("3A2E28"))
     cr.restore()
 def ground(cr, y=880, c="D8B27E", c2="C79A62"): vgrad(cr, -500, y, 2920, 700, h(c), h(c2))
-ROBES = ["8C5A4A", "5E7288", "A67C45", "6E7F5C", "7D5C7A", "B0764F", "4F6F73", "97705A"]
+# Ordinary people. Dress follows the best picture evidence for Semitic people of the ancient Near East (Beni Hasan, c. 1892 BC):
+# patterned red / white / blue / undyed wool, fringed hems, men's tunics to below the knee, women's robes to the ankle, sandals, water skins.
+# Women and girls are drawn with a long head cloth and covered shoulders (our modesty rule).
+FOLK = [dict(h=1.0, w=1.0, sk="B07A55", hair="band", hc="3B2A20", c="9C4A3A", c2="F1E4C8", c3="3F5F86", pat="bands", trim="3F5F86", belt="6B4A30"),                      # 0 father
+        dict(h=.93, w=.92, sk="B07A55", hair="veil", hc="EADFC8", c="47668C", c2="E9D9B4", c3="9C4A3A", pat="zigzag", trim="E9D9B4", long=1, belt="9C4A3A"),                # 1 mother
+        dict(h=.64, w=.78, sk="B07A55", hair="curly", hc="2B211C", c="DCC79C", c2="9C4A3A", c3="47668C", pat="panel", trim="9C4A3A", belt="6B4A30"),                          # 2 son
+        dict(h=.95, w=1.04, sk="A06C48", hair="cloth", hc="E7DCC6", c="E5D8BB", c2="47668C", c3="7F8FA6", pat="stripes", trim="47668C", cloak="7A5A40", long=1),             # 3 old man, cloak
+        dict(h=.90, w=.95, sk="C99572", hair="veil", hc="B5653F", c="D2A24A", c2="8E3F31", c3="F1E4C8", pat="bands", trim="8E3F31", long=1, basket=1),                        # 4 woman, basket
+        dict(h=1.07, w=1.12, sk="8F5F40", hair="curly", hc="1E1712", c="E9DEC6", c2="9C4A3A", c3="3F5F86", pat="zigzag", trim="9C4A3A", belt="4B3323", skin=1),             # 5 young man, water skin
+        dict(h=1.10, w=.86, sk="C99572", hair="long", hc="4A3323", c="6F7F57", c2="E5D8BB", c3="4B5A3A", pat="plain", trim="E5D8BB", belt="8A5B2E", bag=1),                   # 6 tall, thin, bag
+        dict(h=.88, w=1.10, sk="9A6846", hair="veil", hc="5C4A44", c="B98E6A", c2="5C4A44", c3="F1E4C8", pat="dots", trim="5C4A44", long=1),                                   # 7 older woman
+        dict(h=.97, w=1.22, sk="B07A55", hair="bald", hc="8D857C", c="7C5A41", c2="D8B98A", c3="D8B98A", pat="plain", trim="D8B98A", belt="3A2A20", bundle=1),                # 8 stocky man
+        dict(h=.80, w=.84, sk="C08A62", hair="band", hc="3A2A20", c="C9765A", c2="F1E4C8", c3="F1E4C8", pat="stripes", trim="F1E4C8", belt="6B4A30"),                          # 9 teenager
+        dict(h=.84, w=.82, sk="B98460", hair="veil", hc="E9D9B4", c="A8483A", c2="E9D9B4", c3="47668C", pat="panel", trim="E9D9B4", long=1)]                                   # 10 young woman
 def back(cr, x, y, s, i=0, bow=0.0, t=0, pack=False, walk=0.0):
     """an ordinary person seen from behind (no face). y = feet"""
-    c = h(ROBES[i % 8]); sc = h(["E9DFC9", "D8C3A0", "C9B7A2", "E3D2C2"][i % 4]); cr.save(); cr.translate(x, y); cr.scale(s, s); b = math.sin(t * (6 if walk else 1.8) + i) * (4 if walk else 2)
-    ellipse(cr, 0, 2, 92, 14, (0, 0, 0), .16); cr.translate(0, b)
-    cr.new_path(); cr.move_to(-62, -300); cr.curve_to(-92, -280, -96, -120, -84, -4); cr.line_to(84, -4); cr.curve_to(96, -120, 92, -280, 62, -300); cr.curve_to(40, -318, -40, -318, -62, -300); cr.close_path(); col(cr, c); cr.fill_preserve(); outline(cr, lw=4, a=.55)
-    for fx in (-34, 6, 44): line(cr, [(fx, -230), (fx + 5, -20)], shade(c, .82), 5)
-    rect(cr, -76, -196, 152, 18, shade(c, .66))
-    hx, hy = 0, -352 + 46 * bow
-    cr.new_path(); cr.move_to(hx - 50, hy + 4); cr.curve_to(hx - 54, hy - 66, hx + 54, hy - 66, hx + 50, hy + 4); cr.curve_to(hx + 52, hy + 50, hx + 66, -282, hx + 56, -252); cr.line_to(hx - 56, -252); cr.curve_to(hx - 66, -282, hx - 52, hy + 50, hx - 50, hy + 4); cr.close_path(); col(cr, sc); cr.fill_preserve(); outline(cr, lw=4, a=.55)
-    rect(cr, hx - 50, hy - 22, 100, 11, shade(h(ROBES[(i + 3) % 8]), .8))
-    if pack: rrect(cr, -66, -296, 132, 120, 34, h("B08A5E")); rrect(cr, -66, -296, 132, 120, 34, INK, .5, False, 4); line(cr, [(-66, -240), (66, -240)], h("7A5A3C"), 7)
+    p = FOLK[i % len(FOLK)]; sk = h(p["sk"]); c = h(p["c"]); w = p["w"]; H = p["h"]; cr.save(); cr.translate(x, y); cr.scale(s * H, s * H); b = math.sin(t * (6 if walk else 1.8) + i) * (4 if walk else 2)
+    ellipse(cr, 0, 2, 88 * w, 14, (0, 0, 0), .16); st = math.sin(t * 6 + i * 1.7) * (12 if walk else 0); hem = -18 if p.get("long") else -92
+    for q in (-1, 1):                 # legs and sandals
+        fx = q * 30 * w; up = max(0, q * st); line(cr, [(fx, hem - 20), (fx, -14 - up)], INK, 36, .7); line(cr, [(fx, hem - 20), (fx, -14 - up)], sk, 29); ellipse(cr, fx, -6 - up, 27, 11, h("5A3B24")); ellipse(cr, fx, -11 - up, 21, 9, sk); line(cr, [(fx - 17, -26 - up), (fx + 17, -26 - up)], h("5A3B24"), 6)
+    cr.translate(0, b)
+    def body(): cr.new_path(); cr.move_to(-56 * w, -300); cr.curve_to(-84 * w, -284, -80 * w, -180, -78 * w, hem); cr.line_to(78 * w, hem); cr.curve_to(80 * w, -180, 84 * w, -284, 56 * w, -300); cr.curve_to(36 * w, -316, -36 * w, -316, -56 * w, -300); cr.close_path()
+    for q in (-1, 1):                 # arms: short sleeves (men), long (women)
+        a1, a2, a3 = (q * 66 * w, -276), (q * 94 * w, -212), (q * 90 * w, -138); line(cr, [a1, a2, a3], INK, 40, .7); line(cr, [a2, a3], c if p.get("long") else sk, 31); line(cr, [a1, a2], c, 33); ellipse(cr, a3[0], a3[1] + 12, 15, 17, sk); line(cr, [(a2[0] - 14, a2[1] + 8), (a2[0] + 14, a2[1] + 8)], h(p["trim"]), 7)
+    body(); col(cr, c); cr.fill(); cr.save(); body(); cr.clip(); pattern(cr, p["pat"], -90 * w, -306, 180 * w, 300, p["c2"], p["c3"], 1, .62); rect(cr, -100 * w, hem - 22, 200 * w, 12, h(p["trim"]))
+    if p.get("cloak"): cr.new_path(); cr.move_to(-100 * w, -320); cr.line_to(70 * w, -320); cr.curve_to(60 * w, -200, 20 * w, -90, -20 * w, -50); cr.line_to(-100 * w, -50); cr.close_path(); col(cr, h(p["cloak"])); cr.fill_preserve(); outline(cr, lw=4, a=.6)
+    if p.get("belt"): rect(cr, -100 * w, -196, 200 * w, 17, h(p["belt"]))
+    cr.restore(); body(); outline(cr, lw=4, a=.6)
+    for q in range(int(150 * w / 10)): line(cr, [(-74 * w + q * 10, hem), (-74 * w + q * 10, hem + 13)], h(p["trim"]), 4)
+    hy = -352 + 40 * bow; hc = h(p["hc"]); k = p["hair"]
+    rect(cr, -18, -322, 36, 26, sk)
+    if k == "veil": cr.new_path(); cr.move_to(-46, hy + 6); cr.curve_to(-52, hy - 66, 52, hy - 66, 46, hy + 6); cr.curve_to(54, -290, 74 * w, -270, 66 * w, -176); cr.curve_to(30, -160, -30, -160, -66 * w, -176); cr.curve_to(-74 * w, -270, -54, -290, -46, hy + 6); cr.close_path(); col(cr, hc); cr.fill_preserve(); outline(cr, lw=4, a=.6); [line(cr, [(fx, hy + 40), (fx * 1.5, -188)], shade(hc, .82), 4) for fx in (-22, 2, 24)]
+    elif k == "cloth": cr.new_path(); cr.move_to(-46, hy + 2); cr.curve_to(-52, hy - 64, 52, hy - 64, 46, hy + 2); cr.curve_to(56, hy + 50, 50, -288, 40, -268); cr.line_to(-40, -268); cr.curve_to(-50, -288, -56, hy + 50, -46, hy + 2); cr.close_path(); col(cr, hc); cr.fill_preserve(); outline(cr, lw=4, a=.6); line(cr, [(-47, hy - 14), (47, hy - 14)], h("9C4A3A"), 8)
+    else:
+        for q in (-1, 1): ellipse(cr, q * 44, hy + 6, 9, 13, sk)
+        ellipse(cr, 0, hy, 44, 50, sk); ellipse(cr, 0, hy, 44, 50, INK, .7, False, 4)
+        if k == "bald": cr.new_path(); cr.move_to(-43, hy - 2); cr.curve_to(-44, hy + 34, -24, hy + 46, 0, hy + 46); cr.curve_to(24, hy + 46, 44, hy + 34, 43, hy - 2); cr.curve_to(20, hy + 10, -20, hy + 10, -43, hy - 2); cr.close_path(); col(cr, hc); cr.fill()
+        elif k == "long": cr.new_path(); cr.move_to(-46, hy); cr.curve_to(-50, hy - 62, 50, hy - 62, 46, hy); cr.curve_to(58, hy + 50, 52, hy + 70, 46, hy + 90); cr.line_to(-46, hy + 90); cr.curve_to(-52, hy + 70, -58, hy + 50, -46, hy); cr.close_path(); col(cr, hc); cr.fill()
+        else:
+            ellipse(cr, 0, hy - 5, 46, 47, hc)
+            if k == "curly": [ellipse(cr, 42 * math.cos(q * .57), hy - 6 + 42 * math.sin(q * .57), 13, 13, hc) for q in range(11)]
+            if k == "band": line(cr, [(-45, hy - 12), (0, hy - 6), (45, hy - 12)], h(p["trim"]), 9); line(cr, [(-4, hy - 4), (-12, hy + 34)], h(p["trim"]), 6); line(cr, [(4, hy - 4), (12, hy + 30)], h(p["trim"]), 6)
+    if p.get("basket"): poly(cr, [(-52, hy - 92), (52, hy - 92), (38, hy - 48), (-38, hy - 48)], "B07B45", ol=4); [line(cr, [(-46 + j * 4, hy - 80 + j * 13), (46 - j * 4, hy - 80 + j * 13)], h("8A5B2E"), 4) for j in range(3)]; [ellipse(cr, dx, hy - 96, 15, 12, h("7E3B4C")) for dx in (-30, -4, 24)]
+    if p.get("skin"): line(cr, [(-52 * w, -292), (46 * w, -176)], h("5A3B24"), 8); cr.save(); cr.translate(46 * w, -150); cr.rotate(.2); ellipse(cr, 0, 0, 30, 46, h("7B5236")); ellipse(cr, 0, 0, 30, 46, INK, .6, False, 4); rect(cr, -8, -60, 16, 20, h("5A3B24")); cr.restore()
+    if p.get("bag"): line(cr, [(48 * w, -294), (-48 * w, -170)], h("8A5B2E"), 8); rrect(cr, -86 * w, -178, 62, 56, 10, h("A5794A")); rrect(cr, -86 * w, -178, 62, 56, 10, INK, .6, False, 4)
+    if p.get("bundle") or pack: rrect(cr, -60 * w, -298, 120 * w, 96, 34, h("C2A679")); rrect(cr, -60 * w, -298, 120 * w, 96, 34, INK, .55, False, 4); line(cr, [(-60 * w, -252), (60 * w, -252)], h("7A5A3C"), 7); line(cr, [(0, -298), (0, -202)], h("7A5A3C"), 7)
     cr.restore()
 def crowd(cr, y, xs, s=.6, bow=0, t=0, walk=0, off=0):
-    for i, x in enumerate(xs): back(cr, x, y + (i % 3) * 12, s * (1 - .05 * (i % 2)), i + off, bow, t, walk=walk)
-father = Person("man", skin="tan", top="#8C5A4A", seed=21); mother = Person("woman", skin="tan", top="#5E7288", hijab="#E3D2C2", seed=22); son = Person("boy", skin="tan", top="#A67C45", seed=23, age="child")
-L1 = Person("man", skin="medium", top="#6E7F5C", seed=3); L2 = Person("man", skin="tan", top="#7D5C7A", seed=5, hair="#3A2A20"); L3 = Person("man", skin="light", top="#B0764F", beard=False, seed=8)
+    for i, x in enumerate(xs): back(cr, x, y + (i % 3) * 12, s, 3 + (i * 3 + off) % 8 if len(xs) < 8 else i, bow, t, walk=walk)   # mixes men, women, ages
+def rb(i): p = FOLK[i]; return dict(pat=p["pat"], c2=p["c2"], trim=p["trim"], belt=p.get("belt"), cloak=p.get("cloak"), strap=p.get("bag") or p.get("skin"))
+father = Person("man", skin="tan", top="#9C4A3A", seed=21, hairstyle="short", hair="#3B2A20", band="3F5F86", robe=rb(0), fw=.97, nose=1.25, brow=1.2)
+mother = Person("woman", skin="tan", top="#47668C", hijab="#EADFC8", seed=22, robe=rb(1), fw=.93, fh=.97, nose=.9)
+son = Person("boy", skin="tan", top="#DCC79C", seed=23, age="child", robe=rb(2), hairstyle="curly", fw=1.04, fh=.95, eye=1.08, nose=.8)
+L1 = Person("man", skin="medium", top="#6F7F57", seed=3, hairstyle="cloth", hijab="#E7DCC6", beardstyle="jaw", hair="#4A3323", robe=rb(6), fw=.88, fh=1.05, nose=1.4)
+L2 = Person("man", skin="tan", top="#E9DEC6", seed=5, hairstyle="curly", hair="#1E1712", beardstyle="full", band="9C4A3A", robe=rb(5), fw=1.10, fh=.96, nose=1.3, brow=1.5)
+L3 = Person("man", skin="light", top="#7C5A41", seed=8, hairstyle="bald", hair="#9A938A", beardstyle="long", elder=True, robe=rb(8), fw=1.04, fh=.94, nose=1.2, eye=.88)
 def desert_day(cr, t, c1="8FC7E0", c2="FBE7BD", dx=0): sky(cr, c1, c2); clouds(cr, t); hills(cr, 640, 70, "E0BC85", 1.2, dx * .3); hills(cr, 740, 46, "D3A86C", 3.1, dx * .6); hills(cr, 850, 26, "C5955A", .4, dx)
 def hand(cr, x, y, s, skin, sleeve, flip=1, curl=0):
     cr.save(); cr.translate(x, y); cr.scale(s * flip, s); line(cr, [(0, 60), (-70, 420)], INK, 150); line(cr, [(0, 60), (-70, 420)], sleeve, 136)
@@ -148,12 +187,12 @@ def pill(im, t, s0, e0, txt, y=60, c=MINT):
     for j, l in enumerate(nt(txt).split("|")):
         w = mix_w(d, l, f); yy = y + j * 62; d.rounded_rectangle((960 - w / 2 - 26, yy - 30, 960 + w / 2 + 26, yy + 30), 28, fill=NAVY + (int(225 * a),)); mixed(d, (960, yy), l, f, c + (al,))
     im.alpha_composite(ov)
-def big_ar(im, t, s0, e0, txt, y, size, sub=None):
+def big_ar(im, t, s0, e0, txt, y, size, sub=None, cx=960):
     a = kk(t, s0, .5) * (1 - kk(t, e0, .35))
     if a <= 0: return
     ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov); al = int(255 * a)
-    d.text((960, y), txt, font=F(AB, size), fill=GOLD + (al,), anchor="mm", direction="rtl", language="ar", stroke_width=5, stroke_fill=(20, 18, 30, int(al * .8)))
-    if sub: d.text((960, y + size * .95), sub, font=F(PM, 40), fill=CREAM + (al,), anchor="mm", stroke_width=3, stroke_fill=(20, 18, 30, int(al * .8)))
+    d.text((cx, y), txt, font=F(AB, size), fill=GOLD + (al,), anchor="mm", direction="rtl", language="ar", stroke_width=5, stroke_fill=(20, 18, 30, int(al * .8)))
+    if sub: d.text((cx, y + size * 1.08), sub, font=F(PM, 40), fill=CREAM + (al,), anchor="mm", stroke_width=3, stroke_fill=(20, 18, 30, int(al * .8)))
     im.alpha_composite(ov)
 # ---------- frame / build ----------
 SH, KIN, RIB, CAP, PIL_, AR_ = [], [], [], [], [], []

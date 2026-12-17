@@ -64,16 +64,16 @@ def market(cr, t, u, k):
     cam(cr, 1.0 + .06 * k, 960, 600, dx=-70 * k); sky(cr, "8FC7E0", "FBE7BD"); 
     for i in range(4):
         x = 60 + i * 520; rect(cr, x, 250, 440, 560, shade(h("D9B27C"), .94 + .04 * (i % 2))); rrect(cr, x + 170, 360, 90, 130, 44, h("6B4A30"))
-        for j in range(8): rect(cr, x - 30 + j * 62, 470, 62, 90 + 14 * math.sin(t * 1.5 + j), h(("C0503F", "F3E3C4")[(j + i) % 2]))
+        for j in range(8): rect(cr, x - 30 + j * 62, 470, 62, 90 + 14 * math.sin(t * 1.5 + j), h(("8E5A3E", "E5D3AE")[(j + i) % 2]))
     rect(cr, -200, 800, 2500, 60, h("9A6A41")); rect(cr, -200, 850, 2500, 300, h("7E5432"))
-    for i, (x, cs) in enumerate(((200, ["C0392B", "D65A3A"]), (560, ["7A9E3B", "97B84E"]), (1270, ["E9A23B", "F0B95A"]), (1640, ["6E3B73", "87508C"]))): basket(cr, x, 770 - 60 * (1 - kk(u, .12 * i, .35)), 1.15, cs)
+    for i, (x, cs) in enumerate(((200, ["B23A32", "C9503F"]), (560, ["8A9A4A", "A3AF62"]), (1270, ["8A5A32", "A4703F"]), (1640, ["5E3350", "77466A"]))): basket(cr, x, 770 - 60 * (1 - kk(u, .12 * i, .35)), 1.15, cs)
     bread(cr, 920, 770, 1.3)
 def bow(cr, t, u, k):                 # going in humbly: heads lowered
     cam(cr, 1.0 + .12 * k, 960, 760); sky(cr, "F1C58C", "FBE7BD"); wall_gate(cr, t, 1); ground(cr); q = inout((u - .3) / 1.1)
     crowd(cr, 1040 - 40 * k, (600, 790, 960, 1130, 1320), .9, q, t, walk=1)
 def palms_up(cr, t, u, k):            # ordinary open hands, close
     cam(cr, 1.0 + .06 * k, 960, 700); sky(cr, "C98F63", "F3CF98"); hills(cr, 820, 40, "A97850", 2)
-    for sx in (-1, 1): open_palm(cr, 960 + sx * 150, 660 + 8 * math.sin(t * 1.6), 3.1, sx, father.skin); poly(cr, [(960 + sx * 60, 790), (960 + sx * 270, 790), (960 + sx * 420, 1300), (960 + sx * 90, 1300)], "8C5A4A", ol=6)
+    for sx in (-1, 1): open_palm(cr, 960 + sx * 150, 660 + 8 * math.sin(t * 1.6), 3.1, sx, father.skin); poly(cr, [(960 + sx * 60, 790), (960 + sx * 270, 790), (960 + sx * 420, 1300), (960 + sx * 90, 1300)], "9C4A3A", ol=6)
 def morning(cr, t, u, k): cam(cr, 1.14 - .1 * k, 960, 700); town_wide(cr, t, k, "A9D3E6", "FCE9C2"); crowd(cr, 990, (820, 900, 1010, 1100), .33, 0, t, walk=1)
 def stone(cr, t, broken=0, y=560):    # the words they were given, cut in stone
     sky(cr, "B98C62", "D9B286"); [rect(cr, -60 + c_ * 250 + (r % 2) * 125, r * 130 - 20, 240, 120, shade(h("C49A6C"), .93 + .05 * ((r * 3 + c_) % 3))) for r in range(10) for c_ in range(9)]; rrect(cr, 380, 330, 1160, 470, 30, h("E2CBA0")); rrect(cr, 380, 330, 1160, 470, 30, h("8B6641"), 1, False, 10)
@@ -84,9 +84,9 @@ def plain(cr, t, a="3A3550", b="8E6A62", c="4A3B45", y=800):     # bare land, wi
     for j in range(16): x = (j * 173 + t * 150) % 2300 - 200; yy = y + 40 + (j * 61) % 230; line(cr, [(x, yy), (x + 90, yy - 6 * math.sin(t + j))], h("C9B3A6"), 4, .30)
 def shade_hex(c, k): return "%02X%02X%02X" % tuple(int(min(1, v * k) * 255) for v in h(c))
 def v59b(cr, t, u, k): cam(cr, 1.0 + .06 * k, 960, 800); plain(cr, t)
-def gate_c(cr, t, u, k): cam(cr, 1.0 + .08 * k, 960, 700); sky(cr, "8FC7E0", "FBE7BD"); clouds(cr, t); wall_gate(cr, t, .6 + .4 * k); ground(cr); back(cr, 660, 1040, .95, 0, 0, t); back(cr, 1270, 1050, .9, 2, 0, t)
+def gate_c(cr, t, u, k): cam(cr, 1.0 + .08 * k, 960, 700); sky(cr, "8FC7E0", "FBE7BD"); clouds(cr, t); wall_gate(cr, t, .6 + .4 * k); ground(cr); back(cr, 640, 1040, .95, 3, 0, t); back(cr, 1290, 1050, .95, 10, 0, t)
 def load(cr, t, u, k):                # a heavy load, carried (ordinary image for 'off our shoulders')
-    cam(cr, 1.0 + .06 * k, 960, 700); desert_day(cr, t, "E9B680", "F8DDAE", dx=80 * k); [back(cr, x, 1000, 1.05, i, .5, t, pack=True, walk=1) for i, x in ((0, 700), (4, 1230))]
+    cam(cr, 1.0 + .06 * k, 960, 700); desert_day(cr, t, "E9B680", "F8DDAE", dx=80 * k); [back(cr, x, 1000, 1.05, i, .5, t, pack=True, walk=1) for i, x in ((6, 640), (9, 960), (5, 1290))]
 def changed(cr, t, u, k): h2(cr, t, u, k)
 def drag(cr, t, u, k):                # marks in the dust up to the gate, no people
     cam(cr, 1.35 - .12 * k, 960, 860); sky(cr, "D9B286", "F0D2A0"); wall_gate(cr, t, 1); ground(cr, c="DDB985")
@@ -104,7 +104,7 @@ def dots70(cr, t, u, k):              # more than seventy, one by one
     sky(cr, "1D2A4D", "5C5A86"); stars(cr, .8); hills(cr, 930, 30, "1A2240", 2)
     n = int(72 * min(1, max(0, (u - .9) / 4.6)))
     for i in range(72): x = 420 + (i % 18) * 64; y = 560 + (i // 18) * 70; on = i < n; (glow(cr, x, y, 34, h("FFD98A"), .5) if on else None); ellipse(cr, x, y, 15, 15, h("FFE3A0") if on else h("46507A"))
-man = Person("man", skin="light", top="#3F5E78", hair="#3A2A20", seed=14)
+man = Person("man", skin="medium", top="#3F5E78", hair="#2A2320", seed=14, beardstyle="full", glasses=True, fw=.95, fh=1.02, nose=1.1)
 def room(cr, t, night=True):
     sky(cr, "2B3350" if night else "EBDCC0", "4A4866" if night else "D8C19A"); rect(cr, 1180, 170, 480, 460, h("F3E6C9")); vgrad(cr, 1200, 190, 440, 420, h("16213F" if night else "BFE0F0"), h("3A4470" if night else "FBE9C2"))
     if night: ellipse(cr, 1530, 280, 34, 34, h("F4EBD9")); [ellipse(cr, 1230 + (j * 71) % 380, 210 + (j * 47) % 240, 3, 3, (1, 1, 1)) for j in range(14)]
