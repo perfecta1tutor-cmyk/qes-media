@@ -52,20 +52,20 @@ def basin(cr, x, y, s, level, t, rip=0.):
 def stain(cr, P, k):
     if k <= 0: return
     cx = sum(p[0] for p in P) / len(P); cy = sum(p[1] for p in P) / len(P); path(cr, [(lerp(cx, p[0], k), lerp(cy, p[1], k)) for p in P]); cr.set_source_rgba(.10, .16, .30, .34); cr.fill_preserve(); cr.set_source_rgba(.05, .1, .25, .25); cr.set_line_width(4); cr.stroke()
+KNIT, KDK = h("7FCBB8"), h("FFF6E4")     # mint wool with cream cuffs
 def chubby(cr, x, y, s, ang, flip=1, open_=1.):
-    """baby hand: round palm, four short fingers, a thumb. ang = direction the fingers point; thumb on the flip side"""
-    cr.save(); cr.translate(x, y); cr.rotate(ang); cr.scale(s, s * flip); dk = sh(CSK, .50); D_ = []
-    for i, a in enumerate((-.50, -.17, .17, .50)): a *= .55 + .45 * open_; ln = (43, 50, 49, 41)[i] * (.72 + .28 * open_); D_.append(([(14 * math.cos(a), 24 * math.sin(a) * 1.1), (ln * math.cos(a), ln * math.sin(a) * 1.15)], 15))
-    D_.append(([(-2, -14), (12, -31), (21, -37)], 15.5))
-    for P, w in D_: stroke(cr, P, dk, w + 5)
-    ell(cr, 0, 0, 25, 23.5); cr.set_source_rgb(*dk); cr.fill(); cr.save()
-    for P, w in D_: stroke(cr, P, CSK, w)
-    ell(cr, 0, 0, 22.5, 21); cr.set_source_rgb(*CSK); cr.fill(); cr.restore(); ell(cr, 3, 5, 11, 9); cr.set_source_rgba(.92, .50, .42, .22); cr.fill(); stroke(cr, [(-18, -15), (-21, 0), (-18, 15)], sh(CSK, .72), 3.4, .8); cr.restore()
+    """knitted mitten: one rounded hand part, a clear thumb, a ribbed cream cuff. ang = direction the fingers point"""
+    cr.save(); cr.translate(x, y); cr.rotate(ang); cr.scale(s * 1.08, s * 1.08 * flip)
+    path(cr, [(-14, -13), (-4, -32), (10, -43), (23, -39), (23, -27), (12, -15), (2, -6)]); paint(cr, KNIT, lw=3.2, lo=.86)
+    path(cr, [(-18, -18), (6, -23), (34, -20), (49, -6), (48, 10), (33, 22), (6, 24), (-18, 18)]); paint(cr, KNIT, lw=3.2, lo=.82)
+    path(cr, [(-10, -12), (2, -20), (12, -17), (6, -6), (-8, -2)]); cr.set_source_rgb(*sh(KNIT, 1.02)); cr.fill()      # thumb joins the hand softly
+    cr.save(); cr.translate(24, 1); cr.rotate(1.571); path(cr, [(0, 10), (-11, -1), (-8, -9), (0, -5), (8, -9), (11, -1)], ten=.45); cr.set_source_rgb(*KDK); cr.fill(); cr.restore()
+    rr(cr, -33, -22, 19, 45, 8); paint(cr, KDK, lw=3.2, lo=.86); [stroke(cr, [(-31, yy), (-16, yy)], sh(KDK, .78), 2.6, .8) for yy in (-12, -3, 6, 15)]; cr.restore()
 def foot(cr, x, y, s, q):
-    """small foot seen from the front with five toes"""
-    cr.save(); cr.translate(x, y); cr.rotate(q * .22); cr.scale(s * q, s); path(cr, [(-21, -14), (15, -16), (30, 6), (24, 26), (-12, 28), (-25, 10)]); paint(cr, CSK, lw=3)
-    for i, (tx, ty, r) in enumerate(((-15, 27, 8.6), (-2, 30, 7.0), (9, 29, 6.4), (18, 25, 5.8), (26, 19, 5.2))): ell(cr, tx, ty, r, r); cr.set_source_rgb(*CSK); cr.fill_preserve(); cr.set_source_rgba(*sh(CSK, .50), .9); cr.set_line_width(2.6); cr.stroke()
-    cr.restore()
+    """knitted sock: cuff, rounded heel, foot pointing outwards, cream toe"""
+    cr.save(); cr.translate(x, y); cr.rotate(q * .10); cr.scale(s * q * 1.08, s * 1.08); body = [(-21, -16), (17, -16), (20, 0), (42, 8), (51, 20), (44, 33), (10, 36), (-16, 32), (-25, 14)]
+    path(cr, body); paint(cr, KNIT, lw=3.2, lo=.82); cr.save(); path(cr, body); cr.clip(); ell(cr, 50, 20, 20, 24); cr.set_source_rgb(*KDK); cr.fill(); ell(cr, -22, 24, 15, 15); cr.fill(); cr.restore(); path(cr, body); cr.set_source_rgba(*sh(KNIT, .42), .9); cr.set_line_width(3.2); cr.stroke()
+    rr(cr, -25, -29, 46, 18, 8); paint(cr, KDK, lw=3.2, lo=.88); [stroke(cr, [(xx, -26), (xx, -14)], sh(KDK, .78), 2.6, .8) for xx in (-14, -4, 6)]; cr.restore()
 def baby(cr, x, y, s, t, kick=.4, lean=0., arms=None, legs=True, spread=0., tilt=0., hs=.92, **f):
     """x,y = head centre; round baby in a yellow onesie, always lively"""
     cr.save(); cr.translate(x, y); cr.scale(s, s); kc = [math.sin(t * 7.5) * kick, math.sin(t * 7.5 + 2.2) * kick]
