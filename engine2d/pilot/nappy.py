@@ -86,11 +86,11 @@ def holding(cr, t, x, y, sc, mum, kid, c=1., sq=0., wet=0., bag=False, kx=250, k
     br = .5 + .5 * math.sin(t * 2) if br is None else br; mum_body(cr, x, y, sc, br)
     if bag: stroke(cr, [(x - 150 * sc, y + 230 * sc), (x - 120 * sc, y + 420 * sc), (x - 150 * sc, y + 720 * sc)], sh(h("8A5A3C"), .6), 34); stroke(cr, [(x - 150 * sc, y + 230 * sc), (x - 120 * sc, y + 420 * sc), (x - 150 * sc, y + 720 * sc)], h("8A5A3C"), 26)
     P = lambda L: [(x + a * sc, y + b * sc) for a, b in L]
-    stain(cr, P([(150, 560), (226, 610), (232, 740), (204, 860), (120, 880), (66, 800), (78, 660)]), wet)      # her top, directly under his bottom
+    sd_ = ky - 330 if arm_y else 0; stain(cr, P([(a_, b_ + sd_) for a_, b_ in ((150, 560), (226, 610), (232, 740), (204, 860), (120, 880), (66, 800), (78, 660))]), wet)      # her top, directly under his bottom
     mum_wrap(cr, x, y, sc, tilt, lag=lag, br=br); X, Y = x + kx * sc * lerp(1.35, 1, c), y + ky * sc * lerp(.96, 1, c) + 8 * sq
     far = (x + 170 * sc, y + 300 * sc); mum_head(cr, x + 20 * c, y + 8 * c, sc, tilt, **mum)
     cr.save(); cr.translate(X, Y + 300 * sc); cr.scale(1 + .05 * sq, 1 - .04 * sq); cr.translate(-X, -Y - 300 * sc); baby(cr, X, Y, ks * sc, t, kick, tilt=ktilt, leak=wet if leak is None else leak, arms=karms or ((-128, 168), (58, 186)), **kid); cr.restore()
-    hx, hy = X + 92 * sc + pat * .6, Y + (250 + arm_y) * sc - pat; limb(cr, (x - 196 * sc, y + 400 * sc), (x - 70 * sc, y + (655 + arm_y) * sc), (hx - 34 * sc, hy + 14 * sc), (116 * sc, 104 * sc, 68 * sc), sh(C.DRS, 1.06), 4.5)
+    hx, hy = X + 92 * sc + pat * .6, Y + (250 + arm_y) * sc - pat; limb(cr, (x - 196 * sc, y + 400 * sc), (x - 70 * sc, y + (655 + arm_y + (sd_ * .8 if arm_y else 0)) * sc), (hx - 34 * sc, hy + 14 * sc), (116 * sc, 104 * sc, 68 * sc), sh(C.DRS, 1.06), 4.5)
     (stain(cr, P([(150, 600), (230, 575), (290, 572), (286, 622), (220, 650), (150, 668)]), wet * .9) if not arm_y else None); hand(cr, hx - 8 * sc, hy + 4 * sc, 1.02 * sc, -.25, MSK, 1, .25)
 def back(fn, r): s, cr = surf(); fn(cr); return blur(img(s), r)
 def comp(bg, s): return Image.alpha_composite(bg, img(s))
@@ -106,8 +106,8 @@ def s2(t, u, k):     # warm ... the smile freezes
     return comp(bg, s)
 def drop_(cr, x, y, r=1., a=.9): path(cr, [(x, y - 24 * r), (x + 12 * r, y + 4 * r), (x, y + 17 * r), (x - 12 * r, y + 4 * r)]); cr.set_source_rgba(.78, .91, 1, a); cr.fill_preserve(); cr.set_source_rgba(.35, .55, .75, .6 * a); cr.set_line_width(2.5); cr.stroke()
 def s2b(t, u, k):    # the nappy leaked: look at his bottom, not his hands
-    bg = back(lambda cr: (cam(cr, 1.5 + .05 * k, 560, 1100), living(cr, t, 1400)), 16); s, cr = surf(); cam(cr, 1.0 + .07 * k, 700, 1250); w = seg(u, .05, .9); x, y, sc = 330, 165, 1.62; X, Y = x + 250 * sc, y + 330 * sc; bot = Y + 318 * sc
-    holding(cr, t, x, y, sc, dict(turn=.6, pitch=.9, brow=(14, 10), look=(.6, .95), smile=-.3), dict(turn=-.3, look=(-.2, -.2), lid=.04 + blink(u, [.7]), bounce=math.sin(u * 8) * .5, mo=.35, **JOY), wet=w, kick=.45, tilt=.0, arm_y=-82, karms=((-140, 60 + 14 * math.sin(t * 9)), (140, 50 - 14 * math.sin(t * 9))))
+    bg = back(lambda cr: (cam(cr, 1.5 + .05 * k, 560, 1100), living(cr, t, 1400)), 16); s, cr = surf(); cam(cr, 1.0 + .07 * k, 700, 1250); w = seg(u, .05, .9); x, y, sc = 330, -190, 1.62; X, Y = x + 250 * sc, y + 560 * sc; bot = Y + 318 * sc
+    holding(cr, t, x, y, sc, dict(turn=.6, pitch=.9, brow=(14, 10), look=(.6, .95), smile=-.3), dict(turn=-.3, look=(-.2, -.2), lid=.04 + blink(u, [.7]), bounce=math.sin(u * 8) * .5, mo=.35, **JOY), wet=w, kick=.45, tilt=.0, arm_y=-82, ky=560, karms=((-140, 60 + 14 * math.sin(t * 9)), (140, 50 - 14 * math.sin(t * 9))))
     for i in range(4):
         v = u * 1.25 - i * .30
         if 0 < v < 1.1: drop_(cr, X - 14 + 16 * math.sin(i * 2.3), bot + 14 + 520 * v * v, 1.15, .95 * (1 - max(0, v - .8) * 3))

@@ -117,7 +117,7 @@ def mum_wrap(cr, x, y, s, tilt=0., lag=0., br=0.):
     cr.restore()
 def mum_body(cr, x, y, s, br=0., lean=0.):
     cr.save(); cr.translate(x, y); cr.scale(s, s); b = -br * 8; w = 1 + br * .02
-    path(cr, [(-70, 150), (-190 * w, 214 + b), (-236 * w, 330 + b), (-232 + lean, 620), (-250 + lean, 1000), (250 + lean, 1000), (232 + lean, 620), (236 * w, 330 + b), (190 * w, 214 + b), (70, 150)]); paint(cr, DRS, lw=3.4, lo=.62)
+    path(cr, [(-70, 150), (-190 * w, 214 + b), (-236 * w, 330 + b), (-232 + lean, 620), (-262 + lean, 1600), (262 + lean, 1600), (232 + lean, 620), (236 * w, 330 + b), (190 * w, 214 + b), (70, 150)]); paint(cr, DRS, lw=3.4, lo=.62)
     for P in ([(-120, 420 + b), (-100, 560), (-130, 760)], [(130, 430 + b), (118, 600), (140, 800)], [(10, 480 + b), (0, 640), (14, 840)]): stroke(cr, P, sh(DRS, .72), 5, .7)
     cr.restore()
 def kid_head(cr, x, y, s, tilt=0., turn=0., bounce=0., **f):
