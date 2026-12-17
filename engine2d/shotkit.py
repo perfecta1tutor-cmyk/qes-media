@@ -88,6 +88,7 @@ def overlay2(img, t, S):
                 w = d.textlength(l, font=F(PB, 52)); d.rounded_rectangle((VW / 2 - w / 2 - 24, y - 44, VW / 2 + w / 2 + 24, y + 42), 24, fill=(10, 15, 28, 225))
                 mixed(d, (VW / 2, y), l, F(PB, 52), CREAM); y += 100
     d.rounded_rectangle((330, 1836, 750, 1886), 20, fill=NAVY + (150,)); d.text((VW / 2, 1861), "QURAN EXPLAINED SIMPLY", font=F(PB, 28), fill=GOLD + (240,), anchor="mm")
+    if S.get("series"): d.text((VW / 2, 1812), S["series"], font=F(PB, 26), fill=MINT + (240,), anchor="mm")
     d.rounded_rectangle((56, 1836, 250, 1886), 16, fill=NAVY + (130,)); d.text((153, 1861), "Dramatisation", font=F(PM, 24), fill=(255, 255, 255, 220), anchor="mm")
     return im.convert("RGB")
 def wrap(d, s, fnt, maxw):            # like dua_short.wrap, but a no-break space (Prophet\u00a0\uFDFA) never splits
