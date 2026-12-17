@@ -135,3 +135,16 @@ def car_evening(cr, t):
     # steering wheel (in front of her)
     cr.new_path(); cr.arc(540, 1640, 260, math.pi * 1.05, math.pi * 1.95); col(cr, h("111318")); cr.set_line_width(46); cr.stroke()
     rearview = rrect(cr, 430, 160, 220, 60, 14, h("111318"))
+
+def bus_evening(cr, t):
+    """inside a bus at dusk: big window with passing lights, seats (rebuilt 17 Dec; the 14 Dec original was never committed)"""
+    vgrad(cr, 0, 0, VW, VH, h("2B3357"), h("5A4A72"))
+    for i in range(7):   # passing blocks and lights
+        x = (i * 230 - t * 120) % 1610 - 260; bh = 260 + (i * 97) % 260
+        rect(cr, x, 980 - bh, 170, bh, h("232845"))
+        for j in range(bh // 70): rect(cr, x + 30 + (j % 2) * 60, 1000 - bh + j * 66, 30, 34, h("FFD98A"), .75)
+    for i in range(4): x = (i * 420 - t * 520) % 1680 - 300; line(cr, [(x, 470 + i * 60), (x + 110, 470 + i * 60)], h("FFD98A"), 6, .6)
+    for y in (300, 980): rect(cr, 0, y, VW, 46, h("171A26"))
+    for x in (0, 1034): rect(cr, x, 300, 46, 700, h("171A26"))
+    rect(cr, 0, 1026, VW, 900, h("3B4358"))
+    for x in (30, 790): rrect(cr, x, 1060, 260, 760, 44, h("56617D")); rrect(cr, x + 30, 1084, 200, 60, 22, h("6B7796"))

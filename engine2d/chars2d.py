@@ -149,7 +149,8 @@ class Person:
                 cr.new_path(); cr.move_to(-hw + 6, hy - 60); cr.curve_to(-hw + 10, hy - 140, hw - 10, hy - 140, hw - 6, hy - 60)
                 cr.close_path(); col(cr, h("FFFFFF")); cr.fill_preserve(); outline(cr, lw=4)
         elif self.kind == "girl":
-            cr.new_path(); cr.arc(0, hy - 6, hw + 4, math.pi, 2 * math.pi); cr.close_path(); col(cr, self.hair); cr.fill()
+            cr.new_path(); cr.arc(0, hy - 6, hw + 4, math.pi, 2 * math.pi)   # fringe ends above the brows so eyes stay clear
+            cr.curve_to(hw - 8, hy - 44, 60, hy - 62, 0, hy - 58); cr.curve_to(-60, hy - 62, -hw + 8, hy - 44, -hw - 4, hy - 6); cr.close_path(); col(cr, self.hair); cr.fill()
         # cheeks
         ellipse(cr, -62, hy + 38, 20, 12, h("E58F80"), 0.35); ellipse(cr, 62, hy + 38, 20, 12, h("E58F80"), 0.35)
         # eyes
