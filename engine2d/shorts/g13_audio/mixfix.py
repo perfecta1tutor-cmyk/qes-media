@@ -14,3 +14,6 @@ R="/home/claude/qes-media/shorts/"
 patch(R+"taif_choose_hope.mp4","v2.bin",6.3,11.0,11.6,"sat_mix.wav")
 n=L("v3.bin"); nz=np.where(abs(n)>.01)[0]; print("v3 len",(nz[-1]-nz[0])/SR)
 patch(R+"guidance_17x_a_day_2d.mp4","v3.bin",7.88,10.28,9.78,"gui_mix.wav")
+
+n=L("v4.bin"); nz=np.where(abs(n)>.01)[0]; print("v4",(nz[-1]-nz[0])/SR)
+patch("sat_mix.wav","v4.bin",36.9,40.9,40.35,"sat_mix2.wav")

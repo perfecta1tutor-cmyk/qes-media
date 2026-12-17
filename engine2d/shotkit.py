@@ -13,7 +13,7 @@ def cam(cr, k=1.0, cx=540, cy=1000, dx=0, dy=0):
 def open_palm(cr, x, y, s, side, skin):
     """one cupped hand of a du'a: palm facing up, seen slightly from above; little finger on the inside, thumb outside"""
     cr.save(); cr.translate(x, y); cr.scale(s * side, s * .8); cr.rotate(.12)
-    pale = tuple(min(1, c * 1.18) for c in skin)
+    pale = tuple(c + (1 - c) * .2 for c in skin)
     segs = [((-24, -14), (-29, -50)), ((-8, -20), (-10, -64)), ((9, -20), (10, -66)), ((25, -14), (29, -54))]; thumb = ((34, 12), (54, -14))
     for (a, b) in segs + [thumb]: line(cr, [a, b], INK, 25)
     ellipse(cr, 0, 6, 45, 37, INK)

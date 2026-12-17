@@ -72,9 +72,25 @@ def blink(t, seed=0):
 # ---------- character ----------
 class Person:
     def __init__(self, kind="man", skin="medium", top="#5E8FC9", hijab="#F1E6D2", hair="#2B211C", beard=True,
-                 cap=False, seed=1, age="adult", scarf_trim="#D9C7A8"):
+                 cap=False, seed=1, age="adult", scarf_trim="#D9C7A8", glasses=False):
+        self.glasses = glasses
         self.kind, self.skin, self.top, self.hijab, self.hair = kind, SKINS[skin], h(top), h(hijab), h(hair)
         self.beard, self.cap, self.seed, self.age, self.trim = beard, cap, seed, age, h(scarf_trim)
+
+    def _hijab(self, cr, sw, by, hy, hw, hh):
+        """one piece of cloth: over the head, close round the face, falling over the shoulders and chest"""
+        c = self.hijab; a, sh = hw + 24, sw + 12
+        cr.new_path(); cr.move_to(0, hy - hh - 24)
+        cr.curve_to(a * .72, hy - hh - 24, a, hy - 70, a, hy + 6); cr.curve_to(a, hy + 78, a - 24, hy + 104, a - 10, by - 12)
+        cr.curve_to(a + 14, by - 4, sh + 10, by - 2, sh + 12, by + 100); cr.curve_to(sh - 40, by + 150, 60, by + 182, 0, by + 182)
+        cr.curve_to(-60, by + 182, -sh + 40, by + 150, -sh - 12, by + 100); cr.curve_to(-sh - 10, by - 2, -a - 14, by - 4, -a + 10, by - 12)
+        cr.curve_to(-a + 24, hy + 104, -a, hy + 78, -a, hy + 6); cr.curve_to(-a, hy - 70, -a * .72, hy - hh - 24, 0, hy - hh - 24); cr.close_path()
+        col(cr, c); cr.fill_preserve(); outline(cr)
+        ellipse(cr, 0, hy + 6, hw, hh - 3, shade(c, .87))                       # soft inner edge round the face
+        cr.set_line_cap(cairo.LINE_CAP_ROUND); d = shade(c, .78)
+        for p in (((-a + 26, hy + 96), (-60, by + 40), (40, by + 70), (sh - 34, by + 84)), ((-a + 34, hy + 128), (-50, by + 80), (20, by + 118), (sh - 76, by + 124)),
+                  ((a - 24, hy + 104), (70, by + 24), (40, by + 36), (6, by + 46)), ((-hw * .55, hy - hh + 2), (-30, hy - hh - 10), (30, hy - hh - 10), (hw * .5, hy - hh + 6))):
+            cr.new_path(); cr.move_to(*p[0]); cr.curve_to(*p[1], *p[2], *p[3]); col(cr, d); cr.set_line_width(5); cr.stroke()
 
     def draw(self, cr, x, y, s, t, expr="neutral", expr2=None, ek=0.0, talk=0.0, look=(0, 0),
              arms=None, tilt=0.0, tears=0.0):
@@ -82,6 +98,7 @@ class Person:
         arms: dict L/R -> list of points (elbow, hand) in local units relative to shoulder, or None for down."""
         E = mix_expr(expr, expr2, ek) if expr2 else EXPR[expr]
         child = self.age == "child"
+        if self.kind == "woman": E = dict(E, brow=tuple(v * .6 for v in E["brow"]))   # brows stay inside the hijab opening
         cr.save(); cr.translate(x, y); cr.scale(s, s)
         br = math.sin(t * 2.1 + self.seed) * 3  # breathing
         cr.rotate(tilt)
@@ -94,17 +111,13 @@ class Person:
         cr.line_to(40, body_y - 10); cr.curve_to(60, body_y - 5, sw, body_y + 10, sw, body_y + 70)
         cr.line_to(sw + 25, body_y + 600); cr.line_to(-sw - 25, body_y + 600); cr.close_path()
         col(cr, top); cr.fill_preserve(); outline(cr)
-        if self.kind == "woman":   # hijab drape over shoulders/chest
-            cr.new_path(); cr.move_to(-105, -40); cr.curve_to(-150, 60, -130, body_y + 120, -60, body_y + 175)
-            cr.line_to(60, body_y + 175); cr.curve_to(130, body_y + 120, 150, 60, 105, -40); cr.close_path()
-            col(cr, self.hijab); cr.fill_preserve(); outline(cr)
-            line(cr, [(-60, body_y + 172), (60, body_y + 172)], self.trim, 6)
-        else:
+        if self.kind != "woman":
             # collar
             cr.new_path(); cr.move_to(-38, body_y - 8); cr.line_to(0, body_y + 40); cr.line_to(38, body_y - 8)
             col(cr, shade(top, 0.8)); cr.set_line_width(7); cr.stroke()
         # ---- arms ----
         arms = arms or {}
+        hands = []
         for side, sx in (("L", -1), ("R", 1)):
             shx, shy = sx * (sw - 22), body_y + 35
             pts = arms.get(side)
@@ -112,7 +125,10 @@ class Person:
                 pts = [(sx * 25, 160), (sx * 30, 330)]
             p = [(shx, shy)] + [(shx + px, shy + py) for px, py in pts]
             line(cr, p, INK, 66, 0.9); line(cr, p, shade(top, 0.95) if self.kind != "woman" else self.top, 56)
-            hx, hy = p[-1]
+            hands.append(p[-1])
+        hw, hh = (108, 125) if not child else (100, 112)
+        if self.kind == "woman": self._hijab(cr, sw, body_y, -140, hw, hh)
+        for hx, hy in hands:
             ellipse(cr, hx, hy, 30, 34, self.skin); ellipse(cr, hx, hy, 30, 34, INK, 0.9, False, 5)
         # ---- neck ----
         if self.kind != "woman":
@@ -120,29 +136,22 @@ class Person:
         # ---- head ----
         hw, hh = (108, 125) if not child else (100, 112)
         hy = -140
-        if self.kind == "woman":   # hijab back/frame
-            ellipse(cr, 0, hy - 8, hw + 34, hh + 40, self.hijab); ellipse(cr, 0, hy - 8, hw + 34, hh + 40, INK, 0.9, False, 5)
+        if self.kind == "woman":
+            pass
         elif self.kind in ("man", "boy"):
             ellipse(cr, -hw + 4, hy + 5, 20, 28, self.skin); ellipse(cr, hw - 4, hy + 5, 20, 28, self.skin)
             ellipse(cr, -hw + 4, hy + 5, 20, 28, INK, 0.9, False, 4); ellipse(cr, hw - 4, hy + 5, 20, 28, INK, 0.9, False, 4)
         elif self.kind == "girl":
             ellipse(cr, 0, hy - 10, hw + 22, hh + 20, self.hair)
-        ellipse(cr, 0, hy, hw, hh, self.skin); ellipse(cr, 0, hy, hw, hh, INK, 0.9, False, 5)
+        if self.kind == "woman":   # the face sits inside the hijab opening, chin softly covered
+            ellipse(cr, 0, hy + 8, hw - 11, hh - 14, self.skin); ellipse(cr, 0, hy + 8, hw - 11, hh - 14, INK, 0.9, False, 5)
+        else:
+            ellipse(cr, 0, hy, hw, hh, self.skin); ellipse(cr, 0, hy, hw, hh, INK, 0.9, False, 5)
         # hair / cap / hijab front band
         if self.kind == "woman":
-            # one continuous hijab: everything above the hairline is fabric (no forehead/hair gap)
-            def edge():
-                cr.move_to(-hw - 1, hy - 4); cr.curve_to(-hw + 6, hy - 52, -62, hy - 80, 0, hy - 80)
-                cr.curve_to(62, hy - 80, hw - 6, hy - 52, hw + 1, hy - 4)
-            cr.new_path(); edge(); cr.line_to(hw + 8, hy - 8)
-            cr.curve_to(hw + 8, hy - 100, 66, hy - hh - 10, 0, hy - hh - 10)
-            cr.curve_to(-66, hy - hh - 10, -hw - 8, hy - 100, -hw - 8, hy - 8); cr.close_path()
-            col(cr, self.hijab); cr.fill()
-            cr.new_path(); edge(); outline(cr, lw=5)
-            cr.new_path(); cr.move_to(-70, hy - 92); cr.curve_to(-30, hy - 118, 40, hy - 116, 84, hy - 78)
-            col(cr, shade(self.hijab, 0.82), 0.8); cr.set_line_width(4); cr.stroke()   # soft fabric fold
+            pass
         elif self.kind in ("man", "boy"):
-            cr.new_path(); cr.arc(0, hy - 8, hw + 2, math.pi * 1.0, math.pi * 2.0)
+            cr.save(); cr.translate(0, hy - 8); cr.scale(hw + 2, hh - 4); cr.new_path(); cr.arc(0, 0, 1, math.pi, 2 * math.pi); cr.restore()
             cr.curve_to(hw, hy - 40, 60, hy - 85, 0, hy - 70); cr.curve_to(-60, hy - 85, -hw, hy - 40, -hw - 2, hy - 8)
             col(cr, self.hair); cr.fill()
             if self.cap:
@@ -174,6 +183,8 @@ class Person:
                     line(cr, [(ex - 18, ey - 28 + 56 * lid - 2), (ex, ey - 28 + 56 * lid + 4), (ex + 18, ey - 28 + 56 * lid - 2)], INK, 4)
                 cr.reset_clip()
             ellipse(cr, ex, ey, 21, 25, INK, 0.9, False, 4)
+            if self.kind in ("woman", "girl"):
+                q = -1 if ex < 0 else 1; line(cr, [(ex + q * 18, ey - 14), (ex + q * 29, ey - 22)], INK, 5)
             # brows: inner raise / outer raise
             ir, orr = E["brow"]; sxn = -1 if ex < 0 else 1
             inner = (ex - sxn * 16, ey - 40 - ir); outer = (ex + sxn * 22, ey - 38 - orr)
@@ -183,24 +194,32 @@ class Person:
             for ex in (-42, 42):
                 ty = hy + 22 + (t * 60 % 60)
                 ellipse(cr, ex + (-14 if ex < 0 else 14), ty, 7, 11, h("9FD6FF"), 0.85 * tears)
+        if self.glasses:
+            for ex in (-42, 42): ellipse(cr, ex, hy - 6, 33, 33, h("5B4A3F"), 1, False, 6)
+            line(cr, [(-9, hy - 8), (9, hy - 8)], h("5B4A3F"), 6)
         # nose
-        line(cr, [(0, hy + 10), (-6, hy + 34), (4, hy + 38)], shade(self.skin, 0.7), 4)
-        # beard
-        if self.kind == "man" and self.beard:
-            cr.new_path(); cr.move_to(-hw + 6, hy + 34); cr.curve_to(-hw + 14, hy + 130, hw - 14, hy + 130, hw - 6, hy + 34)
-            cr.curve_to(hw - 30, hy + 100, -hw + 30, hy + 100, -hw + 6, hy + 34); col(cr, self.hair, 0.92); cr.fill()
-            cr.new_path(); cr.move_to(-32, hy + 57); cr.curve_to(-14, hy + 46, 14, hy + 46, 32, hy + 57)
-            col(cr, self.hair, 0.9); cr.set_line_width(9); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
-        # mouth
+        cr.new_path(); cr.move_to(-9, hy + 30); cr.curve_to(-7, hy + 40, 8, hy + 40, 10, hy + 30)
+        col(cr, shade(self.skin, 0.68)); cr.set_line_width(5); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+        # beard: one full shape that follows the jaw and joins the moustache (never a band across the mouth)
+        bearded = self.kind == "man" and self.beard
+        if bearded:
+            cr.new_path(); cr.move_to(-hw - 1, hy + 2)
+            cr.curve_to(-hw + 2, hy + 80, -66, hy + hh + 14, 0, hy + hh + 14); cr.curve_to(66, hy + hh + 14, hw - 2, hy + 80, hw + 1, hy + 2)
+            cr.curve_to(hw - 12, hy + 34, hw - 22, hy + 54, 58, hy + 56); cr.curve_to(40, hy + 57, 26, hy + 45, 0, hy + 48)
+            cr.curve_to(-26, hy + 45, -40, hy + 57, -58, hy + 56); cr.curve_to(-hw + 22, hy + 54, -hw + 12, hy + 34, -hw - 1, hy + 2); cr.close_path()
+            col(cr, self.hair); cr.fill()
+        # mouth: a soft curve, lips lighter than the beard so the mouth stays clear
         curve, mw, mopen = E["mouth"]
         mo = mopen + talk * 16
-        my = hy + 68; w2 = 26 * mw
+        my = hy + (76 if bearded else 66); w2 = 27 * mw
+        lip = h("D98A78") if bearded else tuple(a * .55 + b * .45 for a, b in zip(h("9C3F3A"), self.skin))
+        cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.new_path()
         if mo > 2:
-            cr.new_path(); cr.move_to(-w2, my); cr.curve_to(-w2 / 2, my + curve * 0.6 - 2, w2 / 2, my + curve * 0.6 - 2, w2, my)
-            cr.curve_to(w2 / 2, my + mo + curve * 0.3, -w2 / 2, my + mo + curve * 0.3, -w2, my); cr.close_path()
-            col(cr, h("7A2E2E")); cr.fill_preserve(); outline(cr, lw=4)
+            cr.move_to(-w2, my); cr.curve_to(-w2 * .5, my + curve * .5 - 3, w2 * .5, my + curve * .5 - 3, w2, my)
+            cr.curve_to(w2 * .7, my + mo * 1.35 + curve * .5, -w2 * .7, my + mo * 1.35 + curve * .5, -w2, my); cr.close_path()
+            col(cr, h("6E2328")); cr.fill_preserve(); col(cr, lip); cr.set_line_width(7); cr.stroke()
         else:
-            line(cr, [(-w2, my), (0, my + curve), (w2, my)], INK, 5)
+            cr.move_to(-w2, my); cr.curve_to(-w2 * .5, my + curve * 1.2, w2 * .5, my + curve * 1.2, w2, my); col(cr, lip); cr.set_line_width(8); cr.stroke()
         cr.restore()
 
 def arm_phone_ear(side="R"):   # hand at the side of the head

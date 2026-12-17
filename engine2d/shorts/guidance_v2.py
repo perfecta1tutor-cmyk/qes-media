@@ -19,7 +19,7 @@ def s_offer(cr, t, u, k):             # what is on his mind: earlier today, at h
     rrect(cr, -300, -170, 600, 130, 26, h("FDE8E6")); ptext(cr, "Reply by tonight", 0, -88, 52, h("C0392B"), anchor="m")
     for i, (lab, cc) in enumerate((("Accept", "3F9A86"), ("Decline", "8A94A3"))):
         rrect(cr, -300 + i * 310, 60, 290, 120, 30, h(cc)); ptext(cr, lab, -155 + i * 310, 136, 44, (1, 1, 1), anchor="m")
-    cr.restore(); hand_fist(cr, 560 + 190 * math.sin(u * 2.4), 1330, 1.2, man.skin, man.top)
+    cr.restore(); rrect(cr, 240, 1300, 400, 70, 35, h("0B1426"), .92); ptext(cr, "EARLIER TODAY", 440, 1348, 38, h("E8C26A"), anchor="m"); hand_fist(cr, 760 + 190 * math.sin(u * 2.4) * .3, 1290, 1.2, man.skin, man.top)
 def s_hear(cr, t, u, k):              # close-up: he hears his own words
     cam(cr, 1.0 + .1 * k, 540, 900); prayer_room(cr, t); man.draw(cr, 540, 1260, 2.3, t, "worried", "surprised", min(.6, u / 1.6), look=(0, .6), arms=ARMS)
 def s_path(cr, t, u, k):              # a straight road under ordinary daylight
@@ -55,12 +55,12 @@ def verse(im, a, t):
     d.text((VW / 2, 720), "Surah Al-Fatiha 1:6", font=F(PB, 38), fill=MINT + (al,), anchor="mm"); d.text((VW / 2, 800), "Meaning, in our own words", font=F(PM, 32), fill=MINT + (al,), anchor="mm")
 def count(im, a, t):                  # the total never counts up: 17 from the first frame, prayers light one by one
     card(im, a, 340, 500); d = ImageDraw.Draw(im, "RGBA"); al = int(255 * a); u = t - (12.5 + D)
-    d.text((VW / 2, 438), "17", font=F(PB, 140), fill=GOLD + (al,), anchor="mm"); d.text((VW / 2, 540), "obligatory rak‘ahs a day", font=F(PB, 42), fill=CREAM + (al,), anchor="mm")
+    d.text((VW / 2, 438), "17", font=F(PB, 140), fill=GOLD + (al,), anchor="mm"); d.text((VW / 2, 540), "obligatory rak‘ahs on an ordinary day", font=F(PB, 42), fill=CREAM + (al,), anchor="mm")
     for i, (nm, n) in enumerate((("Fajr", 2), ("Dhuhr", 4), ("Asr", 4), ("Maghrib", 3), ("Isha", 4))):
         x = 164 + i * 188; on = kk(u, .3 + i * .55, .3); f_ = tuple(int(lerp(p, q, on)) for p, q in zip((110, 120, 145), GOLD))
         d.text((x, 640), str(n), font=F(PB, 64), fill=f_ + (al,), anchor="mm"); d.text((x, 705), nm, font=F(PM, 32), fill=MINT + (al,), anchor="mm")
         if i < 4: d.text((x + 94, 640), "+", font=F(PM, 40), fill=CREAM + (int(.6 * al),), anchor="mm")
-    d.text((VW / 2, 785), "When travelling, some prayers are shortened.", font=F(PM, 28), fill=CREAM + (int(.85 * al),), anchor="mm")
+    d.text((VW / 2, 785), "For someone at home. When travelling, some are shortened.", font=F(PM, 28), fill=CREAM + (int(.85 * al),), anchor="mm")
 def hadith(im, a, t):
     card(im, a, 340, 520); d = ImageDraw.Draw(im, "RGBA"); al = int(255 * a); mixed(d, (VW / 2, 415), "The Prophet\u00a0ﷺ told us that Allah says:", F(PM, 38), MINT + (al,)); y = 510
     for l in wrap(d, "“This is for My servant, and My servant will receive what he asks for.”", F(LORAI, 52), 860): d.text((VW / 2, y), l, font=F(LORAI, 52), fill=CREAM + (al,), anchor="mm"); y += 72

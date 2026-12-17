@@ -4,8 +4,8 @@ OUT = sys.argv.pop(1); SRC = OUT.replace('/o/fri.mp4', '/a/fri_mix.wav')
 ENV = envelope(SRC)
 def talk(t): i = int(t * FPS); return float(ENV[i]) if i < len(ENV) else 0
 dad = Person("man", skin="tan", top="#E8E3D8", cap=True, seed=12)
-girl = Person("girl", skin="tan", top="#F2A6B3", hair="#2B211C", seed=13, age="child")
-gran = Person("woman", skin="tan", top="#7A6A9C", hijab="#EDE3F2", seed=5)
+girl = Person("woman", skin="tan", top="#E58FA3", hijab="#FBE3E6", seed=13, age="child")
+gran = Person("woman", skin="tan", top="#7A6A9C", hijab="#EDE3F2", seed=5, glasses=True)
 
 def table(cr): rect(cr, 0, 1470, VW, 450, h("9A6A41")); rect(cr, 0, 1455, VW, 34, h("B27E50"))
 def s_put_down(cr, t, u, k):          # dad puts the phone away, girl notices

@@ -1,6 +1,6 @@
 import sys; sys.path.insert(0, "/home/claude/qes-media/engine2d")
 from shotkit import *
-W = sys.argv.pop(1); OUT = W + "/o/sat.mp4"; SRC = W + "/a/sat_mix.wav"
+W = sys.argv.pop(1); OUT = W + "/o/sat.mp4"; SRC = W + "/a/sat_mix2.wav"
 D = -0.6; ENV = envelope(SRC)     # everything after the re-voiced line sits 0.6 s earlier than in v1
 def talk(t): i = int(t * FPS); return float(ENV[i]) if i < len(ENV) else 0
 guy = Person("man", skin="light", top="#3F5E78", hair="#3A2A20", seed=14)
@@ -80,17 +80,18 @@ def s_smile(cr, t, u, k):
     cam(cr, 1.08 - .06 * k, 540, 1050); bus_evening(cr, t); guy.draw(cr, 540, 1200, 1.7, t, "calm", "smile", min(1, u / 1.2), look=(.3, -.2))
 
 def c(a, b, x): return (a + D, b + D, x)
+def c2(a, b, x): return (a + D + .55, b + D + .55, x)   # after the second re-voiced line
 def quote(im, a, t):
     card(im, a, 340, 440); d = ImageDraw.Draw(im, "RGBA"); al = int(255 * a); y = 420
     for l in wrap(d, "“No, I hope that Allah will let them beget children who will worship Allah alone, and will worship none besides Him.”", F(LORAI, 48), 860): d.text((VW / 2, y), l, font=F(LORAI, 48), fill=CREAM + (al,), anchor="mm"); y += 66
     d.text((VW / 2, 720), "Sahih al-Bukhari 3231 · Sahih Muslim 1795", font=F(PB, 34), fill=GOLD + (al,), anchor="mm")
-S = dict(band=("WANT REVENGE?", "READ THIS FIRST"), total=50.6,
-  shots=[(0, s_laugh), (2.7, s_type), (6.3, s_remember), (11.05, s_road), (17.5, s_gate), (22.65, s_grief), (25.1, s_mount), (31.2, s_quote), (36.95, s_hope), (40.95, s_delete), (43.1, s_smile)],
+S = dict(band=("WANT REVENGE?", "READ THIS FIRST"), total=51.16,
+  shots=[(0, s_laugh), (2.7, s_type), (6.3, s_remember), (11.05, s_road), (17.5, s_gate), (22.65, s_grief), (25.1, s_mount), (31.2, s_quote), (36.95, s_hope), (41.5, s_delete), (43.65, s_smile)],
   caps=[(0, 2.65, "They laughed at me in front of everyone."), (2.75, 4.6, "I'm typing the perfect reply…"), (4.65, 6.25, "the one that will destroy him."),
         (6.4, 10.95, "Then I remember a question someone once asked the Prophet ﷺ"), c(11.95, 17.7, "Aishah (radiyallahu anha) asked him if he had ever faced a day harder than Uhud."),
         c(17.8, 23.2, "He said yes: the day he asked a leader of Ta’if for support, and was turned away."), c(23.3, 25.5, "He walked away in deep grief."),
         c(25.6, 28.6, "Then the angel of the mountains came, and said:"), c(28.65, 31.7, "if you wish, I will bring the two mountains down on them."),
-        c(37.6, 39.8, "He had the power to destroy them…"), c(39.85, 41.4, "and he chose hope."), c(41.55, 43.3, "I delete my reply."), c(43.45, 45.2, "Someone hurt you today?"), c(45.3, 46.25, "Choose hope."), c(46.3, 48.8, "And send this to someone who needs it.")],
+        (36.98, 39.2, "He was offered the chance to have them crushed…"), (39.25, 41.2, "but he chose hope."), c2(41.55, 43.3, "I delete my reply."), c2(43.45, 45.2, "Someone hurt you today?"), c2(45.3, 46.25, "Choose hope."), c2(46.3, 48.8, "And send this to someone who needs it.")],
   cards=[dict(t=(31.3, 36.7), fn=quote),
-         dict(t=(45.0, 99), fn=tcard(340, 330, [("Someone hurt you?", PB, 60, WHITE, 420), ("Choose hope.", PB, 60, GOLD, 510), ("Hope doesn’t mean accepting abuse.", PM, 36, MINT, 610)]))])
+         dict(t=(45.55, 99), fn=tcard(340, 330, [("Someone hurt you?", PB, 60, WHITE, 420), ("Choose hope.", PB, 60, GOLD, 510), ("Hope doesn’t mean accepting abuse.", PM, 36, MINT, 610)]))])
 if __name__ == "__main__": build(S, SRC, OUT)
