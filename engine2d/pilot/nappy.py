@@ -69,14 +69,18 @@ def foot(cr, x, y, s, q):
 def baby(cr, x, y, s, t, kick=.4, lean=0., arms=None, legs=True, spread=0., tilt=0., hs=.92, leak=0., **f):
     """x,y = head centre; round baby in a yellow onesie, always lively"""
     cr.save(); cr.translate(x, y); cr.scale(s, s); kc = [math.sin(t * 7.5) * kick, math.sin(t * 7.5 + 2.2) * kick]
-    if legs:
+    if legs:             # short chubby legs, tall socks
         for i, q in enumerate((-1, 1)):
-            a = (q * 46 + lean, 262); f_ = (q * (78 + 24 * spread) + lean + kc[i] * 20, 372 - abs(kc[i]) * 46); limb(cr, a, (q * (74 + 14 * spread) + lean, 318 - kc[i] * 20), f_, (88, 74, 52), sh(ONE, .97), 3.2)
-            foot(cr, f_[0] + q * 4, f_[1] + 22, 1.0, q)
-    path(cr, [(-40, 82), (-84, 116), (-98, 196), (-84 + lean, 290), (0 + lean, 318), (84 + lean, 290), (98, 196), (84, 116), (40, 82)]); paint(cr, ONE, lw=3.2, lo=.80); stroke(cr, [(-38, 100), (0, 116), (38, 100)], sh(ONE, .74), 6)
-    path(cr, [(0 + 22 * math.sin(i * math.pi / 5) * (1 if i % 2 == 0 else .48) * 1.5, 206 - 22 * math.cos(i * math.pi / 5) * (1 if i % 2 == 0 else .48) * 1.5) for i in range(10)], ten=.12); cr.set_source_rgb(1, .98, .9); cr.fill()
-    if leak > 0:         # the nappy: wet patch at the very bottom of the onesie
-        cr.save(); path(cr, [(-84, 116), (-98, 196), (-84 + lean, 290), (0 + lean, 318), (84 + lean, 290), (98, 196), (84, 116)]); cr.clip(); path(cr, [(lean - 66 * leak, 330), (lean - 58 * leak, 318 - 34 * leak), (lean - 20 * leak, 318 - 62 * leak), (lean + 26 * leak, 318 - 56 * leak), (lean + 62 * leak, 318 - 30 * leak), (lean + 68 * leak, 330)]); cr.set_source_rgba(.62, .42, .05, .42); cr.fill(); cr.restore()
+            a = (q * 48 + lean, 276); f_ = (q * (78 + 24 * spread) + lean + kc[i] * 20, 372 - abs(kc[i]) * 46); limb(cr, a, (q * (76 + 14 * spread) + lean, 322 - kc[i] * 20), f_, (80, 70, 50), CSK, 3.2); foot(cr, f_[0] + q * 4, f_[1] + 22, 1.0, q)
+    # white nappy: waistband, two tabs, gathered leg edges; it sags a little when it leaks
+    W_N = h("FDFBF6"); sg = 9 * leak; nap = [(-92 + lean * .5, 226), (0 + lean, 220), (92 + lean * .5, 226), (90 + lean, 262), (60 + lean, 290 + sg * .4), (34 + lean, 320 + sg), (0 + lean, 327 + sg), (-34 + lean, 320 + sg), (-60 + lean, 290 + sg * .4), (-90 + lean, 262)]
+    path(cr, nap); paint(cr, W_N, lw=3.4, hi=1.0, lo=.88, ink=.50)
+    if leak > 0: cr.save(); path(cr, nap); cr.clip(); path(cr, [(lean - 40 * leak, 336 + sg), (lean - 46 * leak, 300), (lean - 18 * leak, 330 - 60 * leak), (lean + 22 * leak, 330 - 56 * leak), (lean + 46 * leak, 302), (lean + 40 * leak, 336 + sg)]); cr.set_source_rgba(.62, .70, .80, .30); cr.fill(); cr.restore()
+    for q in (-1, 1): stroke(cr, [(q * 84 + lean, 268), (q * 60 + lean, 286 + sg * .4), (q * 40 + lean, 312 + sg)], sh(W_N, .74), 3.2, .9); [stroke(cr, [(q * (76 - j * 13) + lean, 272 + j * 11 + sg * .4), (q * (68 - j * 13) + lean, 266 + j * 11 + sg * .4)], sh(W_N, .74), 2.6, .8) for j in range(3)]
+    for q in (-1, 1): rr(cr, q * 58 - 17 + lean, 240, 34, 19, 8); paint(cr, KNIT, lw=2.8)
+    # yellow T-shirt on top
+    path(cr, [(-40, 82), (-84, 116), (-97, 190), (-92 + lean * .5, 232), (-40 + lean * .5, 244), (40 + lean * .5, 244), (92 + lean * .5, 232), (97, 190), (84, 116), (40, 82)]); paint(cr, ONE, lw=3.2, lo=.82); stroke(cr, [(-38, 100), (0, 116), (38, 100)], sh(ONE, .74), 6); stroke(cr, [(-86 + lean * .5, 222), (0 + lean * .5, 234), (86 + lean * .5, 222)], sh(ONE, .76), 3.4, .8)
+    path(cr, [(0 + 22 * math.sin(i * math.pi / 5) * (1 if i % 2 == 0 else .48) * 1.5, 176 - 22 * math.cos(i * math.pi / 5) * (1 if i % 2 == 0 else .48) * 1.5) for i in range(10)], ten=.12); cr.set_source_rgb(1, .98, .9); cr.fill()
     cr.restore(); old = C.HAIR; C.HAIR = BHAIR; kid_head(cr, x, y, s * hs, tilt=tilt, es=1.18, **f); C.HAIR = old
     cr.save(); cr.translate(x, y); cr.scale(s, s)
     for q, (hx, hy) in zip((-1, 1), arms or ((-118, 250), (118, 250))): ex_ = lerp(34, 14, cl((abs(hx) - 58) / 60)); limb(cr, (q * 78, 138), drop((q * 78, 138), (hx, hy), .5, q * ex_, 12), (hx, hy), (66, 56, 42), sh(ONE, 1.02), 3.2); el = drop((q * 78, 138), (hx, hy), .5, q * ex_, 12); ang = math.atan2(hy - el[1], hx - el[0]); up = hy < 120; chubby(cr, hx + 12 * math.cos(ang), hy + 12 * math.sin(ang), 1.0, (ang * .35 + (-1.571) * .65) if up and q > 0 else (ang * .35 + (-1.571 if ang < 0 else -1.571 + 0) * .65 if up else ang), -1 if q > 0 or not up else 1, 1. if up else .75)
@@ -104,13 +108,9 @@ def s2(t, u, k):     # warm ... the smile freezes
     sh_ = seg(u, 1.30, 1.50); bg = back(lambda cr: (cam(cr, 1.3 + .1 * k, 560, 820), living(cr, t, 1480)), 15); s, cr = surf(); cam(cr, 1.0 + .10 * sh_ + .05 * k, 560, 900, dx=-10); dn = seg(u, 1.75, 2.0); j = 12 * spring(u - 1.32, 3.2, 7) * (u > 1.32) - 12 * sh_
     holding(cr, t, 430, 880 + j, 1.72, dict(turn=lerp(.45, .65, dn), pitch=.75 * dn, brow=(lerp(3, 14, sh_), lerp(3, 12, sh_)), lid=max((1 - sh_) * .92, blink(u, [1.62]) * .9), low=.28 * (1 - sh_), look=(lerp(0, .6, dn), lerp(0, .95, dn)), smile=lerp(.8, -.25, sh_), mo=.10 * sh_, mw=lerp(1, .7, sh_)), dict(turn=-.35, look=(-.2, -.2), lid=.05, bounce=math.sin(u * 8) * .5, mo=.35 * seg(u, 1.7, 1.9), **JOY), wet=0, kick=.3 + .6 * sh_, tilt=.10 - .10 * sh_)
     return comp(bg, s)
-def drop_(cr, x, y, r=1., a=.9): path(cr, [(x, y - 24 * r), (x + 12 * r, y + 4 * r), (x, y + 17 * r), (x - 12 * r, y + 4 * r)]); cr.set_source_rgba(.78, .91, 1, a); cr.fill_preserve(); cr.set_source_rgba(.35, .55, .75, .6 * a); cr.set_line_width(2.5); cr.stroke()
 def s2b(t, u, k):    # the nappy leaked: look at his bottom, not his hands
     bg = back(lambda cr: (cam(cr, 1.5 + .05 * k, 560, 1100), living(cr, t, 1400)), 16); s, cr = surf(); cam(cr, 1.0 + .07 * k, 700, 1250); w = seg(u, .05, .9); x, y, sc = 330, -190, 1.62; X, Y = x + 250 * sc, y + 560 * sc; bot = Y + 318 * sc
     holding(cr, t, x, y, sc, dict(turn=.6, pitch=.9, brow=(14, 10), look=(.6, .95), smile=-.3), dict(turn=-.3, look=(-.2, -.2), lid=.04 + blink(u, [.7]), bounce=math.sin(u * 8) * .5, mo=.35, **JOY), wet=w, kick=.45, tilt=.0, arm_y=-82, ky=560, karms=((-140, 60 + 14 * math.sin(t * 9)), (140, 50 - 14 * math.sin(t * 9))))
-    for i in range(4):
-        v = u * 1.25 - i * .30
-        if 0 < v < 1.1: drop_(cr, X - 14 + 16 * math.sin(i * 2.3), bot + 14 + 520 * v * v, 1.15, .95 * (1 - max(0, v - .8) * 3))
     return comp(bg, s)
 def s3(t, u, k):     # arm's length!
     bg = back(lambda cr: (cam(cr, 1.12 + .08 * k, 540, 900), living(cr, t, 1560, -60)), 11); s, cr = surf(); sh_ = math.sin(t * 34) * 2.4; cam(cr, 1.02 + .05 * k, 560, 1000); o = spring(u, 1.6, 6)
@@ -118,7 +118,6 @@ def s3(t, u, k):     # arm's length!
     mum_head(cr, x - 10, y - 6, sc, -.13 + .06 * no, turn=.75 - .35 * no, brow=(17, 4), lid=.0 + blink(u, [.95, 2.1]), look=(.8, .5), smile=-.7, mo=mo, mw=1.1, es=None) if False else mum_head(cr, x - 10, y - 6, sc, -.13 + .06 * no, turn=.75 - .35 * no, brow=(17, 4), lid=blink(u, [.95, 2.1]), look=(.8, .5), smile=-.7, mo=mo, mw=1.1)
     bx, by = lerp(560, 770, o), 900 + 12 * math.sin(t * 5); far = (x + 120, y + 330)
     baby(cr, bx, by, 1.22, t, 1.0, spread=1, leak=1, tilt=.06 * math.sin(t * 6), turn=-.25, look=(-.5, -.1), lid=.04 + blink(u, [1.4]), mo=.55 + .25 * math.sin(t * 11), bounce=math.sin(t * 6), arms=((-150, 80 + 34 * math.sin(t * 11)), (150, 70 - 34 * math.sin(t * 11))), **JOY)
-    for i in range(3): v = (u * 1.3 + i * .33) % 1; drop_(cr, bx - 12 + i * 12, by + 404 + 420 * v * v, .9, .95 * (1 - v * .4))
     limb(cr, (x - 130, y + 440), (330, 1450), (bx - 104, by + 258), (124, 104, 70), sh(C.DRS, 1.07), 4.4); hand(cr, bx - 92, by + 190, 1.05, .05, MSK, 1, .5); hand(cr, bx - 86, by + 262, 1.15, -.05, MSK, 1, .5); return comp(bg, s)
 def s4a(t, u, k):    # he's laughing
     bg = back(lambda cr: (cam(cr, 1.5, 600, 800), living(cr, t, 1560, -40)), 18); s, cr = surf(); cam(cr, 1.05 + .06 * k, 540, 950); b = math.sin(t * 13); baby(cr, 540, 960 + 14 * b, 2.15, t, .8, spread=.6, leak=1, tilt=.10 * math.sin(t * 5), turn=-.15, lid=2, mo=.62 + .2 * b, mw=1.3, bounce=b, arms=((-150, 110 + 24 * b), (150, 110 - 24 * b)), brow=(6, 8), smile=1, low=.4, blush=.7)
