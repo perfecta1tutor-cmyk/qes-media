@@ -34,7 +34,7 @@ def elbow(a, b, l1, l2, bend=1):
     return (a[0] + ux * k - uy * hh * bend, a[1] + uy * k + ux * hh * bend)
 def limb(cr, a, e, b, w, c, lw=3.2, open_=.16):
     """smooth tapered sleeve a-e-b, built from discs so it can never pinch; the shoulder end has no line, so it melts into the body"""
-    N = 60; P = []
+    N = 200; P = []
     for i in range(N + 1):
         u = i / N; q = 1 - u; ex = (1.6 * e[0] - .3 * (a[0] + b[0]), 1.6 * e[1] - .3 * (a[1] + b[1])); ww = (lerp(w[0], w[1], io(u * 2)) if u < .5 else lerp(w[1], w[2], io(u * 2 - 1))) / 2
         P.append((q * q * a[0] + 2 * q * u * ex[0] + u * u * b[0], q * q * a[1] + 2 * q * u * ex[1] + u * u * b[1], ww))
@@ -43,8 +43,8 @@ def limb(cr, a, e, b, w, c, lw=3.2, open_=.16):
         if i > N * open_: cr.new_path(); cr.arc(x, y, r + lw * .55, 0, 7); cr.fill()
     xs = [p[0] for p in P]; ys = [p[1] for p in P]; r = max(w) / 2; g = cairo.LinearGradient(max(xs) + r, min(ys) - r, min(xs) - r, max(ys) + r); g.add_color_stop_rgb(0, *sh(c, 1.08)); g.add_color_stop_rgb(.5, *c); g.add_color_stop_rgb(1, *sh(c, .80)); cr.set_source(g)
     for x, y, r in P: cr.new_path(); cr.arc(x, y, r - lw * .45, 0, 7); cr.fill()
-    i = int(N * .5); x, y, r = P[i]; n = P[i + 3]; dx, dy = n[0] - x, n[1] - y; d = math.hypot(dx, dy) or 1; stroke(cr, [(x - dy / d * r * .55, y + dx / d * r * .55), (x + dx / d * 8, y + dy / d * 8), (x + dy / d * r * .15, y - dx / d * r * .15)], sh(c, .70), lw * 1.2, .7)
-    i = N - 3; x, y, r = P[i]; n = P[N]; dx, dy = n[0] - x, n[1] - y; d = math.hypot(dx, dy) or 1; stroke(cr, [(x - dy / d * r * .85, y + dx / d * r * .85), (x + dy / d * r * .85, y - dx / d * r * .85)], sh(c, .62), lw * 1.2, .8)
+    i = int(N * .5); x, y, r = P[i]; n = P[i + 8]; dx, dy = n[0] - x, n[1] - y; d = math.hypot(dx, dy) or 1; stroke(cr, [(x - dy / d * r * .55, y + dx / d * r * .55), (x + dx / d * 8, y + dy / d * 8), (x + dy / d * r * .15, y - dx / d * r * .15)], sh(c, .70), lw * 1.2, .7)
+    i = N - 10; x, y, r = P[i]; n = P[N]; dx, dy = n[0] - x, n[1] - y; d = math.hypot(dx, dy) or 1; stroke(cr, [(x - dy / d * r * .85, y + dx / d * r * .85), (x + dy / d * r * .85, y - dx / d * r * .85)], sh(c, .62), lw * 1.2, .8)
 def drop(a, b, k=.5, dx=0, dy=110): return (lerp(a[0], b[0], k) + dx, lerp(a[1], b[1], k) + dy)
 def hand(cr, x, y, s, rot, skin, flip=1, curl=.2):
     cr.save(); cr.translate(x, y); cr.rotate(rot); cr.scale(s, s * flip)
@@ -56,6 +56,7 @@ def hand(cr, x, y, s, rot, skin, flip=1, curl=.2):
     cr.restore()
 # ---------- face ----------
 def eye(cr, x, y, rx, ry, look, lid, low, iris, skin, lash, q, wet=0):
+    if lid > 1.5: stroke(cr, [(x - rx * 1.1, y + ry * .34), (x - rx * .6, y - ry * .20), (x, y - ry * .40), (x + rx * .6, y - ry * .20), (x + rx * 1.1, y + ry * .34)], sh(lash, .8), max(5, rx * .30)); return      # laughing eyes
     cr.save(); ell(cr, x, y, rx, ry if lid <= .93 else .01); cr.clip(); cr.set_source_rgb(1, .985, .965); cr.paint(); cr.set_source_rgba(.35, .25, .3, .22); cr.rectangle(x - rx, y - ry, 2 * rx, ry * .5); cr.fill()
     ix, iy = x + look[0] * rx * .34, y + look[1] * ry * .30 + 1; ir = ry * .66
     g = cairo.RadialGradient(ix, iy + ir * .4, 1, ix, iy, ir); g.add_color_stop_rgb(0, *sh(iris, 1.75)); g.add_color_stop_rgb(.65, *iris); g.add_color_stop_rgb(1, *sh(iris, .42)); ell(cr, ix, iy, ir * .88, ir); cr.set_source(g); cr.fill()
