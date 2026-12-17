@@ -162,13 +162,12 @@ def ribbon(im, t, r):
     if a <= 0: return
     key = (ref, tuple(ar))
     if key not in _rib:
-        R = Image.new("RGBA", (W_, 300), (0, 0, 0, 0)); d = ImageDraw.Draw(R); n = 2 if len(ar) > 1 else 1; hh = 26 + 104 * n + 40
-        d.rectangle((0, 0, W_, hh), fill=NAVY + (222,)); d.rectangle((0, hh, W_, hh + 4), fill=GOLD + (200,))
-        for i, l in enumerate(map(fixar, ar)):
-            sz = 50
-            while F(AQ, sz).getlength(l, direction="rtl", language="ar") > 1800: sz -= 1
-            d.text((960, 62 + i * 104), l, font=F(AQ, sz), fill=GOLD + (255,), anchor="mm", direction="rtl", language="ar")
-        d.text((960, hh - 24), f"Al-Baqarah {ref}  ·  Meaning, in our own words", font=F(PM, 28), fill=MINT + (255,), anchor="mm"); _rib[key] = R
+        L = [fixar(l) for l in ar]; sz = 69          # as large as the width allows (readable on a phone), same size on both lines
+        while max(F(AQ, sz).getlength(l, direction="rtl", language="ar") for l in L) > 1800: sz -= 1
+        y0 = int(14 + 1.16 * sz); p = int(2.1 * sz); y1 = y0 + p * (len(L) - 1); hh = int(y1 + 1.22 * sz + 46)
+        R = Image.new("RGBA", (W_, hh + 4), (0, 0, 0, 0)); d = ImageDraw.Draw(R); d.rectangle((0, 0, W_, hh), fill=NAVY + (236,)); d.rectangle((0, hh, W_, hh + 4), fill=GOLD + (200,))
+        for i, l in enumerate(L): d.text((960, y0 + i * p), l, font=F(AQ, sz), fill=(255, 226, 150, 255), anchor="mm", direction="rtl", language="ar")
+        d.text((960, hh - 25), f"Al-Baqarah {ref}  ·  Meaning, in our own words", font=F(PM, 30), fill=MINT + (255,), anchor="mm"); _rib[key] = R
     R = _rib[key]
     if a < 1: R = R.copy(); R.putalpha(R.getchannel("A").point(lambda v: int(v * a)))
     im.alpha_composite(R)
@@ -206,7 +205,8 @@ def frame(t):
         s2 = cairo.ImageSurface(cairo.FORMAT_ARGB32, W_, H_); c2 = cairo.Context(s2); p = SH[i - 1]; p[1](c2, t, t - p[0], 1.0); s2.flush()
         pi = Image.frombuffer("RGBA", (W_, H_), bytes(s2.get_data()), "raw", "BGRA", 0, 1).copy(); pi.putalpha(255); im = Image.blend(pi, im, (t - cur[0]) / .24)
     for r in RIB: ribbon(im, t, r)
-    for k_ in KIN: kin(im, t, *k_[0], **k_[1])
+    for k_ in KIN:      # words that go with a verse sit below the (tall) Arabic band
+        kw = k_[1]; kin(im, t, *k_[0], **(dict(kw, y=kw["y"] + 84) if kw.get("y") == 400 and any(r[0] - .3 <= k_[0][0] <= r[1] for r in RIB) else kw))
     for a_ in AR_: big_ar(im, t, *a_)
     for p_ in PIL_: pill(im, t, *p_)
     d = ImageDraw.Draw(im, "RGBA"); cap(d, t, CAP); d.text((1890, 1058), "QURAN EXPLAINED SIMPLY", font=F(PB, 20), fill=GOLD + (190,), anchor="rm")

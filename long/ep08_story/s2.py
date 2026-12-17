@@ -87,16 +87,18 @@ def downroad(cr, t, u, k): cam(cr, 1.0 + .10 * k, 960, 700); desert_day(cr, t, "
 def text1(cr, t, u, k): cam(cr, 1.0 + .06 * k, 960, 800); plain(cr, t, "443A52", "9A7365", "50404A", 840)
 def text2(cr, t, u, k): cam(cr, 1.0 + .06 * k, 960, 800); plain(cr, t, "2F2E46", "75586A", "3A323F", 840)
 def onion1(cr, t, u, k): cloth(cr, t, k); food(cr, "onion", 960, 960, 2.4)
+m3 = Person("man", skin="light", top="#B9853A", seed=41, hairstyle="curly", hair="#4A3326", beardstyle="stubble", fw=1.05, fh=.96, nose=.95, brow=.9)     # a different modern man
+def street0(cr, t, u, k): street(cr, t, u, k, False)      # nobody on screen while the voice says 'the Prophet told us'
 def home(cr, t, u, k):                # something you once begged for
     cam(cr, 1.0 + .07 * k, 960, 600); sky(cr, "F3CFA0", "FBE9C6"); hills(cr, 800, 20, "9DB07A", 2); rect(cr, 640, 430, 640, 420, h("F3E6CE")); poly(cr, [(590, 440), (960, 190), (1330, 440)], "B4553F", ol=6); rrect(cr, 880, 600, 160, 250, 20, h("7A4D2C")); ellipse(cr, 1010, 730, 9, 9, h("F0C96A"))
     for x in (710, 1110): rect(cr, x, 530, 110, 110, h("BFE0F0")); line(cr, [(x + 55, 530), (x + 55, 640)], h("FFFFFF"), 8); line(cr, [(x, 585), (x + 110, 585)], h("FFFFFF"), 8)
-    rect(cr, 0, 850, W_, 300, h("86A35F")); poly(cr, [(890, 850), (1030, 850), (1160, 1100), (760, 1100)], "E4D2AE"); man.draw(cr, 420, 800, 1.2, t, "worried" if u < 1.8 else "calm", look=(.7, -.2))
-def street(cr, t, u, k):              # look at those who have less, not those who have more
-    d = inout((u - 4.4) / 1.4); cam(cr, 1.05, 960, 560, dx=lerp(120, -190, 1 - d) * .6); sky(cr, "8FB8DA", "FBE3BC"); clouds(cr, t); hills(cr, 800, 22, "9DB07A", 1)
+    rect(cr, 0, 850, W_, 300, h("86A35F")); poly(cr, [(890, 850), (1030, 850), (1160, 1100), (760, 1100)], "E4D2AE"); m3.draw(cr, 420, 800, 1.2, t, "worried" if u < 1.8 else "calm", look=(.7, -.2))
+def street(cr, t, u, k, who=True):              # look at those who have less, not those who have more
+    u = t - 309.4; d = inout((u - 4.4) / 1.4); cam(cr, 1.05, 960, 560, dx=lerp(120, -190, 1 - d) * .6); sky(cr, "8FB8DA", "FBE3BC"); clouds(cr, t); hills(cr, 800, 22, "9DB07A", 1)
     rect(cr, 1230, 180, 560, 680, h("EFE3CC")); poly(cr, [(1190, 190), (1510, 50), (1830, 190)], "7E5A7A", ol=5); [rect(cr, 1280 + (i % 4) * 124, 250 + (i // 4) * 150, 76, 96, h("BFE0F0")) for i in range(16)]
     rect(cr, 200, 600, 330, 260, h("D9B98C")); poly(cr, [(170, 610), (365, 490), (560, 610)], "8A6A48", ol=5); rrect(cr, 330, 700, 80, 160, 10, h("6B4A30")); rect(cr, 440, 660, 56, 56, h("FFE3A0"))
-    rect(cr, -200, 860, 2400, 300, h("B9A78C")); man.draw(cr, 880, 800, 1.35, t, "worried" if d < .5 else "smile", look=(.9 - 1.8 * d, -.6 + .7 * d))
-for a, f in ((163.3, rock_c), (167.2, parched), (169.4, empty), (171.6, rock_c), (174.3, sp1), (176.0, sp2), (178.6, pool), (181.8, valley), (185.6, camp), (189.3, skins), (193.9, rock_c), (196.45, sp1), (199.2, sp2), (202.3, pool), (204.6, valley), (206.9, cups), (214.8, yours), (222.6, market), (227.0, one_food), (231.8, valley), (235.8, many), (242.0, swap), (245.8, downroad), (249.5, text1), (255.4, text2), (264.4, one_food), (269.8, camp), (272.9, many), (277.7, onion1), (281.3, swap), (286.4, text1), (292.2, text2), (304.6, home), (309.4, street)): S(a, f)
+    rect(cr, -200, 860, 2400, 300, h("B9A78C")); who and m3.draw(cr, 880, 800, 1.35, t, "worried" if d < .5 else "smile", look=(.9 - 1.8 * d, -.6 + .7 * d))
+for a, f in ((163.3, rock_c), (167.2, parched), (169.4, empty), (171.6, rock_c), (174.3, sp1), (176.0, sp2), (178.6, pool), (181.8, valley), (185.6, camp), (189.3, skins), (193.9, rock_c), (196.45, sp1), (199.2, sp2), (202.3, pool), (204.6, valley), (206.9, cups), (214.8, yours), (222.6, market), (227.0, one_food), (231.8, valley), (235.8, many), (242.0, swap), (245.8, downroad), (249.5, text1), (255.4, text2), (264.4, one_food), (269.8, camp), (272.9, many), (277.7, onion1), (281.3, swap), (286.4, text1), (292.2, text2), (304.6, home), (309.4, street0), (312.25, street)): S(a, f)
 Y = 400
 K(163.5, 166.9, "2 · *Twelve Springs*", y=200, size=120, dur=.5); R(167.3, 184.2, "2:60", V[60])
 K(167.5, 169.35, "Remember when Musa asked for *water*", y=Y, size=80); K(169.4, 171.5, "for his people, and We said:", y=Y, size=80, dur=1.4); K(171.75, 174.1, "“*Strike the rock* with your staff.”", y=Y, size=84, dur=1.5); K(174.45, 175.95, "*Twelve* springs burst out of it,", y=Y, size=86, dur=1.3); K(176.1, 178.4, "and *each group* knew its drinking place.", y=Y, size=80)

@@ -3,7 +3,9 @@ V = {v["id"]: v["text"].replace("۞", "") for v in json.load(open("/home/claude/
 def lines(txt, n=2):
     w = txt.split(" ")
     if n == 1 or len(txt) < 95: return [txt]
-    m = min(range(1, len(w)), key=lambda i: abs(len(" ".join(w[:i])) - len(" ".join(w[i:])))); return [" ".join(w[:m]), " ".join(w[m:])]
+    m = min(range(1, len(w)), key=lambda i: abs(len(" ".join(w[:i])) - len(" ".join(w[i:]))))
+    if w[m - 1][-2] == "ج" or w[m - 1].rstrip("ۡۖ").endswith("ج"): m -= 1          # keep the pause mark of line 2 clear of the tail of a jeem above it
+    return [" ".join(w[:m]), " ".join(w[m:])]
 def R(s0, e0, ref, txt): RIB.append((s0, e0, ref, lines(txt)))
 XS = (640, 760, 1150, 1270)
 def town_wide(cr, t, k, a="8FC7E0", b="FBE7BD"):
