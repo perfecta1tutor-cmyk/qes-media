@@ -120,7 +120,7 @@ for x in(.3,1.9,4.,6.2): put(a+x,rev(bird()),-32,fi=0)
 put(a,st(wind,sec(0,7.5)),-34)
 # ---- mix
 e=np.sqrt(sosfiltfilt(butter(1,6,'low',fs=SR,output='sos'),bp(V,200,3500)**2).clip(0)); g=1-.38*np.clip(e/.05,0,1); g=sosfiltfilt(butter(1,2.2,'low',fs=SR,output='sos'),g)
-lg=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-ss','36.28','-t','7.76','-i','../../dwe/ep8.mp4','-ac','2','-ar','48000','-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).copy(); m=int(.25*SR); lg[:m]*=np.linspace(0,1,m)[:,None]; lg[-m:]*=np.linspace(1,0,m)[:,None]
+lg=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-ss','38.58','-t','5.36','-i','../../dwe/ep8.mp4','-ac','2','-ar','48000','-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).copy(); m=int(.45*SR); lg[:m]*=np.linspace(0,1,m)[:,None]; lg[-m:]*=np.linspace(1,0,m)[:,None]
 amb=(bus*1.0+mus*.95)*g[:,None]; out=V[:,None]+amb; p=int(S['LOGO']*SR); out[p:p+len(lg)]+=lg*.9
 f=int(.3*SR); out[:f]*=np.linspace(0,1,f)[:,None]; f=int(1.6*SR); out[-f:]*=np.linspace(1,0,f)[:,None]
 wavfile.write('raw.wav',SR,out.astype(np.float32)); wavfile.write('amb.wav',SR,amb.astype(np.float32)); rm=lambda x:round(20*np.log10(np.sqrt((x**2).mean())+1e-9),1)

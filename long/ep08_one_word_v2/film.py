@@ -278,7 +278,10 @@ def pickup(cr,t):
     k=io((t-q('g1','Then'))/.5); w=(lerp(600,548,k),lerp(870,838,k)); nh(cr,'raised-back-of-hand',w[0]-46,w[1]+30,128,-2.2,RSK,flip=-1)
     for top in(1,0): cr.save(); cr.rectangle(0,0 if top else 800,1920,800 if top else 400); cr.clip(); limb(cr,(590,748),(566,820),w,(118,98,66),TEE,3.2,open_=.22 if top else 0); cr.restore()
     cr.save(); cr.translate(*w); cr.rotate(2.4); rr(cr,-9,-36,20,72,7); paint(cr,CUFF,lw=2.8); cr.restore()
-S(g1-.3,lambda cr,t,u:two_sit(cr,t,u,1.,ph=('up' if t>q('g1','he picked')+.5 else True),rf=dict(turn=-.35*io((t-q('g1','Then'))/.5)+.1,look=(-.5*io((t-q('g1','Then'))/.5),.6),smile=.05,brow=(3,5)),extra=lambda c,ev:pickup(c,t) if t>q('g1','Then') else None,z=(1.02,1.10)),('x',.4))
+S(g1-.3,lambda cr,t,u:two_sit(cr,t,u,1.,rf=dict(turn=.1,look=(-.1,.5),smile=.05,brow=(3,5)),z=(1.02,1.07)),('x',.4))
+def pick(cr,t,u):      # the phone comes up into view, held in his hand
+    k=io((t-q('g1','Then')+.3)/.75); phoneshot(cr,t,u,dict(sent=9),z=(1.0,1.05),y=lerp(1620,500,k))
+S(q('g1','Then')-.22,pick)
 S(q('g1','“But')-.1,lambda cr,t,u:cu('ray',cr,t,u,dict(turn=.25,look=(.5,-.1),smile=.5,brow=(-3,11),tilt=.07)))
 S(q('g1','It’s')-.1,lambda cr,t,u:phoneshot(cr,t,u,dict(sent=9,glowb=.4),z=(1.02,1.12),finger=lambda c,x,y,s:pfinger(c,lerp(1500,x+150,io(u*3)),lerp(900,y+8+5*math.sin(t*6),io(u*3)))))
 S(q('g1','His dad')-.1,lambda cr,t,u:cu('dad',cr,t,u,dict(turn=-.2,look=(-.35,.45),smile=-.1,brow=(5,-1),lid=.3)))

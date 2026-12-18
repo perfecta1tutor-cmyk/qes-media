@@ -13,7 +13,7 @@ VGAP=dict(b1=(9.45,.35))
 ST={}; t=.35
 for k in ORDER:
     ST[k]=t
-    if k=='LOGO': L=7.76
+    if k=='LOGO': L=5.46
     else: sr,x=wav(k); L=len(x)/sr
     LEN[k]=L; t+=L+GAP[k]
 DUR=round(t,2)

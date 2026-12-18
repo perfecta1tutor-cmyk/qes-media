@@ -91,13 +91,14 @@ pill(q('i1','The Prophet')-.1,q('i1','Astaghfirullah')-.85,'Sahih al-Bukhari 630
 big(q('i1','Astaghfirullah')-.7,q('i1','Not typed')+.05,('أَسْتَغْفِرُ اللَّهَ','a',210,GOLD,400),('I ask Allah for forgiveness','s',52,CREAM,600))
 big(q('j1','Next time')+.1,q('j1','Share')-.25,('Next: Episode 9','b',84,GOLD,130))
 big(q('j1','Share')+.1,DUR-.2,('Quran Explained Simply','b',92,GOLD,170),('Episode 8  ·  Al-Baqarah 58–66','s',42,CREAM,270))
+pill(q('g4','Rayyan')+.1,q('g4','He knew')-.15,'Rayyan’s mistake is small and everyday. It is not the same as theirs.')
 # ---- frame
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); VIG=(1-.34*np.clip((((xx-W/2)/(W/2))**2+((yy-H/2)/(H/2))**2)/2,0,1)**1.5)[...,None].astype(np.float32)
 GR=[cv2.GaussianBlur(np.random.default_rng(i).normal(0,3.6,(H,W)).astype(np.float32),(0,0),.8)[...,None] for i in range(6)]
 def pic(i,t,ex=0):
     s=SH[i]; t1=SH[i+1][0] if i+1<len(SH) else DUR
     if s[1]=='logo':
-        n=int((t-tl.ST['LOGO'])*30)+1; return cv2.resize(cv2.imread(f'{HERE}/logo/{min(max(n,1),234):04d}.jpg'),(W,H)).astype(np.float32)
+        n=int((t-tl.ST['LOGO'])*30)+70; return cv2.resize(cv2.imread(f'{HERE}/logo/{min(max(n,70),214):04d}.jpg'),(W,H)).astype(np.float32)
     sf,cr=surf(); s[1](cr,t,cl((t-s[0])/(t1-s[0]))); sf.flush(); return np.ndarray((H,W,4),np.uint8,sf.get_data())[...,:3].astype(np.float32)
 def paste(f,l,al):
     if l is None or al<=0: return
