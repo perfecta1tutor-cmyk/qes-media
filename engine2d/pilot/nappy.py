@@ -114,14 +114,15 @@ def s2b(t, u, k):    # the nappy leaked: look at his bottom, not his hands
     return comp(bg, s)
 def s3(t, u, k):     # arm's length!
     bg = back(lambda cr: (cam(cr, 1.12 + .08 * k, 540, 900), living(cr, t, 1560, -60)), 11); s, cr = surf(); sh_ = math.sin(t * 34) * 2.4; cam(cr, 1.02 + .05 * k, 560, 1000); o = spring(u, 1.6, 6)
-    x, y, sc = 250 + sh_, 860, 1.16; no = math.sin(cl((u - 1.0) / 1.1) * math.pi * 4) * (1 if 1.0 < u < 2.1 else 0); mum_body(cr, x, y, sc, .8); stain(cr, [(x + a * sc, y + b * sc) for a, b in ((30, 560), (130, 570), (190, 660), (180, 820), (90, 880), (10, 760))], 1); bx, by = lerp(560, 770, o), 900 + 12 * math.sin(t * 5); limb(cr, (x + 150, y + 400), (500, 1300), (bx - 106, by + 196), (110, 92, 66), sh(C.DRS, .9), 4); mum_wrap(cr, x, y, sc, -.10, lag=-.8 + no * .5); mo = .55 * max(seg(u, .05, .2) * (1 - seg(u, .6, .8)), abs(math.sin((u - 1.05) * 7)) * (1.0 < u < 2.0), seg(u, 2.2, 2.35) * (1 - seg(u, 2.8, 3.1)))
+    x, y, sc = 250 + sh_, 860, 1.16; no = math.sin(cl((u - 1.0) / 1.1) * math.pi * 4) * (1 if 1.0 < u < 2.1 else 0); mum_body(cr, x, y, sc, .8); stain(cr, [(x + a * sc, y + b * sc) for a, b in ((30, 560), (130, 570), (190, 660), (180, 820), (90, 880), (10, 760))], 1); bx, by = lerp(560, 770, o), 900 + 12 * math.sin(t * 5); limb(cr, (x + 150, y + 400), (560, 1175), (bx + 70, by + 214), (110, 92, 66), sh(C.DRS, .9), 4); mum_wrap(cr, x, y, sc, -.10, lag=-.8 + no * .5); mo = .55 * max(seg(u, .05, .2) * (1 - seg(u, .6, .8)), abs(math.sin((u - 1.05) * 7)) * (1.0 < u < 2.0), seg(u, 2.2, 2.35) * (1 - seg(u, 2.8, 3.1)))
     mum_head(cr, x - 10, y - 6, sc, -.13 + .06 * no, turn=.75 - .35 * no, brow=(17, 4), lid=.0 + blink(u, [.95, 2.1]), look=(.8, .5), smile=-.7, mo=mo, mw=1.1, es=None) if False else mum_head(cr, x - 10, y - 6, sc, -.13 + .06 * no, turn=.75 - .35 * no, brow=(17, 4), lid=blink(u, [.95, 2.1]), look=(.8, .5), smile=-.7, mo=mo, mw=1.1)
     bx, by = lerp(560, 770, o), 900 + 12 * math.sin(t * 5); far = (x + 120, y + 330)
     baby(cr, bx, by, 1.22, t, 1.0, spread=1, leak=1, tilt=.06 * math.sin(t * 6), turn=-.25, look=(-.5, -.1), lid=.04 + blink(u, [1.4]), mo=.55 + .25 * math.sin(t * 11), bounce=math.sin(t * 6), arms=((-150, 80 + 34 * math.sin(t * 11)), (150, 70 - 34 * math.sin(t * 11))), **JOY)
-    limb(cr, (x - 130, y + 440), (330, 1450), (bx - 104, by + 258), (124, 104, 70), sh(C.DRS, 1.07), 4.4); hand(cr, bx - 92, by + 190, 1.05, .05, MSK, 1, .5); hand(cr, bx - 86, by + 262, 1.15, -.05, MSK, 1, .5); return comp(bg, s)
+    hand(cr, bx + 132, by + 222, 1.12, math.pi - .08, MSK, -1, .55); limb(cr, (x - 130, y + 440), (330, 1440), (bx - 150, by + 262), (124, 104, 70), sh(C.DRS, 1.07), 4.4); hand(cr, bx - 132, by + 226, 1.18, -.12, MSK, 1, .55); return comp(bg, s)
 def s4a(t, u, k):    # he's laughing
     bg = back(lambda cr: (cam(cr, 1.5, 600, 800), living(cr, t, 1560, -40)), 18); s, cr = surf(); cam(cr, 1.05 + .06 * k, 540, 950); b = math.sin(t * 13); baby(cr, 540, 960 + 14 * b, 2.15, t, .8, spread=.6, leak=1, tilt=.10 * math.sin(t * 5), turn=-.15, lid=2, mo=.62 + .2 * b, mw=1.3, bounce=b, arms=((-150, 110 + 24 * b), (150, 110 - 24 * b)), brow=(6, 8), smile=1, low=.4, blush=.7)
-    hand(cr, 300, 1430, 2.0, .05, MSK, 1, .6); hand(cr, 780, 1430, 2.0, math.pi - .05, MSK, -1, .6); return comp(bg, s)
+    for q in (-1, 1): limb(cr, (540 + q * 640, 2080), (540 + q * 470, 1730), (540 + q * 284, 1476), (250, 200, 132), sh(C.DRS, 1.04), 5.5); hand(cr, 540 + q * 240, 1436, 2.0, .05 - .28 if q < 0 else math.pi + .23, MSK, -q, .6)
+    return comp(bg, s)      # seen through mum's eyes: her own sleeves come in from below
 def s4b(t, u, k):    # soaked ... the shout is coming
     r = seg(u, 1.5, 3.4); dn = seg(u, .05, .3) * (1 - seg(u, 1.15, 1.45)); bg = back(lambda cr: (cam(cr, 1.25 + .1 * k, 500, 850), living(cr, t, 1500)), 14); s, cr = surf(); cam(cr, 1.0 + .24 * io(k), 450, 640); jx = math.sin(t * 40) * 3.2 * r
     holding(cr, t, 430 + jx, 770, 1.42, dict(turn=.45, pitch=.7 * dn - .05, brow=(lerp(12, -16, r), lerp(2, 5, r)), lid=max(.1 + .06 * r, blink(u, [1.2])), look=(lerp(.5, .55, r), lerp(.9, .1, 1 - dn)), smile=lerp(-.35, -.8, r), mw=lerp(.9, .75, r), flare=r, blush=.3 + .4 * r), dict(turn=-.45, look=(-.5, -.4), lid=.05 + blink(u, [2.2]), bounce=math.sin(t * 8) * .5 * (1 - r), mo=.3 * (1 - r) * abs(math.sin(u * 7)), brow=(lerp(4, 9, r), 5), smile=lerp(.95, .2, r), blush=.5), wet=1, kick=.6 * (1 - r), tilt=.04, br=.5 + .5 * r)
@@ -130,7 +131,26 @@ def s5(t, u, k):     # breath, memory
     inh = seg(u, .05, .75) * (1 - seg(u, 1.0, 2.0)); calm = seg(u, .75, 1.9); bg = back(lambda cr: (cam(cr, 1.42 + .05 * k, 500, 850), living(cr, t, 1500)), 17); s, cr = surf(); cam(cr, 1.2 + .06 * k, 450, 820)
     holding(cr, t, 430, 900 - 14 * inh, 1.5, dict(turn=lerp(.45, .25, calm), pitch=-.25 * calm, brow=(lerp(-16, 9, calm), lerp(5, 5, calm)), lid=max(seg(u, .15, .4) * (1 - seg(u, 1.45, 1.75)), .08), look=(lerp(.5, .55, calm), lerp(.1, -.8, calm)), smile=lerp(-.8, .25, calm), mo=.2 * seg(u, .85, 1.0) * (1 - seg(u, 1.4, 1.6)), mw=.8, flare=inh, blush=.6 - .3 * calm), dict(turn=-.45, look=(-.6, -.5), lid=.05 + blink(u, [1.1]), brow=(8, 5), smile=.3 + .4 * calm, blush=.5), wet=1, kick=.12, tilt=.04 + .05 * inh, br=inh * 1.2)
     im = comp(bg, s); im = Image.alpha_composite(im, Image.new("RGBA", im.size, (196, 30, 14, int(88 * (1 - calm))))); w = seg(u, 2.35, 2.9); return Image.alpha_composite(im, Image.new("RGBA", im.size, (255, 240, 205, int(230 * w))))
-def still(t, u, k):  # lines 6-7: a window, a jug, light
+def village(cr, t, u):     # outside: mud-brick houses and palms in the morning. nobody
+    vg(cr, -100, 1200, "8FCBEA", "FDE9C4"); glow(cr, 250, 640, 420, h("FFF4C4"), .9); ell(cr, 250, 640, 58, 58); cr.set_source_rgb(*h("FFF8D6")); cr.fill()
+    for i in range(3): cx = 200 + i * 380 + u * 14; [(ell(cr, cx + q * 46, 520 + i * 60, 52, 26), cr.set_source_rgba(1, 1, 1, .75), cr.fill()) for q in (-1, 0, 1)]
+    path(cr, [(-300, 1130), (100, 1040), (460, 1100), (820, 1010), (1400, 1120), (1400, 1300), (-300, 1300)]); cr.set_source_rgb(*h("D9B183")); cr.fill(); vg(cr, 1190, 2200, "E6C391", "B98A58")
+    def palm_(x, y, s):
+        cr.save(); cr.translate(x, y); cr.scale(s, s); a = .03 * math.sin(t * 1.2 + x); cr.rotate(a); stroke(cr, [(0, 0), (-10, -180), (8, -380)], h("7E5C3C"), 30); [stroke(cr, [(8, -380), (8 + 110 * math.sin(q), -440 + 60 * abs(q)), (8 + 190 * math.sin(q) + 8 * math.sin(t * 1.7 + q), -350 + 96 * abs(q))], h("5E9156" if j % 2 else "71A566"), 22) for j, q in enumerate((-1.6, -1.1, -.5, 0, .5, 1.1, 1.6))]; cr.restore()
+    palm_(930, 1230, 1.0); palm_(120, 1230, .86)
+    for x, w, hh, c in ((250, 300, 330, "C99B69"), (500, 360, 430, "D6AA78"), (820, 330, 300, "C2935F")):
+        rr(cr, x, 1250 - hh, w, hh, 14); paint(cr, h(c), lw=4, lo=.80); [(cr.rectangle(x + 20 + i * (w - 60) / 4, 1250 - hh + 34, 16, 14), cr.set_source_rgba(.35, .2, .1, .7), cr.fill()) for i in range(5)]
+    cr.new_path(); cr.move_to(612, 1250); cr.line_to(612, 1030); cr.arc(680, 1030, 68, math.pi, 2 * math.pi); cr.line_to(748, 1250); cr.close_path(); cr.set_source_rgb(*h("5A3A24")); cr.fill_preserve(); cr.set_source_rgb(*h("8C5E3A")); cr.set_line_width(12); cr.stroke()
+    for x in (330, 930): rr(cr, x, 1030, 60, 70, 8); cr.set_source_rgb(*h("5A3A24")); cr.fill()
+    cr.save(); cr.translate(470, 1262); cr.scale(.46, .46); jug(cr, 0, -150, 1.0); cr.restore()
+    for i in range(5): x = (u * 70 + i * 60) % 1400 - 100; y = 640 - i * 18 + 10 * math.sin(u * 2 + i); w = 15 * math.sin(t * 11 + i); stroke(cr, [(x - 20, y - w), (x, y), (x + 20, y - w)], h("4A3A34"), 5)
+def still(t, u, k):  # line 6: the place
+    s, cr = surf(); cam(cr, 1.06 + .34 * io(k), 660, 1120, dx=-70 * io(k)); village(cr, t, u); dust(cr, t, 30, .5); im = img(s); w = 1 - seg(u, 0, .5); return Image.alpha_composite(im, Image.new("RGBA", im.size, (255, 240, 205, int(230 * w)))) if w > 0 else im
+def water_top(cr, t, u):   # looking straight down into the bowl
+    vg(cr, -100, 2100, "B98A5C", "8F6238"); ell(cr, 540, 1000, 560, 560); paint(cr, h("A97448"), lw=8); ell(cr, 540, 1000, 500, 500); cr.save(); cr.clip(); g = cairo.RadialGradient(440, 860, 40, 540, 1000, 520); g.add_color_stop_rgb(0, *h("E2F6FB")); g.add_color_stop_rgb(.5, *h("9AD6EA")); g.add_color_stop_rgb(1, *h("4E9FC2")); cr.set_source(g); cr.paint()
+    for i in range(4): v = (u * .42 + i / 4) % 1; ell(cr, 540, 1000, 480 * v + 5, 480 * v + 5); cr.set_source_rgba(1, 1, 1, .75 * (1 - v)); cr.set_line_width(7); cr.stroke()
+    cr.restore()
+def still_old(t, u, k):  # lines 6-7: a window, a jug, light
     s, cr = surf(); cam(cr, 1.0 + .20 * k, 560, 1000, dx=-20 + 40 * k); old_room(cr, t, .5 + .5 * math.sin(t * .8)); soft(cr, 330, 1342, 230, 26, a=.45); jug(cr, 330, 1200, 1.0); soft(cr, 700, 1346, 240, 22, a=.4); basin(cr, 700, 1226, .80, 0, t); birds(cr, t, u * 1.1); fronds(cr, t); dust(cr, t, 46, .75); im = img(s); w = 1 - seg(u, 0, .5); return Image.alpha_composite(im, Image.new("RGBA", im.size, (255, 240, 205, int(230 * w)))) if w > 0 else im
 def fronds(cr, t, a=.16):     # palm shadow swaying across the wall
     cr.save(); cr.translate(60, 640); cr.rotate(.35 + .05 * math.sin(t * 1.3)); [stroke(cr, [(0, 0), (190 * math.cos(q), 190 * math.sin(q) - 40), (380 * math.cos(q), 380 * math.sin(q) + 30)], h("5B3A20"), 30, a) for q in (-.9, -.45, 0, .45, .9)]; cr.restore()
@@ -148,7 +168,7 @@ def pour(t, u, k):   # water, from above the frame's edge into the bowl: no hand
         for i in range(12): v = (t * 2.2 + i / 12) % 1; a = -1.2 + 2.4 * ((i * 7) % 12) / 11; ell(cr, 620 + 110 * math.sin(a) * v, bot - 90 * v + 150 * v * v, 6 * (1 - v) + 2, 7 * (1 - v) + 2); cr.set_source_rgba(.85, .97, 1, .9 * p); cr.fill()
     dust(cr, t, 40, .7); return img(s)
 def icons(t, u, k):
-    s, cr = surf(); z = io(u / 2.2); cam(cr, lerp(1.38, 1.10, z), 600, 1180); old_room(cr, t, 1); fronds(cr, t); soft(cr, 620, 1350, 300, 26, a=.4); basin(cr, 620, 1216, 1.0, 1, t, 1 - .5 * z); dust(cr, t, 36, .7); im = img(s); bl = seg(u, 1.7, 2.1); im = im if bl <= 0 else Image.blend(im, blur(im, 13), bl); s, cr = surf()
+    s, cr = surf(); cam(cr, 1.16 - .14 * io(u / 2.6), 540, 1000); water_top(cr, t, u); im = img(s); bl = seg(u, 1.7, 2.1); im = im if bl <= 0 else Image.blend(im, blur(im, 13), bl); s, cr = surf()
     for i, (at, x) in enumerate(((2.15, 210), (3.5, 540), (4.75, 870))):
         a = spring(u - at, 1.8, 6)
         if a <= .01: continue
