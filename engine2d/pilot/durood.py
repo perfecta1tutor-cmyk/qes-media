@@ -111,11 +111,11 @@ def s6(t, u, k):      # once -> ten: one lamp, then ten
     else:
         cr.push_group(); [lamp(cr, x, y, .74, spring(t - (35.25 + i * .165), 1.6, 6), t, i) for i, (x, y) in enumerate(LP)]; cr.pop_group_to_source(); cr.paint_with_alpha(seg(t, 34.9, 35.2))
     return img(s)
-def s7(t, u, k):      # dad sets his son's songkok straight
+def s7(t, u, k):      # dad looks his son over, proud; the boy stands up straight (no hands, Nazz 18 Dec)
     bg = back(lambda cr: (cam(cr, 1.15 + .04 * k, 420, 900), living(cr, t, 1520, 0, 255)), 9); s, cr = surf(); cam(cr, 1.0 + .05 * k, 480, 1050); fix = seg(u, .25, .8); w = math.sin(u * 7) * .03 * (1 - seg(u, 1.0, 1.3))
-    dad(cr, 755, 840, 1.42, t, math.sin(t * 2), tilt=-.07, turn=-.75, pitch=.35, lid=.22, look=(-.5, .6), smile=.8, brow=(6, 4)); bx, by = 330, 1120
+    dad(cr, 755, 840, 1.42, t, math.sin(t * 2), tilt=-.07 + .03 * math.sin(u * 4), turn=-.7, pitch=.3, lid=max(.12, blink(u, [1.1])), look=(-.5, .5), smile=.85, brow=(6, 4)); bx, by = 330, 1120
     boy(cr, bx, by, 1.30, t, math.sin(t * 2 + 1), tilt=lerp(.10, 0, fix) + w, turn=.55, lid=blink(u, [.9]), look=(.6, -.6), smile=.9, low=.12, brow=(8, 8))
-    a, b = (560, 1262), (lerp(520, 482, fix), by - 165 - 10 * math.sin(u * 7)); limb(cr, a, elbow(a, b, 172, 172, 1), b, (118, 92, 62), sh(BAJU, 1.20), open_=.36); hand(cr, b[0] - 8, b[1] + 2, 1.05, math.pi + .12, DSK, -1, .35); dust(cr, t, 20, .5); return comp(bg, s)
+    dust(cr, t, 20, .5); return comp(bg, s)
 def s8(t, u, k):      # walking there together
     bg = back(lambda cr: (cam(cr, 1.16 + .10 * k, 540, 1150), mosque(cr, t, 1400)), 5); s, cr = surf(); st = abs(math.sin(t * 5.2)) * 13; st2 = abs(math.sin(t * 5.2 + .9)) * 15
     dad(cr, 735, 900 - st, 1.36, t, 0, tilt=.02 * math.sin(t * 5.2), turn=-.35, lid=blink(u, [.5]), look=(-.6, .4), smile=.85, brow=(5, 4)); boy(cr, 335, 1150 - st2, 1.24, t, 0, tilt=.04 * math.sin(t * 5.2 + 1), turn=.35, look=(.5, -.5), smile=.95, mo=.22, low=.12, brow=(8, 8)); dust(cr, t, 20, .5); return comp(bg, s)
@@ -125,9 +125,9 @@ def s9(t, u, k):      # seated, waiting; the minbar is still empty
 def s10(t, u, k):     # with me: the boy again
     bg = back(lambda cr: (cam(cr, 1.35, 300, 800), living(cr, t, 1500, 0, 255)), 12); s, cr = surf(); cam(cr, 1.04 + .05 * k, 540, 1000); glow(cr, 540, 900, 620, h("FFF0B8"), .7)
     boy(cr, 540, 1060 + 4 * math.sin(t * 2), 2.0, t, math.sin(t * 2), tilt=.05 * math.sin(t * 1.2) + .05, turn=.1, lid=blink(u, [.9, 1.8]), low=.12, smile=.95, brow=(8, 9)); dust(cr, t, 26, .6); return comp(bg, s)
-def s12(t, u, k):     # both, waving goodbye
-    bg = back(lambda cr: (cam(cr, 1.1, 540, 1150), mosque(cr, t, 1400)), 6); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1100); b = math.sin(t * 10); wv = seg(u, .15, .6)
-    dad(cr, 745, 900, 1.38, t, math.sin(t * 2), tilt=-.03, turn=-.12, lid=blink(u, [1.1, 2.9]), smile=.9, brow=(6, 5)); a, e = (215, 1475), (112, lerp(1500, 1190, wv)); limb(cr, a, (78, 1452), e, (92, 72, 54), h("3FA39E")); hand(cr, e[0], e[1] - 12, .86, -1.62 + .22 * b * wv, CSK, 1, .05); boy(cr, 345, 1150, 1.26, t, math.sin(t * 2 + 1), tilt=.05 + .02 * b, turn=.05, lid=blink(u, [1.6]), low=.14, smile=.95, mo=.2, brow=(8, 8))
+def s12(t, u, k):     # both, smiling at you
+    bg = back(lambda cr: (cam(cr, 1.1, 540, 1150), mosque(cr, t, 1400)), 6); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1100); b = math.sin(t * 5)
+    dad(cr, 745, 900, 1.38, t, math.sin(t * 2), tilt=-.03, turn=-.12, lid=blink(u, [1.1, 2.9]), smile=.9, brow=(6, 5)); boy(cr, 345, 1150, 1.26, t, math.sin(t * 2 + 1), tilt=.05 + .02 * b, turn=.05, lid=blink(u, [1.6]), low=.14, smile=.95, mo=.2, brow=(8, 8))
     dust(cr, t, 22, .5); return comp(bg, s)
 SH = [(0, s1), (T[1][0] - .05, s2), (T[2][0] - .06, s3), (T[3][0] - .05, s4), (T[6][0] - .10, s6), (T[7][0] - .08, s7), (T[8][0] - .05, s8), (T[9][0] - .05, s9), (T[10][0] - .08, s10), (T[11][0] - .05, s4), (T[12][0] - .10, s12), (99, None)]
 CAP = [(0, "Say one sentence,", [0, .38, .74]), (1.20, "and Allah blesses you ten times.", [1.22, 1.74, 2.12, 2.74, 2.96, 3.26]), (4.14, "And today, Friday,", [4.2, 4.5, 5.24]), (5.92, "is the day to say it the most.", [5.94, 6.12, 6.32, 6.54, 6.74, 6.96, 7.12, 7.26]), (8.10, "The Prophet ﷺ told us", [8.2, 8.3, 8.6, 10.54, 10.88]), (11.14, "that Friday is among the best of our days,", [11.16, 11.36, 11.78, 12.22, 12.46, 12.68, 13.06, 13.28, 13.46]), (13.74, "and to send many blessings upon him on it.", [13.76, 14.34, 14.48, 14.7, 15.18, 15.56, 15.98, 16.16, 16.42]), (16.95, "Just say:", [17.0, 17.2]), (17.95, "", []), (28.5, "He ﷺ said:", [28.6, 29.1, 31.32]), (32.25, "Whoever sends blessings upon me once,", [32.32, 32.58, 33.08, 33.52, 33.9, 34.12]), (34.98, "Allah sends blessings upon him ten times.", [35.08, 35.18, 35.7, 36.12, 36.5, 36.84, 37.22]), (38.2, "So say it while you get ready.", [38.28, 38.5, 38.82, 38.98, 39.16, 39.34, 39.5]), (40.05, "On the way to the masjid.", [40.5, 40.64, 40.78, 40.92, 41.08, 41.2]), (41.85, "While you wait for the khutbah.", [42.36, 42.54, 42.74, 42.92, 43.12, 43.22]), (43.95, "Say it with me, right now.", [44.1, 44.28, 44.44, 44.58, 45.04, 45.52]), (46.24, "", []), (51.1, "Now send this to someone", [51.2, 51.36, 51.64, 51.86, 52.04]), (52.44, "before Jumu’ah.", [52.46, 53.0]), (99, "", [])]
