@@ -1,0 +1,2 @@
+cd "$(dirname "$0")"; rm -f tzok; N=$(python3 -c "import tz;print(int(tz.TD*30))"); M=$((N/2)); python3 tz.py 0 $M t1.mp4 & python3 tz.py $M $N t2.mp4 & wait; printf "file t1.mp4\nfile t2.mp4\n" > t.txt
+ffmpeg -v error -y -f concat -safe 0 -i t.txt -i tz.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 21 -maxrate 6M -bufsize 12M -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart -shortest out/ep08_teaser_v3.mp4 && echo ok > tzok
