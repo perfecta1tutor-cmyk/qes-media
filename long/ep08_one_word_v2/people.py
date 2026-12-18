@@ -57,3 +57,35 @@ def ray_back(cr,x,y,s,t,walk=1.,bow=0.):
     path(cr,[(0,-150),(72,-134),(112,-76),(110,10),(84,72),(48,96),(24,86),(0,98),(-24,86),(-48,96),(-84,72),(-110,10),(-112,-76),(-72,-134)]); paint(cr,RH,lw=3.2,hi=1.8,lo=.8)
     for P in([(-60,-100),(-10,-122),(44,-112)],[(-74,-40),(-66,20),(-46,62)],[(10,-60),(16,0),(8,60)]): stroke(cr,P,h('6A4B3A'),6,.5)
     cr.restore(); cr.restore()
+# ---------- dad's hands, drawn to adult size
+def cap_(cr,P,c,w,ln=5.2): stroke(cr,P,sh(c,.45),w+ln); stroke(cr,P,c,w)
+def openhand(cr,x,y,s,rot,skin):
+    """an open hand showing the way: palm, four long fingers, thumb on top. x,y = wrist"""
+    cr.save(); cr.translate(x,y); cr.rotate(rot); cr.scale(s,s); cap_(cr,[(30,-14),(46,-44),(74,-58)],skin,19)
+    for oy,a,l in((27,.17,52),(12,.07,68),(-4,-.02,74),(-19,-.11,66)): cap_(cr,[(66,oy),(66+l*.5*math.cos(a),oy+l*.5*math.sin(a)-1),(66+l*math.cos(a),oy+l*math.sin(a)+1)],skin,15.5,4.6)
+    P=[(-16,-21),(14,-25),(44,-31),(74,-28),(80,-4),(77,30),(50,38),(18,30),(-16,21)]; path(cr,P); paint(cr,skin,lw=3,lo=.9)
+    for oy in(-20,-4,12,26): ell(cr,74,oy,11,7.4); cr.set_source_rgb(*sh(skin,.99)); cr.fill()
+    stroke(cr,[(30,-18),(40,-30)],skin,17); stroke(cr,[(24,4),(40,10),(62,8)],sh(skin,.78),2.6,.6); cr.restore()
+def grip_back(cr,x,y,s,skin):
+    """fingers that go round behind the glass (drawn before it)"""
+    cr.save(); cr.translate(x,y); cr.scale(s,s); [cap_(cr,[(64,yy+2),(10,yy),(-44+abs(yy+8)*.22,yy+3)],skin,20) for yy in(-42,-19,4,26)]; cr.restore()
+def grip_front(cr,x,y,s,skin,sl,elb):
+    """forearm on the table, palm beside the glass, thumb across the front of it"""
+    cr.save(); cr.translate(x,y); cr.scale(s,s); ex,ey=(elb[0]-x)/s,(elb[1]-y)/s
+    for top in(1,0):      # full outline where the sleeve lies on the table, none where it meets his chest
+        cr.save(); cr.rectangle(-900,(-900 if top else (801-y)/s),1900,(900+(801-y)/s) if top else 900); cr.clip(); limb(cr,(ex,ey),((ex+134)*.5+4,(ey+4)*.5+10),(140,4),(112,96,66),sl,3.4,open_=.22 if top else 0); cr.restore()
+    path(cr,[(34,-48),(66,-56),(104,-42),(134,-26),(136,32),(104,44),(66,48),(38,40)]); paint(cr,skin,lw=3,lo=.86)
+    cap_(cr,[(88,-30),(52,-36),(6,-26)],skin,23); ell(cr,92,-27,17,13); cr.set_source_rgb(*skin); cr.fill(); ell(cr,4,-27,8,6); cr.set_source_rgb(*sh(skin,1.18)); cr.fill()
+    path(cr,[(126,-34),(142,-36),(146,40),(128,42)],ten=.2); paint(cr,sh(sl,1.14),lw=3); cr.restore()
+def resthand(cr,x,y,s,rot,skin,flip=1):
+    """back of a hand lying flat: fingers together, thumb tucked beside them. x,y = wrist"""
+    cr.save(); cr.translate(x,y); cr.rotate(rot); cr.scale(s,s*flip); cap_(cr,[(20,-16),(50,-38),(84,-42)],skin,18)
+    for oy,a,l in((25,.10,48),(10,.04,64),(-6,-.01,70),(-21,-.06,60)): cap_(cr,[(64,oy),(64+l*.5*math.cos(a),oy+l*.5*math.sin(a)-1),(64+l*math.cos(a),oy+l*math.sin(a)+1)],skin,16,4.2)
+    path(cr,[(-16,-21),(14,-26),(44,-31),(72,-29),(79,-4),(75,28),(50,36),(18,29),(-16,21)]); paint(cr,skin,lw=3,lo=.9)
+    for oy in(-21,-5,10,24): ell(cr,72,oy,10,7.6); cr.set_source_rgb(*skin); cr.fill(); stroke(cr,[(64,oy-4),(67,oy),(64,oy+4)],sh(skin,.80),2.2,.7)
+    stroke(cr,[(22,-18),(44,-31)],skin,15); cr.restore()
+def fist(cr,x,y,s,rot,skin,flip=1):
+    """a hand closed round a handle that runs along local x"""
+    cr.save(); cr.translate(x,y); cr.rotate(rot); cr.scale(s,s*flip); path(cr,[(-86,-30),(-50,-44),(0,-50),(44,-44),(56,-10),(50,34),(10,50),(-46,46),(-86,32)]); paint(cr,skin,lw=3.4,lo=.84)
+    for i,xx in enumerate((-34,-10,14,37)): cap_(cr,[(xx-3,-38),(xx+3,-8),(xx,18+(3 if i in(1,2) else 0))],skin,20,4.6)
+    cap_(cr,[(-40,38),(2,38),(50,16)],skin,20,4.6); ell(cr,-44,38,16,12); cr.set_source_rgb(*sh(skin,.96)); cr.fill(); cr.restore()

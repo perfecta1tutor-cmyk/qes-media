@@ -11,10 +11,12 @@ def bgroom(cr,t,ev,kx,ky,k,bl_=9,dx=0):
     def f(c): room(c,0.,e); lampshade(c,0.); grade(c,e)
     cr.save(); cam(cr,k,kx,ky,dx); lay(cr,key,f,blur=bl_); cr.restore()
 def light(cr,ev,k=.27): grade(cr,ev*k,lamp=(960,-60),k=.55)
-def two(cr,t,u,rf={},df={},z=(1.,1.05),c=(960,560),items=True,food=False,ph=None,gl=None,extra=None,dk=True,part=1.):
+def two(cr,t,u,rf={},df={},z=(1.,1.05),c=(960,560),items=True,food=False,ph=None,gl=None,extra=None,dk=True,part=1.,pre=None,low=None):
     ev=EVT(t); cr.save(); cam(cr,lerp(z[0],z[1],io(u)),c[0],c[1]); p=14*math.sin(t*.25); room(cr,t,ev,-p); grade(cr,ev)
     ray(cr,rf.pop('x',650) if False else 650,478,1.05,t,**rf); 
+    if pre: pre(cr,ev)
     if dk: dad(cr,1235,402,1.12,t,**df)
+    if low: low(cr,ev)
     table(cr,par=p*.4)
     gl=950 if gl is None else gl
     if items: glass(cr,gl,862,.95,t)
@@ -47,8 +49,9 @@ def S(t0,fn,tr='cut'): SH.append([t0,fn,tr])
 q=cue
 # 1 the message
 def a_point(cr,ev):
-    arm(cr,(1368,640),(1560,560),1.05,sh(BAJU,1.03),DSK,-.25,1,.05,bend=(20,60),hs=1.05)
-S(0,lambda cr,t,u: two(cr,t,u,dict(turn=.45,look=(.7,-.1),smile=-.45,brow=(9,-2),lid=.16),dict(turn=.1+.35*io((t-3.4)/.6),look=(.1+.7*io((t-3.4)/.5),0),brow=(-3,2),smile=-.05),z=(1.0,1.07),c=(1000,540),extra=a_point if t>0 else None))
+    k=2*math.sin(T_[0]*1.6); limb(cr,(1400,720),(1530,800),(1606,690+k),(150,118,78),sh(BAJU,.97),3.6,open_=0); openhand(cr,1612,682+k,1.16,-.42,DSK)
+T_=[0]
+S(0,lambda cr,t,u: two(cr,t,u,dict(turn=.45,look=(.7,-.1),smile=-.45,brow=(9,-2),lid=.16),dict(turn=.1+.35*io((t-3.4)/.6),look=(.1+.7*io((t-3.4)/.5),0),brow=(-3,2),smile=-.05),z=(1.0,1.07),c=(1000,540),pre=lambda c,ev:(T_.__setitem__(0,t),a_point(c,ev))))
 S(q('a1','Go')-.12,lambda cr,t,u:(cr.save(),cam(cr,1+.22*io(u),960,520),hall(cr,t,.05),hallgrade(cr,.15,.7),cr.restore(),dust(cr,t,18,.4)),('x',.35))
 S(q('a1','And say')-.05,lambda cr,t,u:cu('ray',cr,t,u,dict(turn=.3,look=(.6*(1-io((t-tS)/.5)),.8*io((t-tS)/.5)),brow=(11,-2),smile=-.4,lid=.2,pitch=.35*io((t-tS)/.5)),z=(1,1.08)))
 tS=q('a1','sorry')
@@ -63,15 +66,15 @@ t_s,t_g,t_l,t_e=q('a2','Soz'),q('a2','Grandma.”'),q('a2','Laughing'),q('a2','S
 def typed(t):
     w='Soz, Grandma'; n=int(cl((t-t_s+.1)/(t_g-t_s+.55))*len(w)); return (w[:n],t>t_l+.1)
 S(q('a2','and his phone')-.05,lambda cr,t,u:phoneshot(cr,t,u,dict(typed=typed(t) if t<t_e+.12 else None,sent=max(0,t-t_e-.12),tap=max(0,math.sin((t-t_s)*15))*(t_s<t<t_g+.5)*.5+max(0,1-abs(t-t_e-.06)/.14)),z=(1.0,1.06)))
-S(tl.ST['a3']-.25,lambda cr,t,u:two(cr,t,u,dict(turn=.35,look=(.5,-.2),smile=.55,brow=(6,8)),dict(turn=-.45,look=(-.7,.3),brow=(-2,3),smile=-.1),z=(1.12,1.18),c=(960,540),extra=lambda c,ev:arm(c,(790,735),(862,752),.80,sh(TEE,1.02),RSK,-.9,1,.5,bend=(50,60)) or showphone(c,885,690,t)))
-def showphone(cr,x,y,t):
-    cr.save(); cr.translate(x,y); cr.rotate(.10); rr(cr,-46,-92,92,180,16); paint(cr,h('22242C'),lw=3); cr.save(); rr(cr,-40,-84,80,164,10); cr.clip(); cr.translate(-40,-84); cr.scale(80/568,80/568); chat(cr,568,1170,sent=3); cr.restore(); hand(cr,-10,84,.74,-1.5,RSK,1,.9); cr.restore()
+S(tl.ST['a3']-.25,lambda cr,t,u:two(cr,t,u,dict(turn=.35,look=(.5,-.2),smile=.55,brow=(6,8)),dict(turn=-.45,look=(-.7,.3),brow=(-2,3),smile=-.1),z=(1.12,1.18),c=(960,540),gl=1090,low=lambda c,ev:holdup(c,t)))
+def holdup(cr,t): phone(cr,906,672+2*math.sin(t*2),.205,rot=.08,sent=3)
 S(q('a3','His dad')-.05,lambda cr,t,u:cu('dad',cr,t,u,dict(turn=-.3,look=(-.5,.75-1.*io((t-q('a3','screen'))/.8)*.6),pitch=.35*(1-io((t-q('a3','screen'))/.8)),brow=(5,-1),smile=-.15,lid=.24)))
 S(q('a3','Then he')-.05,lambda cr,t,u:(lambda d:two_sit(cr,t,u,d))(io((t-q('a3','sat'))/.9)),('x',.3))
-def two_sit(cr,t,u,d,ph=True,rf=None,df=None,z=(1.05,1.14),food=False,extra=None,sgl=None,part=1.):
+def two_sit(cr,t,u,d,ph=True,rf=None,df=None,z=(1.05,1.14),food=False,extra=None,sgl=None,part=1.,mid=None):
     """dad moved next to him: shoulder to shoulder"""
     ev=EVT(t); cr.save(); cam(cr,lerp(*z,io(u)),900,560); room(cr,t,ev,10*math.sin(t*.25)); grade(cr,ev)
     dad(cr,lerp(1235,1120,d),lerp(330,410,d) if d<1 else 410,1.14,t,**(df or dict(turn=-.4,look=(-.6,.1),smile=.12,brow=(3,2)))); ray(cr,720,486,1.07,t,**(rf or dict(turn=.35,look=(.6,-.3),smile=.05,brow=(4,2)))); table(cr)
+    if mid: mid(cr,ev)
     glass(cr,960 if sgl is None else sgl,872,.95,t)
     if food: plate(cr,720,890,.92,part=part); plate(cr,1180,890,.92)
     if ph: flatphone(cr,480,880,t,ph=='up')
@@ -138,12 +141,13 @@ def facedown(cr,t,u):
     tableview(cr,t,u,EVT(t),(1.05,1.12)); k=io((t-q('b4','turned'))/.8); w=math.cos(k*math.pi); cr.save(); cr.translate(960,560-70*math.sin(k*math.pi)); cr.rotate(-.12); soft(cr,0,40,380,400,a=.35); cr.scale(max(abs(w),.03),1)
     if w>0: cr.scale(.8,.8); rr(cr,-308,-540,616,1080,66); paint(cr,h('22242C'),lw=4,hi=1.6); cr.save(); rr(cr,-284,-514,568,1028,48); cr.clip(); cr.translate(-284,-514); chat(cr,568,1028,sent=9); cr.restore()
     else: cr.scale(.8,.8); rr(cr,-308,-540,616,1080,66); paint(cr,h('3A5A78'),lw=4,hi=1.3); rr(cr,-270,-500,190,250,44); paint(cr,h('22304A'),lw=4); [ (ell(cr,-176,-434+i*112,42,42),paint(cr,h('10131C'),lw=4),ell(cr,-188,-446+i*112,11,11),cr.set_source_rgba(1,1,1,.5),cr.fill()) for i in(0,1)]; star(cr,20,90,60,'F0C96A',.9)
-    cr.restore(); hx_=960+lerp(330,70,math.sin(k*math.pi/2)) if t<q('b4','down') else 960+lerp(70,520,io((t-q('b4','down'))/.6)); P=[(hx_+420,1260),(hx_+250,1010),(hx_+110,810)]; stroke(cr,P,sh(RSK,.45),150); stroke(cr,P,RSK,141); hand(cr,hx_+70,760,2.5,-2.2,RSK,-1,.25); cr.restore(); grade(cr,EVT(t)*.8,lamp=(500,-100),k=.8)
+    cr.restore(); hx_=960+lerp(330,70,math.sin(k*math.pi/2)) if t<q('b4','down') else 960+lerp(70,520,io((t-q('b4','down'))/.6)); P=[(hx_+420,1260),(hx_+250,1010),(hx_+110,810)]; stroke(cr,P,sh(RSK,.45),150); stroke(cr,P,RSK,141); resthand(cr,hx_+120,822,2.3,-2.2,RSK,-1); cr.restore(); grade(cr,EVT(t)*.8,lamp=(500,-100),k=.8)
 S(q('b4','Rayyan turned')-.1,facedown)
 # 3 the water
 S(tl.ST['c1']-.3,lambda cr,t,u:two_sit(cr,t,u,1.,rf=dict(turn=.2,look=(.2,.4),smile=-.2,brow=(9,0))),('x',.4))
 tg=q('c1','His dad')
-S(tg-.1,lambda cr,t,u:two_sit(cr,t,u,1.,rf=dict(turn=.3,look=(.6,.6),smile=0,brow=(6,3)),df=dict(turn=-.4,look=(-.6,.6),smile=.2,pitch=.2),z=(1.14,1.22),sgl=lerp(1030,850,io((t-tg-.5)/1.2)),extra=lambda c,ev:arm(c,(1290,770),(lerp(1110,935,io((t-tg-.5)/1.2)),812),1.05,sh(BAJU,1.04),DSK,math.pi+.1,-1,.45,bend=(60,70)) if t<tg+2.6 else None))
+GXT=lambda t:lerp(1030,850,io((t-tg-.5)/1.2))
+S(tg-.1,lambda cr,t,u:two_sit(cr,t,u,1.,rf=dict(turn=.3,look=(.6,.6),smile=0,brow=(6,3)),df=dict(turn=-.4,look=(-.6,.6),smile=.2,pitch=.2),z=(1.14,1.22),sgl=GXT(t),mid=lambda c,ev:grip_back(c,GXT(t),812,1.0,DSK),extra=lambda c,ev:grip_front(c,GXT(t),812,1.0,DSK,sh(BAJU,1.02),(1272,764))))
 def glasscu(cr,t,u):
     ev=EVT(t); bgroom(cr,t,ev,900,620,2.0+.1*u,12); cr.save(); cam(cr,1+.05*u,960,600); vg(cr,-400,930,2720,1300,'B67B49','6E4226'); glow(cr,960,700,620,h('FFF0C0'),.35); glass(cr,960,1010,5.4,t,.72,w=1.5*max(0,1-u*2)); cr.restore(); light(cr,ev)
 S(q('c1','Drink')-.05,glasscu,('x',.25))
@@ -177,7 +181,7 @@ def platecu(cr,t,u,part=1.,fork=0.):
     for i in range(4): x=930+i*60; y=420-((t*60+i*70)%260); a=.16*(1-((t*60+i*70)%260)/260); stroke(cr,[(x,y),(x+16*math.sin(t*2+i),y-50),(x-8,y-100)],(1,1,1),16,a)
     if fork>0:
         fx,fy=lerp(1700,1150,io(fork)),lerp(1000,600,io(fork))+16*math.sin(t*3)*(fork>=1); stroke(cr,[(fx+420,fy+360),(fx+40,fy+34)],h('9AA3AC'),20); stroke(cr,[(fx+420,fy+360),(fx+40,fy+34)],h('DDE3E8'),12); path(cr,[(fx+56,fy+66),(fx+10,fy+30),(fx+30,fy+4),(fx+70,fy+46)]); paint(cr,h('DDE3E8'),lw=3); [stroke(cr,[(fx+8+i*9,fy+34-i*10),(fx-44+i*9,fy-10-i*10)],h('DDE3E8'),7) for i in range(4)]
-        stroke(cr,[(fx+700,fy+720),(fx+420,fy+400)],sh(RSK,.45),150); stroke(cr,[(fx+700,fy+720),(fx+420,fy+400)],RSK,141); hand(cr,fx+380,fy+350,2.2,-2.3,RSK,-1,1.)
+        stroke(cr,[(fx+700,fy+720),(fx+420,fy+400)],sh(RSK,.45),150); stroke(cr,[(fx+700,fy+720),(fx+420,fy+400)],RSK,141); fist(cr,fx+400,fy+345,1.45,math.atan2(-326,-380),RSK,-1)
     cr.restore(); grade(cr,EVT(t)*.8,lamp=(500,-100),k=.8)
 S(q('d1','Dinner')-.1,platecu)
 S(q('d1','Rayyan')+.7,lambda cr,t,u:cu('ray',cr,t,u,dict(turn=.1,look=(0,.75) if t<q('d1','“Chicken') else (.6,-.1),pitch=.4 if t<q('d1','“Chicken') else 0,smile=-.45,brow=(4,-4),lid=.28)))
@@ -257,7 +261,11 @@ S(q('f3','If it')-.1,lambda cr,t,u:mercy(cr,t,u,.72),('x',.6))
 S(q('f3','And His',2)-.15,lambda cr,t,u:two_sit(cr,t,u,1.,rf=dict(turn=.3,look=(.5,-.3),smile=.15,brow=(9,6)),df=dict(turn=-.35,look=(-.6,.1),smile=.45,brow=(5,4))),('x',.5))
 # 7 the net
 g1=tl.ST['g1']
-S(g1-.3,lambda cr,t,u:two_sit(cr,t,u,1.,ph=('up' if t>q('g1','he picked')+.5 else True),rf=dict(turn=-.35*io((t-q('g1','Then'))/.5)+.1,look=(-.5*io((t-q('g1','Then'))/.5),.6),smile=.05,brow=(3,5)),extra=lambda c,ev:arm(c,(590,745),(lerp(560,505,io((t-q('g1','Then'))/.5)),820),.9,sh(TEE,1.02),RSK,2.2,-1,.4,bend=(-40,40)) if t>q('g1','Then') else None,z=(1.02,1.10)),('x',.4))
+def pickup(cr,t):
+    k=io((t-q('g1','Then'))/.5); w=(lerp(590,520,k),lerp(860,838,k))
+    for top in(1,0): cr.save(); cr.rectangle(0,0 if top else 800,1920,800 if top else 400); cr.clip(); limb(cr,(590,748),(566,820),w,(118,98,72),TEE,3.2,open_=.22 if top else 0); cr.restore()
+    resthand(cr,w[0]+4,w[1]-2,.95,2.5,RSK,-1)
+S(g1-.3,lambda cr,t,u:two_sit(cr,t,u,1.,ph=('up' if t>q('g1','he picked')+.5 else True),rf=dict(turn=-.35*io((t-q('g1','Then'))/.5)+.1,look=(-.5*io((t-q('g1','Then'))/.5),.6),smile=.05,brow=(3,5)),extra=lambda c,ev:pickup(c,t) if t>q('g1','Then') else None,z=(1.02,1.10)),('x',.4))
 S(q('g1','“But')-.1,lambda cr,t,u:cu('ray',cr,t,u,dict(turn=.25,look=(.5,-.1),smile=.5,brow=(-3,11),tilt=.07)))
 S(q('g1','It’s')-.1,lambda cr,t,u:phoneshot(cr,t,u,dict(sent=9,glowb=.4),z=(1.02,1.12)))
 S(q('g1','His dad')-.1,lambda cr,t,u:cu('dad',cr,t,u,dict(turn=-.2,look=(-.35,.45),smile=-.1,brow=(5,-1),lid=.3)))
@@ -332,7 +340,7 @@ def hug(cr,t,u):
     t0=h1_h; c=spring(t-t0,1.1,4.6); rock=.018*math.sin((t-t0)*2.2); cr.save(); cam(cr,1.04+.05*u,960,560); groom(cr,t); cr.translate(960,1400); cr.rotate(rock); cr.translate(-960,-1400); x,y,s=820,400,1.6
     C_=(C.HIJ,C.DRS); gran(cr,x+30*c,y+10*c,s,t,turn=.5,tilt=.06+.12*c,smile=.75,lid=max(.14,io((t-t0-.3)/.4)),brow=(9,3),look=(.5,.4),pitch=.3,glass=True)
     kx,ky=lerp(1400,1120,c),lerp(640,596,c); tee(cr,kx+30,ky+20,1.5,.5,lean=20); ray_head(cr,kx,ky,1.42,tilt=-.12-.12*c,turn=-.5,lid=io((t-t0-.2)/.4),smile=.55,brow=(10,2),blush=.55,look=(-.6,-.2),wet=.0)
-    pat=12*max(0,math.sin((t-t0)*4.2))*io((t-t0-1.)/.4); hb=(kx+110+pat*.6,ky+380-pat); limb(cr,(x+10,y+700),(x+190,y+700),(hb[0]-50,hb[1]+26),(196,176,116),sh(GD,1.07),5); hand(cr,hb[0]-12,hb[1]+10,1.65,-.25,GS,1,.2); cr.restore(); add(cr,700,400,1100,'FFD890',.28); mul(cr,'FFEEDC'); dust(cr,t,30,.6)
+    pat=12*max(0,math.sin((t-t0)*4.2))*io((t-t0-1.)/.4); hb=(kx+110+pat*.6,ky+380-pat); limb(cr,(x+10,y+700),(x+190,y+700),(hb[0]-50,hb[1]+26),(196,176,116),sh(GD,1.07),5); resthand(cr,hb[0]-40,hb[1]+14,1.55,-.30,GS); cr.restore(); add(cr,700,400,1100,'FFD890',.28); mul(cr,'FFEEDC'); dust(cr,t,30,.6)
 h1_h=q('h1','her arms',1,True)+.05
 S(h1_h,hug,('x',.3))
 # the word is still ours
