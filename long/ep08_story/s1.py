@@ -121,7 +121,7 @@ K(4.95, 8.2, "What happened next is *a warning* for all of us.", y=190, size=84)
 C(8.45, 10.6, "Picture a family at a town gate."); C(10.65, 12.5, "They have been told to do two things."); K(12.6, 13.6, "Go in *humbly*", y=170, size=92, dur=.6); K(13.7, 15.2, "and say *one word.*", y=170, size=92, dur=.6)
 C(15.4, 17.5, "The people ahead of them are laughing."); C(17.55, 19.3, "They are saying something else."); C(19.45, 21.2, "Now it's the father's turn."); K(21.3, 23.2, "*One word.* What would you say?", y=120, size=84)
 C(23.45, 28.5, "Today: nine verses about a gate, a rock, a mountain and a shore."); K(28.7, 31.4, "One question runs through all of them.", y=170, size=72); K(31.7, 33.2, "When Allah tells you something…", y=170, size=72); K(33.25, 34.4, "do you *follow it…*", y=170, size=100, dur=.6); K(34.6, 36.0, "or *edit it?*", y=170, size=100, dur=.4)
-AR_.append((45.7, 48.9, "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", 330, 110)); K(49.2, 51.8, "Quran Explained Simply", y=300, size=92); K(52.0, 55.4, "Episode 8 · *Al-Baqarah 58–66*", y=300, size=92)
+AR_.append((44.35, 48.9, "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", 330, 110)); K(49.2, 51.8, "Quran Explained Simply", y=300, size=92); K(52.0, 55.4, "Episode 8 · *Al-Baqarah 58–66*", y=300, size=92)
 K(55.95, 60.0, "1 · *One Word*", y=200, size=120, dur=.5); C(60.4, 63.6, "Here is the meaning, in our own words.")
 R(63.9, 78.6, "2:58", V[58]); R(79.9, 91.6, "2:59", V[59]); Y = 400
 K(64.0, 65.3, "Remember when We said:", y=Y, size=66, dur=.7); K(65.4, 66.4, "“Enter *this town,*", y=Y, size=92, dur=.6); K(66.5, 68.8, "and *eat freely* from it wherever you like.", y=Y, size=78); K(68.95, 71.5, "Go in through the gate with *humility,*", y=Y, size=84)

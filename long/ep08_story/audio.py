@@ -15,7 +15,7 @@ for s, e, o in BL:
 n = L(D + "/h2.bin"); nz = np.where(abs(n[:, 0]) > .012)[0]; n = n[max(0, nz[0] - 900):nz[-1] + 3500]
 sp = lambda x: np.sqrt(np.mean([v for v in (x[:len(x) // 2400 * 2400, 0].reshape(-1, 2400) ** 2).mean(1) if v > 4e-4])); n *= sp(a[int(8.4 * SR):int(20 * SR)]) / sp(n)
 pad = np.resize(np.concatenate([a[int(7.6 * SR):int(8.2 * SR)], a[int(7.6 * SR):int(8.2 * SR)][::-1]]), (len(n) + int(.3 * SR), 2)).copy(); pad[int(.08 * SR):int(.08 * SR) + len(n)] += n
-CUT = [(2.28, 4.80, pad), (38.2, 43.3, None), (57.9, 59.5, None), (164.9, 166.5, None), (224.2, 226.0, None), (321.8, 323.4, None), (375.8, 377.4, None), (441.9, 444.3, None)]
+CUT = [(2.28, 4.80, pad), (57.9, 59.5, None), (164.9, 166.5, None), (224.2, 226.0, None), (321.8, 323.4, None), (375.8, 377.4, None), (441.9, 444.3, None)]
 out, M, cur, T = [], [], 0.0, 0.0      # M: (out_start, out_end, src_start, src_end)
 def add(x, s, e):
     global T

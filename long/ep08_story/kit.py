@@ -1,3 +1,4 @@
+import os
 """Ep 8 story-verse kit: 1920x1080 scenes, kinetic phrases timed to the voice, static Arabic ribbon."""
 import sys, os, math, random, json, subprocess
 sys.path.insert(0, "/home/claude/qes-media/engine2d")
@@ -196,7 +197,11 @@ def big_ar(im, t, s0, e0, txt, y, size, sub=None, cx=960):
 # ---------- frame / build ----------
 SH, KIN, RIB, CAP, PIL_, AR_ = [], [], [], [], [], []
 END = [560]
+LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo')     # the channel's logo intro (same one as Ep 7), 36.28-44.04 on the v4 clock ; make it with: ffmpeg -ss 36.28 -t 7.76 -i long/ep08_baqarah_58-66.mp4 -vf fps=25 -q:v 2 logo/%04d.jpg
 def frame(t):
+    if 36.20 <= t < 36.54: return Image.blend(frame(36.19), Image.new('RGB', (W_, H_)), min(1, (t - 36.20) / .30))       # fade out, logo, fade in
+    if 44.02 <= t < 44.32: return Image.blend(Image.new('RGB', (W_, H_)), frame(44.33), (t - 44.02) / .30)
+    if 36.54 <= t < 44.02: return Image.open(f'{LOGO}/{min(194, int((t - 36.28) * 25) + 1):04d}.jpg').convert('RGB')
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W_, H_); cr = cairo.Context(s)
     i = max(j for j, x in enumerate(SH) if x[0] <= t); cur = SH[i]; nx = SH[i + 1][0] if i + 1 < len(SH) else END[0]
     cr.save(); cur[1](cr, t, t - cur[0], min(1, (t - cur[0]) / max(.01, nx - cur[0]))); cr.restore(); s.flush()
