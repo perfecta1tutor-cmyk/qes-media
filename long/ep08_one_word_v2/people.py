@@ -89,3 +89,23 @@ def fist(cr,x,y,s,rot,skin,flip=1):
     cr.save(); cr.translate(x,y); cr.rotate(rot); cr.scale(s,s*flip); path(cr,[(-86,-30),(-50,-44),(0,-50),(44,-44),(56,-10),(50,34),(10,50),(-46,46),(-86,32)]); paint(cr,skin,lw=3.4,lo=.84)
     for i,xx in enumerate((-34,-10,14,37)): cap_(cr,[(xx-3,-38),(xx+3,-8),(xx,18+(3 if i in(1,2) else 0))],skin,20,4.6)
     cap_(cr,[(-40,38),(2,38),(50,16)],skin,20,4.6); ell(cr,-44,38,16,12); cr.set_source_rgb(*sh(skin,.96)); cr.fill(); cr.restore()
+
+# ---------- hands: Google Noto Emoji artwork (Apache License 2.0), recoloured to each person's skin
+import json as _j,cairosvg,io as _io
+from PIL import Image as _I
+_NB=_j.load(open(HERE+'/noto_hands.json')); _NH={}
+def nh(cr,name,x,y,size,rot=0.,skin=None,ax=64,ay=64,flip=1,tool=None):
+    """hand picture; its point (ax,ay) of 128 goes to x,y"""
+    skin=skin or RSK; k=(name,skin,round(size/40),tool)
+    if k not in _NH:
+        hxs=lambda c:'#%02x%02x%02x'%tuple(int(cl(v)*255) for v in c); b=_NB[name]
+        b=b.replace('#ba8d68',hxs(skin)).replace('#9a6648',hxs(sh(skin,.80))).replace('#62392b',hxs(sh(skin,.46)))
+        if tool: b=b.replace('#78909c','#aeb8c0').replace('#82aec0','#eef2f5')
+        n=int(max(256,size*1.6)); A=np.array(_I.open(_io.BytesIO(cairosvg.svg2png(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128" width="{n}" height="{n}">{b}</svg>'.encode()))).convert('RGBA')).astype(np.float32)
+        A[...,:3]*=A[...,3:]/255; B=A[...,[2,1,0,3]].astype(np.uint8).copy(order='C'); _NH[k]=(cairo.ImageSurface.create_for_data(B,cairo.FORMAT_ARGB32,n,n),n,B)
+    S,n,_=_NH[k]; cr.save(); cr.translate(x,y); cr.rotate(rot); cr.scale(size/n*flip,size/n); cr.translate(-ax*n/128,-ay*n/128); cr.set_source_surface(S,0,0); cr.get_source().set_filter(cairo.FILTER_BEST if False else cairo.FILTER_GOOD); cr.paint(); cr.restore()
+def sleeve(cr,P,w,c,cuff,lw=3.4):
+    """long sleeve from far end P[0] to wrist P[2], with a cuff that covers the end of the hand"""
+    a=math.atan2(P[2][1]-P[1][1],P[2][0]-P[1][0]); cr.save(); cr.translate(*P[2]); cr.rotate(a); cr.rectangle(-9000,-9000,9000+w[2]*.05,18000); cr.restore(); cr.save(); cr.clip(); limb(cr,P[0],P[1],P[2],w,c,lw,open_=0); cr.restore(); r=w[2]/2+w[2]*.04; t_=w[2]*.15
+    cr.save(); cr.translate(*P[2]); cr.rotate(a); rr(cr,-t_*.4,-r,t_*2.1,2*r,t_*.7); paint(cr,cuff,lw=lw,lo=.88); cr.restore()
+CUFF=h('FFF3DC')

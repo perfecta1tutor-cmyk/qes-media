@@ -93,32 +93,37 @@ def text(cr,x,y,s,sz,c,a=1,font='Poppins-SemiBold',anchor='lm',rtl=False):
         ImageDraw.Draw(im).text((6-b[0],6-b[1]),s,font=f,fill=tuple(int(v*255) for v in h(c))+(255,),anchor='ls',**kw); A=np.array(im).astype(np.float32); A[...,:3]*=A[...,3:]/255; B=A[...,[2,1,0,3]].astype(np.uint8).copy(order='C')
         _F[k]=(cairo.ImageSurface.create_for_data(B,cairo.FORMAT_ARGB32,B.shape[1],B.shape[0]),B.shape[1]-12,b[1]-6,b[3]-b[1],B)
     S,w,top,hh,_=_F[k]; X=x-6-(w/2 if anchor[0]=='m' else w if anchor[0]=='r' else 0); Y=y-6-hh/2 if anchor[1]=='m' else y+top; cr.set_source_surface(S,X,Y); cr.paint_with_alpha(a); return w
-def chat(cr,w,hh,typed=None,sent=0.,caret=False,glowb=0.):
+def chat(cr,w,hh,typed=None,sent=0.,caret=False,glowb=0.,kb=False):
     """the phone's screen, origin top left, w x hh"""
     vg(cr,0,0,w,hh,'EAF1EE','DCE8E4'); rect(cr,0,0,w,120,'1F6A6A'); ell(cr,70,66,34,34); cr.set_source_rgb(*h('E9C9C4')); cr.fill(); ell(cr,70,70,19,20); cr.set_source_rgb(*GS); cr.fill(); text(cr,124,66,'Grandma',40,'FFFFFF')
     def bub(y,s,me,a=1,ext=0):
         f=ImageFont.truetype(f'{HERE}/fonts/Poppins-Regular.ttf',36); tw=f.getlength(s)+56+ext; x=w-28-tw if me else 28; rr(cr,x,y,tw,84,26); cr.set_source_rgba(*h('BFE8C9' if me else 'FFFFFF'),a); cr.fill(); text(cr,x+28,y+40,s,36,'23302E',a,'Poppins-Regular'); return x,tw
     bub(168,'Have you eaten, my dear?',False); bub(268,'I saved you some cake.',False)
     if sent>0:
-        k=spring(sent,1.6,6); y=lerp(hh-150,392,min(1.03,k)); 
+        k=spring(sent,1.6,6); y=lerp(hh-150-(KBH if kb else 0),392,min(1.03,k)); 
         if glowb: glow(cr,w-200,y+42,380,h('FFD98A'),glowb)
         x,tw=bub(y,'Soz, Grandma',True,1,66); emoji(cr,x+tw-50,y+42,25)
         if sent>.7: text(cr,w-40,y+106,'Sent',24,'7A8A86',cl((sent-.7)*3),'Poppins-Regular','rm')
-    rr(cr,22,hh-112,w-140,84,42); cr.set_source_rgb(1,1,1); cr.fill(); ell(cr,w-64,hh-70,42,42); cr.set_source_rgb(*h('1F8A7A')); cr.fill(); poly(cr,[(w-80,hh-88),(w-42,hh-70),(w-80,hh-52),(w-72,hh-70)],'FFFFFF')
-    if typed: s,e=typed; tw=text(cr,54,hh-70,s,36,'23302E',1,'Poppins-Regular') if s else 0; (emoji(cr,54+tw+34,hh-70,23) if e else None)
+    Y=hh-KBH if kb else hh
+    rr(cr,22,Y-112,w-140,84,42); cr.set_source_rgb(1,1,1); cr.fill(); ell(cr,w-64,Y-70,42,42); cr.set_source_rgb(*h('1F8A7A')); cr.fill(); poly(cr,[(w-80,Y-88),(w-42,Y-70),(w-80,Y-52),(w-72,Y-70)],'FFFFFF')
+    if typed: s,e=typed; tw=text(cr,54,Y-70,s,36,'23302E',1,'Poppins-Regular') if s else 0; (emoji(cr,54+tw+34,Y-70,23) if e else None)
+    if kb:
+        rect(cr,0,Y,w,KBH,'C3CFCC')
+        for ch,(kx,ky,kw) in KEYS.items(): rr(cr,kx-kw/2,hh-KBH+ky-33,kw,66,10); cr.set_source_rgb(*h('FFFFFF')); cr.fill(); (emoji(cr,kx,hh-KBH+ky,21) if ch==':)' else text(cr,kx,hh-KBH+ky,ch if len(ch)==1 else '',30,'23302E',1,'Poppins-Regular','mm'))
+KBH=330; KEYS={c:(29+i*56.6,48,50) for i,c in enumerate('qwertyuiop')}; KEYS.update({c:(57+i*56.6,126,50) for i,c in enumerate('asdfghjkl')}); KEYS.update({c:(114+i*56.6,204,50) for i,c in enumerate('zxcvbnm')}); KEYS[':)']=(57,282,90); KEYS['sp']=(300,282,330)
+def keypos(x,y,s,ch):
+    """screen position of a key when the phone is at x,y with scale s (send button = '>')"""
+    if ch=='>': X,Y=568-64,1028-KBH-70
+    else: X,Y,_=KEYS[ch]; Y+=1028-KBH
+    return x+(X-284)*s,y+(Y-514)*s
 def phone(cr,x,y,s,rot=0.,hand_=True,tap=0.,on=1.,skin=None,**k):
     """phone centred at x,y, 560 x 1000 screen"""
     skin=skin or RSK; cr.save(); cr.translate(x,y); cr.rotate(rot); cr.scale(s,s)
-    if hand_:      # palm and fingers behind / around
-        for i in range(4): yy=-60+i*112; stroke(cr,[(-350,yy+48),(-300,yy+96),(-200,yy+130)],sh(skin,.45),74); stroke(cr,[(-350,yy+48),(-300,yy+96),(-200,yy+130)],sh(skin,.86),66)
-        path(cr,[(-270,1300),(-330,620),(-290,300),(-100,240),(180,260),(350,430),(420,640),(400,900),(380,1300)]); paint(cr,skin,lw=4,lo=.8)
+    if hand_: nh(cr,'raised-hand',58,430,1250,0.,skin,ax=50,ay=90,flip=-1); sleeve(cr,[(138,1800),(98,1250),(58,690)],(560,500,440),TEE,CUFF,5)
     rr(cr,-308,-540,616,1080,66); paint(cr,h('22242C'),lw=4,hi=1.6); cr.save(); rr(cr,-284,-514,568,1028,48); cr.clip(); cr.translate(-284,-514)
     if on>0: chat(cr,568,1028,**k)
     else: rect(cr,0,0,568,1028,'0B0D14')
     poly(cr,[(0,0),(220,0),(0,520)],(1,1,1),0,.07); cr.restore()
-    if hand_:
-        for i in range(4): yy=-60+i*112; stroke(cr,[(-352,yy+46),(-324,yy+10),(-272,yy)],sh(skin,.45),74); stroke(cr,[(-352,yy+46),(-324,yy+10),(-272,yy)],skin,66); stroke(cr,[(-290,yy-8),(-268,yy-3)],sh(skin,1.12),20,.8)
-        tx,ty=lerp(250,232,tap),lerp(300,420,tap); P=[(362,690),(368,ty+130),(tx,ty)]; stroke(cr,P,sh(skin,.45),104); stroke(cr,P,skin,95); ell(cr,tx-10,ty-12,26,20,-.6); cr.set_source_rgb(*sh(skin,1.14)); cr.fill()
     cr.restore()
 def hall(cr,t,ev,open_=0.,lampon=1.):
     """the hall: her door at the end, light under it, a lamp beside it"""
