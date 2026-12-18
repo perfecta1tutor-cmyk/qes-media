@@ -98,23 +98,30 @@ def face(cr, skin, turn=0., pitch=0., brow=(0, 0), lid=0., low=0., look=(0, 0), 
         stroke(cr, [(mx - w, my - c * .75 + jw), (mx - w * .4, my + c * .55), (mx + w * .4, my + c * .55), (mx + w, my - c * .75 - jw)], sh(lip, .78), 5.2); stroke(cr, [(mx - 9, my + 13 + c * .5), (mx + 9, my + 13 + c * .5)], sh(skin, .80), 4, .7)
         if smile > .4: [stroke(cr, [(mx + q * (w + 4), my - c * .75 - 6), (mx + q * (w + 7), my - c * .75 + 2)], sh(skin, .68), 3.4, (smile - .3)) for q in (-1, 1)]
 MSK, CSK, HIJ, DRS = h("DDA47C"), h("F2C19B"), h("F0DCC8"), h("2F8F8B"); SHIRT, HAIR = h("5AA2E6"), h("4B2E20")
+HB = (-215, -150, 215, 430)      # one light for the whole scarf, so head and drape read as the same cloth
+_WR = [None]
+def mum_wrap(cr, x, y, s, tilt=0., lag=0., br=0.): _WR[0] = (x, y, s, tilt, lag, br)      # remembered; mum_head lays the drape over the neck
+def _drape(cr, x, y, s, tilt, lag, br):
+    """the cloth gathers right under the chin, one end goes across and over the far shoulder"""
+    cr.save(); cr.translate(x, y); cr.scale(s, s); cr.rotate(tilt * .45); b = -br * 7; w = lag * 7
+    path(cr, [(-112, 62), (-124, 112), (-158, 158 + b), (-204, 214 + b), (-208, 284 + b), (-140, 338 + b), (-36 + w, 372 + b), (70 + w, 364 + b), (164, 318 + b), (208, 258 + b), (194, 200 + b), (152, 152 + b), (124, 110), (112, 62), (84, 100), (44, 122), (0, 128), (-44, 122), (-84, 100)]); paint(cr, HIJ, box=HB, lw=3.2, lo=.80, ink=.46)
+    for P in ([(150, 186 + b), (118, 258 + b), (56 + w, 316 + b)], [(182, 226 + b), (148, 290 + b), (96 + w, 338 + b)], [(36, 272 + b), (6 + w, 318 + b), (-34 + w, 356 + b)]): stroke(cr, P, sh(HIJ, .79), 3.8, .7)
+    path(cr, [(112, 64), (124, 108), (104, 160 + b), (34, 212 + b), (-62, 250 + b), (-150, 270 + b), (-206, 262 + b), (-200, 212 + b), (-156, 160 + b), (-108, 128), (-46, 136), (10, 134), (66, 114)]); paint(cr, sh(HIJ, 1.02), box=HB, lw=3.2, lo=.83, ink=.46)
+    for P in ([(104, 98), (50, 148), (-40, 172 + b), (-140, 192 + b)], [(108, 130), (46, 182 + b), (-56, 216 + b), (-172, 236 + b)], [(-84, 118), (-120, 144 + b), (-156, 182 + b)]): stroke(cr, P, sh(HIJ, .80), 3.8, .7)
+    cr.restore()
+HB = (-215, -150, 215, 400)      # one light for the whole scarf
 def mum_head(cr, x, y, s, tilt=0., turn=0., lag=0., **f):
-    """hijab in one piece with folds; lag = follow-through of the loose end"""
-    cr.save(); cr.translate(x, y); cr.scale(s, s); cr.rotate(tilt); o = -turn * 12
-    path(cr, [(o, -146), (o + 84, -126), (o + 130, -52), (o + 126, 40), (96, 112), (0, 152), (-96, 112), (o - 126, 40), (o - 130, -52), (o - 84, -126)]); paint(cr, HIJ, lw=3.4)
-    cx = turn * 20; rx = 95 - 7 * abs(turn); ell(cr, cx, 8, rx + 9, 112); cr.set_source_rgba(*sh(HIJ, .70), .9); cr.fill()
-    cr.save(); ell(cr, cx, 8, rx, 104); cr.clip_preserve(); g = cairo.LinearGradient(cx + 90, -80, cx - 70, 110); g.add_color_stop_rgb(0, *sh(MSK, 1.10)); g.add_color_stop_rgb(.55, *MSK); g.add_color_stop_rgb(1, *sh(MSK, .80)); cr.set_source(g); cr.fill()
-    ell(cr, cx, -126, rx + 20, 60); cr.set_source_rgb(*h("C98F7E")); cr.fill_preserve(); cr.set_source_rgba(*sh(h("C98F7E"), .6), .9); cr.set_line_width(3); cr.stroke(); ell(cr, cx, -118, rx + 20, 60); cr.set_source_rgba(.35, .15, .1, .14); cr.fill()
-    face(cr, MSK, turn, es=1.2, **f); cr.restore(); ell(cr, cx, 8, rx, 104); cr.set_source_rgba(*sh(MSK, .42), .85); cr.set_line_width(3); cr.stroke()
-    for P in ([(o - 106, -60), (o - 118, 10), (-100, 84)], [(o - 60, -118), (o - 20, -130), (o + 46, -122)], [(o + 108, -40), (o + 110, 26), (92, 80)]): stroke(cr, P, sh(HIJ, .74), 4, .75)
+    cr.save(); cr.translate(x, y); cr.scale(s, s); cr.rotate(tilt); o = -turn * 10
+    path(cr, [(o, -147), (o + 78, -126), (o + 121, -58), (o + 124, 20), (110, 88), (60, 132), (0, 142), (-60, 132), (-110, 88), (o - 124, 20), (o - 121, -58), (o - 78, -126)]); paint(cr, HIJ, box=HB, lw=3.2, lo=.80, ink=.46)
+    cx = turn * 20; rx = 91 - 7 * abs(turn); ry = 103
+    ell(cr, cx, 6, rx + 5, ry + 5); cr.set_source_rgba(*sh(HIJ, .80), 1); cr.fill()
+    for P in ([(o - 92, -84), (o - 108, -20), (o - 100, 46)], [(o - 50, -124), (o - 6, -134), (o + 40, -126)], [(o + 98, -66), (o + 109, 0), (o + 104, 50)]): stroke(cr, P, sh(HIJ, .80), 3.6, .7)
     cr.restore()
-def mum_wrap(cr, x, y, s, tilt=0., lag=0., br=0.):
-    """the part of the hijab over neck, shoulders and chest (draw before the head)"""
-    cr.save(); cr.translate(x, y); cr.scale(s, s); cr.rotate(tilt * .35); b = -br * 7
-    path(cr, [(-92, 84), (-128, 150 + b), (-196, 222 + b), (-176, 300 + b), (-60, 352 + b), (60, 350 + b), (170, 296 + b), (190, 222 + b), (124, 148 + b), (92, 84)]); paint(cr, HIJ, lw=3.4, lo=.74)
-    for P in ([(-84, 130), (-20, 196 + b), (80, 222 + b), (172, 232 + b)], [(-110, 170 + b), (-30, 252 + b), (90, 282 + b), (150, 284 + b)], [(88, 128), (48, 170 + b), (10, 184 + b)], [(-150, 232 + b), (-70, 306 + b), (10, 328 + b)]): stroke(cr, P, sh(HIJ, .70), 4.4, .8)
-    path(cr, [(60, 168 + b), (118, 176 + b), (134 + lag * 22, 300 + b), (116 + lag * 40, 414 + b), (64 + lag * 40, 420 + b), (58 + lag * 18, 300 + b)]); paint(cr, sh(HIJ, .97), lw=3.4, lo=.8); stroke(cr, [(92, 200 + b), (94 + lag * 20, 300 + b), (88 + lag * 38, 392 + b)], sh(HIJ, .74), 3.6, .7)
-    cr.restore()
+    if _WR[0]: _drape(cr, *_WR[0]); _WR[0] = None
+    cr.save(); cr.translate(x, y); cr.scale(s, s); cr.rotate(tilt)
+    cr.save(); ell(cr, cx, 6, rx, ry); cr.clip_preserve(); g = cairo.LinearGradient(cx + 90, -80, cx - 70, 110); g.add_color_stop_rgb(0, *sh(MSK, 1.10)); g.add_color_stop_rgb(.55, *MSK); g.add_color_stop_rgb(1, *sh(MSK, .80)); cr.set_source(g); cr.fill()
+    ell(cr, cx, -140, rx + 26, 62); cr.set_source_rgba(.35, .15, .1, .18); cr.fill(); ell(cr, cx, -146, rx + 26, 62); cr.set_source_rgb(*sh(HIJ, .86)); cr.fill()
+    face(cr, MSK, turn, es=1.2, **f); cr.restore(); ell(cr, cx, 6, rx, ry); cr.set_source_rgba(*sh(MSK, .45), .8); cr.set_line_width(2.8); cr.stroke(); cr.restore()
 def mum_body(cr, x, y, s, br=0., lean=0.):
     cr.save(); cr.translate(x, y); cr.scale(s, s); b = -br * 8; w = 1 + br * .02
     path(cr, [(-70, 150), (-190 * w, 214 + b), (-236 * w, 330 + b), (-232 + lean, 620), (-262 + lean, 1600), (262 + lean, 1600), (232 + lean, 620), (236 * w, 330 + b), (190 * w, 214 + b), (70, 150)]); paint(cr, DRS, lw=3.4, lo=.62)
