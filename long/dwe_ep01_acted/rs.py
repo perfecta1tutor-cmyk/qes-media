@@ -1,7 +1,9 @@
 from act import *
 import ep as EP          # captions, labels and grain of the episode
-EP.OV[:]=[o for o in EP.OV if not(o[2] is EP.L_card)]; EP.ov(97.8,101.4,EP.L_badge,'al-Jassasa: “the one who seeks out news” · Sahih Muslim 2942')
-EP.OV[:]=[o for o in EP.OV if not(o[2] is EP.L_badge and o[3]==(EP.M42,) and o[0]==84)]; EP.badge(84,97.6,EP.M42); EP.badge(101.6,125.2,EP.M42)
+EP.OV[:]=[o for o in EP.OV if not(o[2] is EP.L_card)]
+EP.OV[:]=[o for o in EP.OV if not(o[2] is EP.L_txt and 74.5<o[0]<76)]
+EP.OV[:]=[o for o in EP.OV if not(o[2] is EP.L_badge and 55<o[0]<126)]; IL='Illustration only · not real people'
+EP.badge(55.2,83.6,IL+' · the sailor and his knots are our own story'); EP.badge(83.8,97.6,IL+' · Source: Sahih Muslim 2942'); EP.badge(97.8,101.4,'al-Jassasa: “the one who seeks out news” · Sahih Muslim 2942'); EP.badge(101.6,125.2,IL+' · Source: Sahih Muslim 2942')
 HEAD=dict(); yy,xx=np.mgrid[0:H,0:W].astype(np.float32); VIG=(1-.40*np.clip((((xx-W/2)/(W/2))**2+((yy-H/2)/(H/2))**2)/2,0,1)**1.4)[...,None].astype(np.float32)
 def pic(i,t):
     e=SH[i+1][0] if i+1<len(SH) else END; s,cr=surf(); SH[i][1](cr,t,cl((t-SH[i][0])/(e-SH[i][0]))); s.flush(); return np.ndarray((H,W,4),np.uint8,s.get_data())[...,:3].astype(np.float32)
@@ -9,7 +11,7 @@ def put(f,l,al=1.):
     x0,y0,c,m=l; hh,w=c.shape[:2]; r=f[y0:y0+hh,x0:x0+w]; m=m*al; f[y0:y0+hh,x0:x0+w]=r*(1-m)+c[...,::-1]*m
 def frame(t):
     i=max([k for k,s in enumerate(SH) if s[0]<=t] or [0]); f=pic(i,t); d=t-SH[i][0]
-    if i and d<.2: a=d/.2; f=f*a+pic(i-1,t)*(1-a)
+    if i and d<.5 and SH[i][1].__name__ in('pointup','inside'): a=io(d/.5); f=f*a+pic(i-1,t)*(1-a)
     f=f*VIG+EP.GR[int(t*30)%8]*.7
     for a,b,fn,k in EP.OV:
         if a<=t<b:

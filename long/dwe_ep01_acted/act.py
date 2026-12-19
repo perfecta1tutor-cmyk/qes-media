@@ -67,17 +67,20 @@ def back(cr,x,y,s,t,c='3A4654',seed=0,walk=0.,turn=0.,lean=0.,wind=.4,dark=1.,ra
     for P in([(-66,-20),(0,-46),(62,-30)],[(-64,12),(0,-14),(68,0)]): stroke(cr,P,sh(WRAP,k*.62*dark),4.5,.8)
     path(cr,[(-10,40),(26,46),(34+w(2)*.6,110),(16+w(3),150),(-12+w(2)*.8,120)]); paint(cr,sh(WRAP,k*.85*dark),lw=3)
     cr.restore()
-def jassasa(cr,x,y,s,t,lean=0.,up=1.,speak=0.):
-    """covered in hair; no front, no back, no face: exactly as far as the hadith goes"""
-    cr.save(); cr.translate(x,y); cr.scale(s,s*(.35+.65*up)); cr.rotate(lean); soft(cr,0,6,330,44,a=.6); r=rnd(4); sw=lambda k:10*math.sin(t*1.5+k)+speak*9*math.sin(t*17+k*3)
-    path(cr,[(-40,-560),(60,-570),(170,-480),(226,-320),(262,-120),(290,6),(-290,6),(-256,-130),(-220,-330),(-150,-480)]); paint(cr,h('1C1512'),lw=0)
-    for j in range(15):
-        y0=-560+j*36; hw=lerp(50,262,(j/14)**.62)
-        n=int(hw/11)
-        for i in range(n+1):
-            u=i/n*2-1; q=rnd(j*97+i); x0=u*hw+(q.random()-.5)*14; L=90+70*q.random(); k=x0*.02+j*.5; c=sh(h('6B4A34'),(.42+.75*q.random())*(1.15 if u>.3 else .8))
-            stroke(cr,[(x0,y0),(x0+u*24+sw(k)*.5,y0+L*.5),(x0+u*34+sw(k+1),min(10,y0+L))],c,5+5*q.random(),.95)
-    for i in range(26): q=rnd(i+70); a=-math.pi*q.random(); x0,y0=120*math.cos(a),-480+90*math.sin(a); stroke(cr,[(x0,y0),(x0*1.35+sw(i),y0+30),(x0*1.6+sw(i+1)*1.4,y0+130)],sh(h('7A563C'),.5+.6*q.random()),6)
+def jassasa(cr,x,y,s,t,lean=0.,up=1.,speak=0.,k=1.):
+    """a great uneven mass of hair seen against the light; no front, no back, no face, no limbs: as far as the hadith goes"""
+    br=math.sin(t*1.1); cr.save(); cr.translate(x,y); cr.scale(s,s*(.30+.70*up)); cr.rotate(lean); soft(cr,0,10,470,60,a=.75)
+    O=[(-440,14),(-452,-80),(-420,-190),(-346,-282-4*br),(-244,-330-6*br),(-140,-338-8*br),(-56,-372-9*br),(14,-448-11*br),(98,-512-13*br),(190,-512-12*br),(266,-452-9*br),(312,-350),(330,-220),(356,-96),(388,14)]
+    path(cr,O+[(0,26)],ten=.5); g=cairo.LinearGradient(0,-560,0,20); g.add_color_stop_rgb(0,*sh(h('2E201C'),k)); g.add_color_stop_rgb(1,*sh(h('0E0A0C'),k)); cr.set_source(g); cr.fill()
+    def top(x0):
+        for (a,b),(c,d) in zip(O,O[1:]):
+            if min(a,c)<=x0<=max(a,c) and a!=c: return b+(d-b)*(x0-a)/(c-a)
+        return 0
+    for i in range(760):
+        q=rnd(i*13+5); u=q.random(); x0=lerp(-444,384,u); yt=top(x0); v=q.random()**1.15; y0=lerp(yt+4,-20,v); L=70+150*q.random(); c0=x0/350; sw=(9*math.sin(t*1.6+x0*.012+v*3)+5*math.sin(t*2.7+i)+speak*8*math.sin(t*15+x0*.03))
+        edge=cl(1-(y0-yt)/90); side=cl((c0+.2)*1.2); c=mix(h('150E0F'),h('7A4E36'),.06+.26*q.random()*(1-v)+.40*edge*side); cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        path(cr,[(x0,y0),(x0+c0*26+sw*.5,y0+L*.5),(x0+c0*34+sw,min(18+26*q.random(),y0+L))],False); cr.set_source_rgba(*sh(c,k),.9); cr.set_line_width(2.2+3.2*q.random()); cr.stroke()
+    for i in range(90): q=rnd(i+900); x0=lerp(-430,370,q.random()); yt=top(x0); a=-.5+q.random()*1.; stroke(cr,[(x0,yt+10),(x0+26*a+3*math.sin(t*2+i),yt-10-10*q.random()),(x0+(46+20*q.random())*a+8*math.sin(t*1.8+i),yt-4+26*q.random())],sh(mix(h('3A2820'),h('E08A55'),cl(.2+x0/500)),k),2.4,.8)      # stray hairs catch the light
     cr.restore()
 def chain(cr,a,b,sag,t,n=14,s=1.,k=1.,amp=4):
     P=[]
@@ -88,39 +91,21 @@ def chain(cr,a,b,sag,t,n=14,s=1.,k=1.,amp=4):
         else: rr(cr,-L*.66,-5*s,L*1.32,10*s,5*s); cr.set_source_rgb(*h('14161C')); cr.fill_preserve(); cr.set_source_rgb(*sh(h('6A6B72'),k)); cr.fill()
         cr.restore()
 GS=h('6A412E')
-def giant(cr,x,y,s,t,head=0.,lean=0.,fl=1.,mo=0.,eye_=0.):
-    """the chained man from the front: huge, hands held to his neck, face left in shadow. head 0 = bowed, 1 = raised"""
-    br=math.sin(t*1.25); cr.save(); cr.translate(x,y); cr.scale(s*(1+.04*lean),s*(1+.04*lean)); cr.translate(0,30*lean); g=GS
-    soft(cr,0,330,620,60,a=.7)
-    for q in(-1,1):          # knees, shins, iron
-        limb(cr,(q*110,170),(q*330,60),(q*300,310),(210,180,110),sh(g,.62),4); limb(cr,(q*330,70),(q*322,190),(q*292,318),(170,130,96),sh(g,.70),4); path(cr,[(q*300-80,300),(q*300+80,300),(q*300+110*q+60,346),(q*300+110*q-120,346)],ten=.3); paint(cr,sh(g,.6),lw=4)
-        for yy,w in((120,178),(272,120)): rr(cr,q*(322 if yy<200 else 300)-w/2,yy,w,40,14); paint(cr,h('5A5B62'),lw=4,hi=1.5,lo=.4)
-        chain(cr,(q*322+q*60,140),(q*300+q*40,290),14,t+q,6,1.1,fl)
-    path(cr,[(-150,150),(-210,230),(-120,330),(120,330),(210,230),(150,150)]); paint(cr,h('2A211E'),lw=4)
-    b=br*8; path(cr,[(-90,-250-b),(-250,-222-b),(-356,-130-b),(-330,20),(-230,130),(-200,220),(200,220),(230,130),(330,20),(356,-130-b),(250,-222-b),(90,-250-b)],ten=.48); paint(cr,g,lw=4.4,hi=1.25,lo=.42)
-    for P in([(-10,-150),(0,-30),(-4,120)],[(-190,-40),(-90,6),(-14,-20)],[(190,-40),(90,6),(14,-20)],[(-110,60),(-60,70),(-10,62)],[(110,60),(60,70),(10,62)]): stroke(cr,P,sh(g,.52),8,.6)
-    stroke(cr,[(252,-216-b),(346,-136-b),(330,0)],(1,.66,.34),7,.55*fl)
-    hy=lerp(-250,-330,head)-b; hp=lerp(60,0,head)
-    # head
-    cr.save(); cr.translate(0,hy); cr.rotate(.02*math.sin(t*.9)); r=lerp(.86,1,head)
-    for i in range(46): q=rnd(i+12); u=i/45*2-1; x0=u*112; stroke(cr,[(x0*.7,-104+26*abs(u)),(x0*1.28+6*math.sin(t*1.3+i),20),(x0*1.42+12*math.sin(t*1.5+i),150+60*q.random())],sh(h('3A2A22'),.35+.7*q.random()),11)
-    path(cr,[(0,-118*r),(84,-100*r),(112,-20),(100,64),(60,124),(0,146),(-60,124),(-100,64),(-112,-20),(-84,-100*r)]); paint(cr,sh(g,.86),lw=4,hi=1.2,lo=.45)
-    cr.save(); path(cr,[(0,-118*r),(84,-100*r),(112,-20),(100,64),(60,124),(0,146),(-60,124),(-100,64),(-112,-20),(-84,-100*r)]); cr.clip()
-    gg=cairo.LinearGradient(0,-60+hp,0,10+hp); gg.add_color_stop_rgba(0,.03,.02,.03,0); gg.add_color_stop_rgba(1,.03,.02,.03,.94); cr.set_source(gg); cr.rectangle(-140,-70+hp,280,260); cr.fill()
-    stroke(cr,[(-70,-24+hp),(-20,-8+hp),(0,-2+hp),(20,-8+hp),(70,-24+hp)],sh(g,.4),12,.9)
-    if mo: ell(cr,0,92+hp*.4,30,4+20*mo); cr.set_source_rgba(.35,.12,.06,.85); cr.fill()
-    cr.restore()
-    for i in range(34): q=rnd(i+44); u=i/33*2-1; stroke(cr,[(u*92,76+20*(1-abs(u))),(u*88+4*math.sin(t*1.5+i),140+30*(1-abs(u))),(u*64+8*math.sin(t*1.5+i),176+50*(1-abs(u))+mo*8)],sh(h('33251E'),.4+.7*q.random()),9)
-    for i in range(34): q=rnd(i+80); u=i/33*2-1; stroke(cr,[(u*30,-122*r),(u*104,-98*r+30*abs(u)),(u*126+5*math.sin(t*1.2+i),(2 if abs(u)<.45 else 30)+50*q.random()*(.5+abs(u)))],sh(h('3A2A22'),.35+.75*q.random()),10)
-    stroke(cr,[(60,-104*r),(100,-60),(112,-6)],(1,.66,.34),6,.6*fl); cr.restore()
-    # collar, arms bound to the neck
-    rr(cr,-120,-176-b,240,48,20); paint(cr,h('5C5D64'),lw=4,hi=1.6,lo=.4)
+def giant(cr,x,y,s,t,head=0.,lean=0.,fl=1.,mo=0.,rimk=1.):
+    """the chained man: a huge bowed shape, almost all in the dark; only edges and iron take the light. No face."""
+    b=7*math.sin(t*1.25); g=h('33231C'); hy=lerp(-196,-268,head)-b; cr.save(); cr.translate(x,y+24*lean); cr.scale(s*(1+.05*lean),s*(1+.05*lean)); soft(cr,0,330,620,60,a=.8)
+    for q in(-1,1): path(cr,[(q*60,200),(q*210,120),(q*330,70),(q*372,120),(q*350,250),(q*366,340),(q*230,340),(q*210,250),(q*90,300)]); paint(cr,sh(g,.85),lw=0,hi=1.3,lo=.5)
+    path(cr,[(-70,-220-b),(-190,-196-b),(-282,-120-b),(-300,-10),(-232,110),(-206,320),(206,320),(232,110),(300,-10),(282,-120-b),(190,-196-b),(70,-220-b)],ten=.48); paint(cr,g,lw=0,hi=1.5,lo=.5)
+    L=(1,.60,.28); stroke(cr,[(-84,-216-b),(-192,-192-b),(-280,-116-b),(-298,-14)],L,7,.85*fl*rimk); stroke(cr,[(200,-190-b),(280,-118-b)],(.55,.66,1),4,.35)
+    for q in(-1,1): limb(cr,(q*262,-96-b),(q*318,84),(q*96,-118-b),(120,104,74),sh(g,1.15 if q<0 else .8),0,open_=0)
+    pass
+    for q in(-1,1): nh(cr,'left-facing-fist',q*84,-140-b,150,q*.5,(.23,.14,.10) if q<0 else (.14,.10,.09),flip=-q)
+    path(cr,[(-84,hy+104),(-96,hy+20),(-78,hy-60),(-20,hy-104),(40,hy-100),(86,hy-50),(96,hy+30),(84,hy+110),(0,hy+140)]); paint(cr,sh(g,.8),lw=0,hi=1.3,lo=.5)
+    for i in range(120): q=rnd(i+12); u=i/119*2-1; a=-math.pi/2+u*1.35; x0,y0=94*math.cos(a)*(.4+.6*q.random()),hy+6+104*math.sin(a)*(.6+.4*q.random()); L2=120+110*q.random(); c=mix(h('120C0C'),h('8A5636'),cl(.06+.5*max(0,-u)*q.random()*fl*rimk)); stroke(cr,[(x0,y0),(x0*1.25+4*math.sin(t*1.3+i),y0+L2*.5),(x0*1.2+9*math.sin(t*1.4+i*.6),y0+L2)],c,2.5+3*q.random(),.95)
+    rr(cr,-92,-150-b,184,34,14); paint(cr,h('3C3D44'),lw=3,hi=1.9,lo=.4)
     for q in(-1,1):
-        limb(cr,(q*322,-110-b),(q*392,86),(q*196,-70-b),(176,150,92),sh(g,.94 if q>0 else .74),4.4)
-        for P in([(q*300,-60),(q*344,20),(q*330,90)],[(q*250,10),(q*300,60),(q*350,80)]): stroke(cr,P,sh(g,.5),6,.5)
-        cr.save(); cr.translate(q*206,-62-b); cr.rotate(q*.72); rr(cr,-26,-58,52,116,14); paint(cr,h('4C4D54'),lw=4,hi=1.7,lo=.4); cr.restore()
-    for q in(-1,1): nh(cr,'left-facing-fist',q*128,-128-b,220,q*.5,sh(g,.98),flip=-q)
-    for q in(-1,1): chain(cr,(q*206,-20-b),(q*30,-134-b),64,t*1.3+q,11,1.2,fl)
+        cr.save(); cr.translate(q*134,-92-b); cr.rotate(q*.75); rr(cr,-20,-44,40,88,12); paint(cr,h('3C3D44'),lw=3,hi=2.0,lo=.4); cr.restore(); chain(cr,(q*134,-60-b),(q*30,-132-b),50,t*1.3+q,12,.95,.75*fl+.25); chain(cr,(q*150,-70-b),(q*300,330),40+14*math.sin(t*.9+q),t+q,17,1.0,.7*fl+.2)
+        rr(cr,q*296-60,250,120,34,12); paint(cr,h('3C3D44'),lw=3,hi=1.9,lo=.4)
     cr.restore()
 NHK=json.load(open(MV+'/noto_hands.json'))
 # ------------------------------------------------ weather, water, fire
@@ -202,18 +187,21 @@ def knots(cr,t,n,y=872,tie=0.):
     for i in range(int(n)):
         x=160+i*(1600/29) if n>12 else 330+i*130; yy=f(x); pk=spring((n-int(n))*2) if i==int(n)-1 and n!=int(n) else 1; r=(22 if n>12 else 30)
         ell(cr,x,yy,r*1.0,r*1.12,.3); paint(cr,c,lw=4,lo=.55); [stroke(cr,[(x-r*.75,yy+k*r*.5-5),(x,yy+k*r*.5+6),(x+r*.75,yy+k*r*.5-5)],sh(c,.55),4.5,.9) for k in(-.8,0,.8)]
-def grip(cr,x,y,s,rot,flip): # hand closed on the rope
-    sleeve(cr,[(x+flip*90,y+420),(x+flip*110,y+230),(x+flip*34,y+84)],(190*s,170*s,120*s),TUN,h('E3D3A6')); nh(cr,'left-facing-fist',x,y,220*s,rot,SK,flip=flip)
+def grip(cr,x,y,s,rot,flip):
+    sleeve(cr,[(x+flip*150,y+300),(x+flip*170,y+150),(x+flip*62,y+34)],(170*s,150*s,108*s),TUN,h('E3D3A6')); nh(cr,'left-facing-fist',x,y,200*s,rot,SK,flip=-flip)
 def count(cr,t,u):
-    """one day, ten days, thirty knots: light runs across him while the rope fills"""
+    """low on the deck, the rope across his knees: he pulls each knot tight and looks out to sea"""
     n=1 if t<73.2 else lerp(2,10,seg(t,73.2,74.2)) if t<74.3 else lerp(10,29.6,cl((t-74.3)/2.3)) if t<76.7 else 30
-    day=(t-72.1)*(1.1 if t<73.2 else 2.6); d=.5+.5*math.sin(day*2.4-.6); a=mix(h('101A34'),h('6FA6C8'),d); b=mix(h('3A3A5C'),h('F0C88E'),d); deckset(cr,t,a,b,'2C6472' if d>.5 else '1C4252',.03*math.sin(t*1.4))
-    sx=(day*.38%1); ell(cr,lerp(-100,2020,sx),430-300*math.sin(sx*math.pi),52,52); cr.set_source_rgba(1,.94,.78,.9); cr.fill(); glow(cr,lerp(-100,2020,sx),430-300*math.sin(sx*math.pi),420,(1,.85,.6),.5*d)
-    man(cr,330,830,.86,t,1,seed=2,arm=(60,70),c='54423A',lean=.10); man(cr,1640,826,.86,t+1,-1,seed=5,arm=(40,110),c='3A4A40',lean=.2,crouch=.3)
-    e=cl((t-74.3)/2.4); sailor(cr,960,430+6*math.sin(t*1.4),1.22,t,wind=.8,turn=.05,pitch=.75-.5*seg(t,77,77.8),look=(0,.8-.8*seg(t,77,77.7)),lid=.25+.12*e,brow=(-6-6*e,-2),smile=-.15-.25*e)
-    k=abs(math.sin(t*6)); knots(cr,t,n); 
-    for q in(-1,1): grip(cr,960+q*(120+36*k),886+10*k,.95,0,q)
-    mul(cr,mix(h('7C86B8'),h('FFF0DA'),d))
+    d=.5+.5*math.sin((t-72.1)*2.1-.6); cr.save()
+    if t<74.2: cam(cr,1.0+.03*(t-72.1),960,560)
+    else: cam(cr,1.95+.06*(t-74.2),960,900)          # close on the hands and the rope
+    a=mix(h('101A34'),h('5E93B4'),d); b=mix(h('33324E'),h('E8B67C'),d); deckset(cr,t,a,b,'2C6472' if d>.5 else '1C4252',.035*math.sin(t*1.4))
+    man(cr,300,842,.86,t,-1,seed=2,arm=(70,10),c='54423A',lean=.06); man(cr,1660,838,.86,t+1,1,seed=5,arm=(80,-10),c='3A4A40',lean=.14)
+    pull=abs(math.sin(t*3.4))**.7; e=cl((t-74.3)/2.4); sailor(cr,960+10*math.sin(t*1.7),430+10*pull,1.22,t,wind=.8,turn=-.55+.1*math.sin(t*.7),pitch=.35,look=(-.75,.45),lid=.30+.15*e,brow=(-5-5*e,-2),smile=-.2-.2*e,tilt=-.05*pull)
+    knots(cr,t,n,884-16*pull)
+    for q in(-1,1): grip(cr,960+q*(70+150*pull),898-24*pull,.95,q*(.12+.18*pull),q)
+    if pull>.7: [stroke(cr,[(960+q*(330+20*pull),820+i*16),(960+q*(366+26*pull),812+i*16)],(1,.95,.8),4,.5*(pull-.7)/.3) for q in(-1,1) for i in range(2)]
+    cr.restore(); mul(cr,mix(h('6E79AE'),h('FFECD2'),d))
 def seaisle(cr,t,k,dusk=1.):
     vg(cr,-400,-300,2720,690,'5A2A44','F58A3C'); sunball(cr,520,560,74,.95,'FFB860'); cloudbank(cr,t,'duskc','A84A3E',130,12,16,1.2,.75)
     cr.save(); cr.translate(1230,640); cr.scale(k,k); path(cr,[(-420,20),(-330,-60),(-210,-110),(-120,-230),(-30,-290),(70,-210),(160,-190),(250,-90),(390,-30),(460,20)],ten=.35); paint(cr,h('2E1D30'),lw=0,hi=1.5,lo=.6); rect(cr,-44,-352,40,80,'241726'); rect(cr,-4,-322,52,50,'241726'); glow(cr,-18,-296,70,h('FFB050'),.9); rect(cr,-24,-306,10,18,'FFD98A'); cr.restore()
@@ -228,36 +216,50 @@ def land(cr,t,u):
     back(cr,1030,1270,1.5,t,'4F7C86',1,turn=.3,dark=.72); cr.restore()
     mul(cr,'FFE0D0')
 def face_land(cr,t,u):
-    vg(cr,-400,-300,2720,900,'5A2A44','F58A3C'); cloudbank(cr,t,'duskc','A84A3E',130,12,16,1.2,.75); waves(cr,t,760,20,'6A3448',1.2,.8,.4,8); man(cr,300,1150,1.3,t,1,seed=4,c='3A2C38',arm=(120,-20),lean=.1); man(cr,1640,1150,1.3,t,-1,seed=6,c='43303A',arm=(40,110))
-    k=seg(t,78.5,79.2); sailor(cr,960,lerp(470,440,k),1.5+.08*u,t,wind=.8,turn=-.2*k,pitch=lerp(.7,-.15,k),look=(-.5*k,.7*(1-k)-.1),lid=.3*(1-k),es=1.04+.12*k,brow=(6*k,9*k),smile=.1*k,mo=.42*seg(t,79,79.4)); add(cr,300,500,900,'FF9A50',.35); mul(cr,'FFDCC8')
+    """side on: he lifts his head from the rope and sees it"""
+    vg(cr,-400,-300,2720,900,'4A2440','E87E38'); cloudbank(cr,t,'duskc','A84A3E',130,12,16,1.2,.75); waves(cr,t,760,20,'6A3448',1.2,.8,.4,8); k=seg(t,78.4,79.1)
+    cr.save(); cr.translate(1680,770); cr.scale(.34,.34); path(cr,[(-420,20),(-330,-60),(-210,-110),(-120,-230),(-30,-290),(70,-210),(160,-190),(250,-90),(390,-30),(460,20)],ten=.35); cr.set_source_rgba(*h('3A2036'),.95*k); cr.fill(); cr.restore()
+    sailor(cr,700+40*k,lerp(510,430,k),1.6+.05*u,t,wind=1.1,turn=lerp(.35,.82,k),pitch=lerp(.75,-.12,k),look=(lerp(.2,.95,k),lerp(.7,-.1,k)),lid=.35*(1-k),es=1.0+.12*k,brow=(5*k,8*k),smile=-.05+.1*k,mo=.16*seg(t,79.0,79.5)); add(cr,1640,560,900,'FF9A50',.4); mul(cr,'F2CFC0')
 def rowing(cr,t,u):
-    seaisle(cr,t,1.25+.1*u); p=t*3.0
-    for bx,by,s,o in((430+50*u,760,.62,1),(1010+110*u,850,1.0,0)):
-        b=8*math.sin(p*.5+o); cr.save(); cr.translate(bx,by+b); cr.scale(s,s); cr.rotate(.025*math.sin(p*.5+o)); st=math.sin(p+o)
-        for i in range(4): x=-250+i*150; man(cr,x,70,.92,t+i*.1,1,seed=i+o*4+2,arm=(96-46*st,86),lean=.16+.30*st,c=('4F7C86' if i==2 and not o else ('43303A','3A2C38','2E2A3C','4A3438')[i]),crouch=.75,dark=.82,wind=.8)
-        path(cr,[(-470,-70),(-400,0),(0,16),(400,-6),(500,-100),(516,-80),(420,96),(200,140),(-260,140),(-420,90)],ten=.45); paint(cr,h('4E3426'),lw=6,hi=1.5,lo=.45); [stroke(cr,[(-420,20+i*36),(0,44+i*36),(440-i*20,10+i*36)],h('251812'),5,.8) for i in range(3)]
+    """two boats, every man a little out of time; blades dip, pull and drip"""
+    seaisle(cr,t,1.25+.12*u)
+    for bx,by,s,o in((380+60*u,752,.55,1),(1000+150*u,850,1.0,0)):
+        W0=2.7-.35*o; ph=[0,.42,-.28,.63]; b=9*math.sin(t*1.7+o*2); cr.save(); cr.translate(bx,by+b); cr.scale(s,s); cr.rotate(.03*math.sin(t*1.5+o*2))
+        for i in range(4): st=math.sin(t*W0+ph[i]+o*1.9); x=-255+i*152; man(cr,x,74+5*(i%2),.92-.03*(i%3),t*(.9+.05*i)+i,1,seed=i+o*4+2,arm=(104-56*st,84+14*math.cos(t*W0+ph[i])),lean=.10+.32*st,c=('43303A','3A2C38','2E2A3C','4A3438')[i],crouch=.75,dark=.62,wind=.6+.2*i,ra=.75)
+        path(cr,[(-470,-70),(-400,0),(0,16),(400,-6),(500,-100),(516,-80),(420,96),(200,140),(-260,140),(-420,90)],ten=.45); paint(cr,h('4E3426'),lw=6,hi=1.5,lo=.4); [stroke(cr,[(-420,20+i*36),(0,44+i*36),(440-i*20,10+i*36)],h('251812'),5,.8) for i in range(3)]
         for i in range(4):
-            x=-190+i*150; a=.95+.42*st; L=310; ex,ey=x+math.cos(a)*-L*.9*(1 if st<9 else 1),40+abs(math.sin(a))*150-30*max(0,math.cos(p+o)); stroke(cr,[(x+60,-30-10*st),(ex,ey)],h('20140F'),17); stroke(cr,[(x+60,-30-10*st),(ex,ey)],h('8A5E3C'),11); ell(cr,ex-12,ey+8,40,13,-.6); paint(cr,h('8A5E3C'),lw=4)
-            if math.cos(p+o)<0: glow(cr,ex,ey+20,60,(1,.85,.7),.6); [ (ell(cr,ex+30*math.sin(j*2)+10*math.sin(t*9+j),ey-8-26*abs(math.sin(t*7+j)),4,4),cr.set_source_rgba(1,.9,.8,.8),cr.fill()) for j in range(6)]
-        cr.restore(); waves(cr,t,by+110*s+b*.3,12,'6A3448' if o else '522A42',1.4,.9,.5,9+o)
-    fog(cr,t,560,300,.45,(.95,.6,.5)); mul(cr,'FFE4D4')
+            p=t*W0+ph[i]+o*1.9; st=math.sin(p); dip=max(0,math.cos(p)); gx=-205+i*152; ex=gx-30-190*st*-1*-1; ey=168+24*dip-70*(1-dip)*.9; hx_=gx+70-30*st; hy=-34-16*dip
+            for w,c in((17,h('20140F')),(11,h('8A5E3C'))): stroke(cr,[(hx_,hy),(ex,ey)],c,w)
+            an=math.atan2(ey-hy,ex-hx_); ell(cr,ex+26*math.cos(an),ey+26*math.sin(an),46,13,an); paint(cr,h('8A5E3C'),lw=4)
+            if dip>.15: ell(cr,ex,186,70*dip+20,9*dip+3); cr.set_source_rgba(1,.82,.68,.75*dip); cr.fill(); [ (ell(cr,ex+(j-3)*16,176-34*dip*abs(math.sin(j*2.3+t*5)),4,5),cr.set_source_rgba(1,.9,.8,.85*dip),cr.fill()) for j in range(7)]
+            else: [ (ell(cr,ex+20+j*9,ey+20+((t*3+j*.37)%1)*70,3,5),cr.set_source_rgba(1,.9,.8,.7*(1-((t*3+j*.37)%1))),cr.fill()) for j in range(4)]
+        cr.restore(); waves(cr,t,by+150*s+b*.3,11,'6A3448' if o else '522A42',1.4,.9,.5,9+o)
+    fog(cr,t,560,300,.45,(.95,.6,.5)); mul(cr,'F6D4C4')
 def beachset(cr,t,k=1.,mon=False):
     vg(cr,-400,-300,2720,800,'3A2340','D8693E'); sunball(cr,360,520,66,.8,'FF9A50'); cloudbank(cr,t,'bc','7E3A40',120,12,14,1.3,.8)
     ridge(cr,600,170,'4A2C42',13); fog(cr,t,400,330,.8,(.78,.46,.42)); ridge(cr,700,90,'38243A',17)
-    vg(cr,-400,760,2720,1400,'5A3A3C','1E1420'); waves(cr,t*.7,790,8,'7E3E48',2,.6,.8,12,y1=822); rect(cr,-400,815,2720,600,'4A3036'); vg(cr,-400,815,2720,1300,'5E3E3E','22161F')
+    vg(cr,-400,700,2720,1400,'5A3A3C','1E1420'); waves(cr,t*.7,790,8,'7E3E48',2,.6,.8,12,y1=880); rect(cr,-400,815,2720,600,'4A3036'); vg(cr,-400,815,2720,1300,'5E3E3E','22161F')
     for i in range(46): q=rnd(i+3); x=q.random()*2300-200; y=840+q.random()*250; ell(cr,x,y,10+34*q.random(),5+10*q.random()); cr.set_source_rgba(*h('1C121A'),.6); cr.fill()
 def beach(cr,t,u):
-    r=seg(t,88.2,90.0); beachset(cr,t); wk=1-seg(t,88.4,89.0); jassasa(cr,1270,905,1.02,t,lean=.04*math.sin(t*.8),up=.12+.88*r); fog(cr,t,590,330,.85,(.70,.45,.44),30); fog(cr,t,800,200,.5,(.6,.4,.42),50,1)
-    dx=90*min(t,88.8)-90*86.8
-    for i,(x,s,y) in enumerate(((40,.82,965),(250,.9,1010),(500,.84,950),(720,.92,1035))): d=-1*28*seg(t,89.2+i*.12,89.9+i*.12); back(cr,x+dx*.7+d,y,s,t+i*.2,('3A2C38','43303A','2E2A3C','4F7C86')[i],i+1,walk=wk,dark=.85,lean=-.05*seg(t,89.2,89.9))
-    fog(cr,t,900,260,.55,(.5,.34,.4),70,2); mul(cr,'F2D6DC')
+    """their own boat, pulled up; footprints; then the dark heap ahead breathes and rises"""
+    r=seg(t,88.4,90.6); beachset(cr,t); cam_=1+.10*io(u); cr.save(); cam(cr,cam_,1250,760)
+    for i in range(13): x=120+i*62; y=1000-i*9+(i%2)*26; a=cl((t-86.75)*5-i*.45); ell(cr,x,y,19,8,-.15); cr.set_source_rgba(.07,.04,.07,.75*a); cr.fill()
+    cr.save(); cr.translate(150,960); cr.rotate(-.10); path(cr,[(-330,-90),(-250,0),(0,24),(230,0),(330,-110),(346,-90),(250,90),(0,130),(-240,90)],ten=.45); paint(cr,h('3A2620'),lw=6,hi=1.6,lo=.35); [stroke(cr,[(-260,24+i*32),(0,52+i*32),(256,20+i*32)],h('1C1210'),5,.8) for i in range(2)]; cr.restore()
+    jassasa(cr,1290,915,.98+.02*math.sin(t*1.1),t,lean=.03*math.sin(t*.8),up=.16+.03*math.sin(t*2.4)+.84*r); fog(cr,t,610,330,.9,(.62,.38,.40),30); fog(cr,t,810,200,.55,(.5,.33,.38),50,1); cr.restore()
+    k=seg(t,90.2,90.7); 
+    if t>89.6: back(cr,lerp(120,330,seg(t,89.6,90.3))-34*k,1330,1.75,t,'3E6670',1,turn=1.2,lean=-.06*k,dark=.5,wind=.7)
+    fog(cr,t,900,260,.55,(.45,.3,.38),70,2); mul(cr,'E4C6D0')
 def speaks(cr,t,u):
-    beachset(cr,t); sp=vo(t,95.0,97.0); cam(cr,1.02+.10*u,960,600); jassasa(cr,960,1130,1.72,t,lean=.03*math.sin(t*.9)+.02*sp,up=1+.03*sp,speak=.25+sp); fog(cr,t,560,300,.55,(.75,.5,.48),40); fog(cr,t,860,300,.8,(.45,.32,.38),60,1)
-    for i in range(16): q=rnd(i+5); v=(t*.5+q.random())%1; ell(cr,960+(q.random()-.5)*900,900-640*v,3,3); cr.set_source_rgba(1,.8,.6,.5*(1-v)); cr.fill()
-    mul(cr,'F2D6DC')
+    sp=vo(t,95.0,97.0); beachset(cr,t); sh_=2.5*sp*math.sin(t*40)
+    if t<94.9:          # his face first, the thing only as a shadow falling over him
+        k=seg(t,93.6,94.6); sailor(cr,960+2*math.sin(t*33)*k,500,1.72,t,wind=.5,turn=.5,look=(.8,-.75*k),es=1.0+.2*k,brow=(10*k,4*k),smile=-.3,pitch=-.22*k,mo=.10*k); g=cairo.LinearGradient(1920,0,500,0); g.add_color_stop_rgba(0,.03,.01,.03,.92*k); g.add_color_stop_rgba(1,.03,.01,.03,0); cr.set_source(g); cr.paint()
+        for i in range(30): q=rnd(i+3); x=1500+q.random()*460-120*k; stroke(cr,[(x,-40),(x+20*math.sin(t*2+i),260+200*q.random()),(x-30+26*math.sin(t*1.7+i),480+360*q.random())],h('140D0E'),5+6*q.random(),.95*k)
+    else:
+        cam(cr,1.04+.10*u+.01*sp,960,560); cr.translate(sh_,0); jassasa(cr,980,1180,1.62,t,lean=.03*math.sin(t*.9),up=1+.02*sp,speak=.2+sp,k=.8); fog(cr,t,560,300,.5,(.66,.42,.42),40); fog(cr,t,900,300,.85,(.36,.25,.32),60,1)
+    mul(cr,'E4C6D0')
 def ask(cr,t,u):
     beachset(cr,t); man(cr,360,1180,1.36,t,1,seed=4,c='3A2C38',arm=(50,60),lean=-.08); man(cr,1590,1190,1.4,t,-1,seed=6,c='43303A',arm=(70,40),lean=-.1); fog(cr,t,640,300,.6,(.7,.45,.44))
-    m=vo(t,97.7,100.1); sailor(cr,960,480-6*m,1.5,t,wind=.5,turn=.28,look=(.55,-.1),es=1.12,brow=(9,2),smile=-.3,mo=.6*m,tilt=.03*math.sin(t*3)*m); fog(cr,t,930,220,.6,(.45,.32,.38),60,1); add(cr,200,500,800,'FF8A50',.22); mul(cr,'F2D6DC')
+    k=seg(t,99.9,100.5); sailor(cr,900,490,1.5+.05*u,t,wind=.5,turn=.62-.9*k,look=(.8-1.5*k,-.35+.3*k),es=1.1,brow=(9,2),smile=-.25,mo=.12*(1-k),pitch=-.1); fog(cr,t,930,220,.6,(.45,.32,.38),60,1); add(cr,200,500,800,'FF8A50',.22); mul(cr,'F2D6DC')
 def monastery(cr,x,y,s,t,door=1.):
     cr.save(); cr.translate(x,y); cr.scale(s,s); c=h('343044'); path(cr,[(-760,420),(-560,200),(-470,60),(-330,0),(330,0),(460,70),(560,220),(800,420)],ten=.25); paint(cr,h('1E1C2A'),lw=5,hi=1.6,lo=.5)
     def blk_(x0,w,hh,k): rect(cr,x0,-hh,w,hh+6,sh(c,k)); vg(cr,x0,-hh,w*.35,0,(0,0,0),(0,0,0),.25); [rect(cr,x0+j*w/5,-hh-22,w/9,24,sh(c,k)) for j in range(5)]
@@ -274,14 +276,14 @@ def night(cr,t):
 def pointup(cr,t,u):
     """it tells them where to go; the picture climbs to the lit door"""
     k=seg(t,102.6,104.8); cr.save(); cr.translate(0,lerp(-330,60,k)); night(cr,t); ridge(cr,700,120,'221F36',19); monastery(cr,1100,620,.95,t,.6+.4*math.sin(t*7)*.15+.3*k); fog(cr,t,640,300,.7,(.35,.33,.5),40); vg(cr,-400,1010,2720,1800,'2E2436','120E18')
-    jassasa(cr,480,1440,.9,t,lean=.16*seg(t,101.9,102.8),speak=.2+vo(t,101.7,106.2)); man(cr,1180,1400,1.,t,-1,seed=4,c='3A2C38',arm=(30,100)); man(cr,1350,1420,1.05,t,-1,seed=6,c='4F7C86',arm=(30,100)); man(cr,1530,1400,1.,t,-1,seed=8,c='43303A',arm=(30,100)); fog(cr,t,1250,300,.7,(.4,.33,.46),60,1); cr.restore(); mul(cr,'DCDCF4')
+    jassasa(cr,470,1450,.82,t,lean=.12*seg(t,101.9,102.8),speak=.2+vo(t,101.7,106.2)); man(cr,1180,1400,1.,t,-1,seed=4,c='3A2C38',arm=(30,100)); man(cr,1350,1420,1.05,t,-1,seed=6,c='4F7C86',arm=(30,100)); man(cr,1530,1400,1.,t,-1,seed=8,c='43303A',arm=(30,100)); fog(cr,t,1250,300,.7,(.4,.33,.46),60,1); cr.restore(); mul(cr,'DCDCF4')
 def afraid(cr,t,u):
-    night(cr,t); ridge(cr,760,60,'221F36',19); man(cr,420,1200,1.4,t,1,seed=4,c='3A2C38',arm=(90,40),lean=-.12,rim=(.7,.8,1)); man(cr,1520,1200,1.42,t,-1,seed=8,c='43303A',arm=(60,20),lean=-.12,rim=(.7,.8,1)); m=vo(t,106.5,109)
-    sh_x=3*math.sin(t*31); sailor(cr,960+sh_x*.6,490,1.55+.05*u,t,wind=.5,turn=-.3+.5*seg(t,107.5,107.9),look=(-.7+1.3*seg(t,107.5,107.9),0),es=1.18,brow=(13,4),smile=-.4,mo=.18+.3*m,mw=.9,wob=.6,tt=t); fog(cr,t,900,260,.6,(.35,.33,.5),60,1); add(cr,1700,300,900,'FFA050',.16); mul(cr,'C4CBF0')
+    night(cr,t); ridge(cr,760,60,'221F36',19); man(cr,420,1200,1.4,t,1,seed=4,c='3A2C38',arm=(90,40),lean=-.12,rim=(.7,.8,1)); man(cr,1520,1200,1.42,t,-1,seed=8,c='43303A',arm=(60,20),lean=-.12,rim=(.7,.8,1)); m=0
+    sh_x=3*math.sin(t*31); sailor(cr,960+sh_x*.6,490,1.55+.05*u,t,wind=.5,turn=-.3+.5*seg(t,107.5,107.9),look=(-.7+1.3*seg(t,107.5,107.9),0),es=1.18,brow=(13,4),smile=-.4,mo=.12,mw=.8,wob=.6,tt=t); fog(cr,t,900,260,.6,(.35,.33,.5),60,1); add(cr,1700,300,900,'FFA050',.16); mul(cr,'C4CBF0')
 def runup(cr,t,u):
-    night(cr,t); ridge(cr,700,90,'221F36',23); monastery(cr,1400-30*u,560,1.0+.06*u,t,1); fog(cr,t,560,300,.6,(.35,.33,.5),60)
+    night(cr,t); ridge(cr,700,90,'221F36',23); monastery(cr,1400,560,1.03,t,1); fog(cr,t,560,300,.6,(.35,.33,.5),60)
     path(cr,[(-300,1000),(300,930),(800,860),(1250,770),(2300,740),(2300,1400),(-300,1400)],ten=.3); paint(cr,h('1D1928'),lw=5,hi=1.7,lo=.5)
-    for i in range(6): x=-420+i*205+420*(t-109.2); g=lerp(1000,790,cl((x+100)/1500)); man(cr,x,g+20*(i%2),.66-.02*i,t+i*.31,1,run=1,seed=i+2,c=('3A2C38','43303A','4F7C86','2E2A3C','4A3438','3A4A40')[i],wind=1.4,rim=(1,.7,.4),ra=.8)
+    for i in range(5): x=-360+(0,250,420,700,860)[i]+(430,455,415,440,470)[i]*(t-109.2); g=lerp(1000,790,cl((x+100)/1500)); man(cr,x,g+(0,26,-6,18,34)[i],(.66,.70,.62,.68,.64)[i],t*(.92+.05*i)+i*.83,1,run=.9+.05*(i%3),seed=i+2,c=('3A2C38','43303A','2E2A3C','4A3438','3A4A40')[i],wind=1.4,rim=(1,.7,.4),ra=.8,dark=.6)
     fog(cr,t,900,300,.8,(.3,.28,.42),120,1); mul(cr,'D4D8F4')
 def cell(cr,t,fl):
     vg(cr,-400,-300,2720,1400,'241A1C','120D12')
@@ -299,20 +301,23 @@ def torch(cr,x,y,s,t): rr(cr,x-12*s,y,24*s,150*s,8*s); paint(cr,h('3E2A1E'),lw=4
 def dark(cr,x,y,r,a=.8):
     g=cairo.RadialGradient(x,y,r*.25,x,y,r); g.add_color_stop_rgba(0,0,0,0,0); g.add_color_stop_rgba(1,.02,.01,.03,a); cr.set_source(g); cr.paint()
 def inside(cr,t,u):
-    """they come in with the torch; he is already there"""
-    k=io(u); cr.save(); cam(cr,1.0+.22*k,960,600); cell(cr,t,1); r=seg(t,114.2,115.2); fl=torch(cr,330,360,1.1,t); giant(cr,980,690,.98,t,head=0,fl=r*fl); cr.save(); cr.set_source_rgba(.03,.02,.04,.90*(1-r)); cr.paint(); cr.restore(); add(cr,330,320,900,'FF9A3C',.35); cr.restore()
-    for i,(x,s) in enumerate(((120,1.5),(420,1.4),(1500,1.42),(1800,1.55))): back(cr,x-(60*k if x<900 else -60*k),1330,s,t+i,('2A2028','2E242C','2A2430','3A5A62')[i],i+2,walk=1-seg(t,113.6,114.4),dark=.6)
-    dark(cr,700,520,1300,.75); embers(cr,t,420,700)
+    """one torch finds the wall, then the iron, then him"""
+    if t<114.15:
+        cr.save(); cam(cr,1.15+.06*u,700,480); cell(cr,t,1); fl=torch(cr,420+260*seg(t,112.3,114.1),400,1.15,t); add(cr,420+260*seg(t,112.3,114.1),340,900,'FF9A3C',.4); cr.restore(); dark(cr,560+260*seg(t,112.3,114.1),470,820,.96); embers(cr,t,620,760); return
+    k=seg(t,114.2,115.6); cr.save(); cam(cr,1.02+.10*k,960,600); cell(cr,t,1); fl=torch(cr,330,360,1.1,t); cr.set_source_rgba(.02,.015,.03,.62); cr.paint(); giant(cr,1000,700,1.04,t,head=0,fl=fl*k); add(cr,330,320,800,'FF9A3C',.30); cr.restore(); dark(cr,760,560,1180,.9); embers(cr,t,420,700)
 def raise_(cr,t,u):
-    """the same huge shape, the same chains: the head comes up, the chains pull tight"""
-    k=seg(t,116.3,118.0); cr.save(); cam(cr,1.25+.18*u,960,480); cell(cr,t,1); fl=torch(cr,250,330,1.1,t); giant(cr,960,690,1.12,t,head=k,lean=.5*k,fl=fl,mo=.6*vo(t,118.5,120)); add(cr,250,300,900,'FF9A3C',.35); cr.restore()
-    for i in range(20): q=rnd(i); v=cl((t-116.4)*.8-q.random()*.5); ell(cr,960+(q.random()-.5)*760,300+620*v*v,4,4); cr.set_source_rgba(.8,.65,.5,.8*(1-v) if v>0 else 0); cr.fill()
-    dark(cr,820,440,1080,.88); embers(cr,t,380,760)
+    """iron first: the links drag and go tight. Then the head comes up."""
+    if t<117.6:
+        cell(cr,t,1); cr.set_source_rgba(.02,.015,.03,.70); cr.paint(); k=seg(t,116.5,117.2); path(cr,[(1180,1200),(1120,760),(1200,420),(1420,250),(2100,160),(2100,1200)]); cr.set_source_rgb(*h('140E0D')); cr.fill(); stroke(cr,[(1126,800),(1140,640),(1204,430),(1420,256),(1900,180)],(1,.6,.28),9,.7)
+        chain(cr,(120,980),(1330,600),lerp(150,10,spring(t-116.5,1.6,5) if t>116.5 else 0),t*(1+3*k),21,3.2,1,amp=5+14*k*math.exp(-(t-116.5)*2) if t>116.5 else 5); rr(cr,1270,480,150,230,40); paint(cr,h('44454C'),lw=6,hi=2,lo=.4)
+        for i in range(26): q=rnd(i); v=cl((t-116.6)*1.3-q.random()*.3); ell(cr,200+1100*q.random(),lerp(960,620,q.random())+420*v*v,4,4); cr.set_source_rgba(.95,.7,.45,.8*(1-v) if v>0 else 0); cr.fill()
+        add(cr,250,300,900,'FF9A3C',.32); dark(cr,820,640,1000,.9); return
+    k=seg(t,117.6,118.9); cr.save(); cam(cr,1.30+.10*k,960,480); cell(cr,t,1); fl=torch(cr,340,330,1.0,t); cr.set_source_rgba(.02,.015,.03,.60); cr.paint(); giant(cr,980,690,1.14,t,head=k,lean=.5*k,fl=fl); add(cr,340,300,800,'FF9A3C',.30); cr.restore(); dark(cr,780,470,1120,.9); embers(cr,t,380,760)
 def answer(cr,t,u):
-    cell(cr,t,1); fl=torch(cr,1640,340,1.2,t); man(cr,360,1190,1.42,t,1,seed=4,c='3A2C38',arm=(40,90),lean=-.05); m=vo(t,119.9,123.1); sailor(cr,900,500-5*m,1.52,t,wind=.06,turn=.34,look=(.5,-.5),pitch=-.15,es=1.12,brow=(9,3),smile=-.25,mo=.62*m,tilt=.04*math.sin(t*2.6)*m)
+    cell(cr,t,1); fl=torch(cr,1640,340,1.2,t); man(cr,360,1190,1.42,t,1,seed=4,c='3A2C38',arm=(40,90),lean=-.05); k=seg(t,121.9,122.4); sailor(cr,820,500+10*k,1.56,t,wind=.06,turn=.62,look=(.85,-.65+.5*k),pitch=-.2+.22*k,es=1.1,brow=(9,3),smile=-.2,mo=.10*(1-k),lid=.05+.15*k)
     cr.save(); cr.translate(1930,1010); cr.scale(-1,1); path(cr,[(-120,200),(-60,-120),(40,-330),(260,-420),(420,-380),(600,200)]); cr.set_source_rgba(.05,.03,.05,.96); cr.fill(); cr.restore()
     add(cr,1640,300,1000,'FF9A3C',.42*fl); dark(cr,1050,480,1200,.7); embers(cr,t,1500,700)
 def begins(cr,t,u):
-    cr.save(); cam(cr,1.62+.16*io(u),960,420); cell(cr,t,1); fl=torch(cr,480,250,.9,t); giant(cr,960,690,1.12,t,head=1,lean=1.2*io(u),fl=fl,mo=.5*vo(t,123.2,125.2)); add(cr,480,250,700,'FF9A3C',.35); cr.restore(); dark(cr,900,420,1000,.9); embers(cr,t,500,760)
+    cr.save(); cam(cr,1.75+.20*io(u),960,440); cell(cr,t,1); fl=torch(cr,560,250,.8,t); cr.set_source_rgba(.02,.015,.03,.62); cr.paint(); giant(cr,990,690,1.14,t,head=1,lean=1.2*io(u),fl=1.2*fl); add(cr,560,250,600,'FF9A3C',.30); cr.restore(); dark(cr,820,430,1050,.9); embers(cr,t,500,760)
 SH=[(69.3,storm),(72.1,count),(78.0,face_land),(79.9,land),(83.85,rowing),(86.75,beach),(93.4,speaks),(97.6,ask),(101.65,pointup),(106.35,afraid),(109.2,runup),(112.25,inside),(116.0,raise_),(119.8,answer),(123.2,begins)]
 END=125.5
