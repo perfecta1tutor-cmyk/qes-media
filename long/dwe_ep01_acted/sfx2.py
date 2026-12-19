@@ -25,11 +25,11 @@ put(33.2,st(wind,sec(33.2,37.5)),-26)
 for i in range(6): put(33.7+i*.55,rev(whoomp()),-29,.6-i*.2,fi=0)
 put(37.5,st(fire,sec(37.5,40.6)),-26); put(39.0,rise(2.1),-25,fo=.04); put(40.8,rev(boom(4)),-16,fi=0); put(40.8,st(rain,sec(40.8,48.3)),-28); put(40.8,st(sea,sec(40.8,48.3)),-24)
 # harbour and voyage
-put(48.2,st(sea,sec(48.2,69.6)),-28); steps(55.4,61.0,.31,-27,-.6,.5); [put(a,creak(),-32,.3) for a in(50,52.4,58,63)]; put(63.8,low(),-24,fi=0); put(66.5,st(wind,sec(66.5,69.6)),-28)
+put(48.2,st(sea,sec(48.2,69.6)),-28); steps(55.4,61.0,.52,-25,-.6,.5); [put(a,creak(),-32,.3) for a in(50,52.4,58,63)]; put(63.8,low(),-24,fi=0); put(66.5,st(wind,sec(66.5,69.6)),-28)
 put(69.3,st(rain,sec(69.3,72.4)),-25); put(69.3,st(sea,sec(69.3,74.6)),-20); put(69.9,rev(thunder(4)),-16,fi=0); put(71.2,rev(thunder(4)),-18,fi=0)
 [put(a,creak(.45),-25,(-1)**i*.3) for i,a in enumerate((72.5,73.4,74.4,75.3,76.2,77.1))]; put(74.2,st(sea,sec(74.2,88.2)),-25); [put(a,oar(),-22,p) for a,p in((83.95,.2),(84.5,-.4),(85.1,.3),(85.7,-.4),(86.2,.2))]
 put(86.6,st(sea,sec(86.6,101.8)),-29); put(86.7,drone(14.5,39,True),-20); put(88.5,rev(whoomp()),-20,fi=0); put(94.2,low(),-18,fi=0); put(93.4,st(wind,sec(93.4,102)),-25)
-put(101.7,st(wind,sec(101.7,112.4)),-23); put(106.4,heart(2.9,96),-20); steps(109.2,112.1,.12,-24,-.5,.5); put(109.2,rise(3.0),-28,fo=.05)
+put(101.7,st(wind,sec(101.7,112.4)),-23); put(106.4,heart(2.9,96),-20); steps(109.2,112.1,.19,-24,-.5,.5); put(109.2,rise(3.0),-28,fo=.05)
 # the cell
 put(112.2,st(fire,sec(112.2,125.6)),-25); put(114.3,low(),-16,fi=0); put(116.4,rev(chain(1.8,11)),-21,fi=0); put(118.0,rev(chain(1.2,5)),-26,fi=0)
 put(123.3,drone(58.2,41),-23,fi=2,fo=.8)
@@ -46,6 +46,7 @@ put(262.95,low(),-21,fi=0); put(264.4,low(),-21,fi=0); put(265.9,low(),-20,fi=0)
 # the warning handed down
 put(302.3,st(wind,sec(302.3,317.2)),-28); [put(302.8+i*.62,rev(whoomp()),-27,.7-i*.1,fi=0) for i in range(13)]; put(311.0,rev(boom(3.4)),-17,fi=0)
 put(371.4,st(sea,sec(371.4,376.6)),-25)
+put(313.3,rev(boom(3.4)),-15,fi=0); put(312.9,drone(4.3,41),-20,fi=.3,fo=.5)
 # the beats after the warning
 put(317.2,st(wind,sec(317.2,329.4)),-31); put(319.4,rev(whoomp()),-24,-.3,fi=0); put(320.7,rev(whoomp()),-24,.3,fi=0); put(322.8,low(),-20,fi=0); put(329.4,st(sea,sec(329.4,333.4)),-24)
 put(350,drone(8.6,41),-24,fi=.4,fo=.8); put(354.5,st(sea,sec(354.5,358.8)),-25); put(358.6,st(fire,sec(358.6,362.7)),-26); put(359.5,rev(chain(1.2,5)),-26,fi=0)
@@ -61,7 +62,9 @@ put(468.6,st(fire,sec(468.6,470.4)),-27); put(468.7,rev(chain(1.3,6)),-26,fi=0);
 e=np.sqrt(sosfiltfilt(butter(1,6,'low',fs=SR,output='sos'),bp(voice,200,3500)**2).clip(0)); g=1-.45*np.clip(e/.06,0,1); g=sosfiltfilt(butter(1,3,'low',fs=SR,output='sos'),g)
 i,j=int(158.75*SR),int(159.18*SR); g[i:j]*=.12
 out=V+bus*1.5*g[:,None]
-EDL=[(0,71.9),(500,506),(71.9,112.2),(510,515),(112.2,184.2),(185.5,195.75),(272.08,302.3),(200.45,271.5),(302.3,333.2),(350.0,376.5),(376.9,393.95),(520,524),(393.95,491.6)]
+wavfile.write('show/film_old.wav',SR,out.astype(np.float32))
+if os.environ.get('OLDONLY'): raise SystemExit
+EDL=[(0,71.9),(500,506),(71.9,112.2),(510,515),(112.2,184.2),(185.5,195.75),(272.08,302.3),(200.45,271.5),(302.3,333.2),(350.0,376.5),(384.95,393.95),(520,524),(393.95,491.6)]
 X=int(.12*SR); res=np.zeros((0,2),np.float32)
 for a,b in EDL:          # equal-length result: each piece fades into the next over 0.12 s taken from just after its end
     p=out[int(round(a*SR)):int(round(b*SR))+X].copy(); p=p if len(p)>=int(round((b-a)*SR))+X else np.pad(p,((0,int(round((b-a)*SR))+X-len(p)),(0,0)))
