@@ -42,24 +42,36 @@ def s4(t, u, k):
 def s6(t, u, k):      # daylight, off to work
     bg = back(lambda cr: (cam(cr, 1.16 + .10 * k, 540, 1150), mosque(cr, t, 1400)), 5); s, cr = surf(); st = abs(math.sin(t * 5.2)) * 13
     dad(cr, 540, 930 - st, 1.62, t, 0, tilt=.02 * math.sin(t * 5.2), turn=.22, lid=blink(u, [.9, 2.2]), look=(.35, 0), smile=.75, brow=(6, 5)); dust(cr, t, 20, .5); return comp(bg, s)
+_B = [None]
+def s7(t, u, k):      # after the prayer, he says it himself; the mouth follows the recording
+    if _B[0] is None: _B[0] = back(lambda cr: (cam(cr, 1.5, 540, 760), hall(cr, 17.)), 12)
+    i = t * 30; E = J["env"]; e = lambda j: E[max(0, min(len(E) - 1, int(j)))]; m = .25 * e(i - 1) + .5 * e(i) + .25 * e(i + 1)
+    s, cr = surf(); glow(cr, 540, 760, 620, h("FFE3A0"), .5); cam(cr, 1.0 + .04 * k, 540, 760)
+    dad(cr, 540, 700 + 2 * math.sin(t * 1.5), 1.55, t, math.sin(t * 1.5), tilt=.025 * math.sin(t * .9), turn=.06, pitch=-.10, lid=max(.30, blink(u, [1.9, 4.6])), look=(0, -.35), smile=.12, mo=.46 * m if m > .10 else 0, mw=.92, brow=(5, 2)); dust(cr, t, 26, .5); return comp(_B[0].copy(), s)
 def s8(t, u, k):
     bg = back(lambda cr: (cam(cr, 1.35, 300, 800), living(cr, t, 1500, 0, 400)), 12); s, cr = surf(); cam(cr, 1.02 + .05 * k, 540, 1000); glow(cr, 540, 900, 620, h("FFF0B8"), .7)
     dad(cr, 540, 1010 + 4 * math.sin(t * 2), 1.95, t, math.sin(t * 2), tilt=.03 * math.sin(t * 1.2), turn=.08, lid=blink(u, [1.0, 2.9, 4.4]), smile=.9, brow=(8, 6)); dust(cr, t, 26, .6); return comp(bg, s)
-SH = [(0, s2), (C[1], s1), (C[2], s3), (C[3], s3b), (C[4], s4), (C[5], s6), (C[6], s8), (99, None)]
+SH = [(0, s2), (C[1], s1), (C[2], s3), (C[3], s3b), (C[4], s7), (C[5], s4), (C[6], s6), (C[7], s8), (99, None)]
 AR = ["اللَّهُمَّ إِنِّي أَسْأَلُكَ", "عِلْمًا نَافِعًا،", "وَرِزْقًا طَيِّبًا،", "وَعَمَلًا مُتَقَبَّلًا"]; TL = ["Allahumma inni as’aluka", "‘ilman nafi‘an,", "wa rizqan tayyiban,", "wa ‘amalan mutaqabbalan"]
 EN = ["O Allah, I ask You for", "useful knowledge,", "good provision,", "and accepted deeds."]
 def card(d, t, st):
     DK = (16, 30, 46); HI = (52, 62, 66); G_, W_, M_ = (246, 208, 112), (255, 252, 240), (127, 224, 200)
     d.rounded_rectangle((50, 436, 1030, 1700), 44, fill=DK + (255,), outline=(240, 201, 106, 255), width=4)
     for i in range(4):
-        on = seg(t, st[i] - .06, st[i] + .2); now = on > .5 and (i == 3 or t < st[i + 1] - .06); y = 558 + i * 284; B = HI if now else DK
+        on = seg(t, st[i] - .06, st[i] + .2); now = on > .5 and (i == 3 or t < st[i + 1] - .06) and t < C[6] - .3; y = 558 + i * 284; B = HI if now else DK
         if now: d.rounded_rectangle((84, y - 106, 996, y + 170), 28, fill=HI + (255,), outline=G_ + (255,), width=3)
         d.text((540, y - 12), AR[i], font=AM(88), fill=mx(mx(B, W_, .5), G_ if now else W_, on), anchor="mm", direction="rtl", language="ar"); d.text((540, y + 88), TL[i], font=F(40, "Poppins-SemiBold"), fill=mx(mx(B, M_, .5), M_, on), anchor="mm"); d.text((540, y + 136), EN[i], font=F(42, "Poppins-SemiBold"), fill=mx(mx(B, W_, .45), W_, on), anchor="mm")
     d.text((540, 1656), "Sunan Ibn Majah 925 · Sahih", font=F(34, "Poppins-SemiBold"), fill=G_, anchor="mm")
 def overlay(im, t):
     d = ImageDraw.Draw(im, "RGBA"); d.rounded_rectangle((42, 92, 1038, 306), 34, fill=(13, 20, 43, 238), outline=(240, 201, 106, 255), width=4)
     for y, s, c, z in ((162, "WORRIED ABOUT RIZQ?", (255, 255, 255), 70), (246, "SAY THIS DU’A AFTER FAJR", (240, 201, 106), 58)): d.text((540, y), s, font=F(z), fill=c, anchor="mm")
-    if C[4] <= t < C[5]:
+    if C[4] <= t < C[5]:     # his words, large, one part at a time
+        a = J["a1"]; j = 0 if t < a[2] - .15 else 1 if t < a[3] - .15 else 2; DK = (16, 30, 46); G_, W_, M_ = (246, 208, 112), (255, 252, 240), (127, 224, 200)
+        d.rounded_rectangle((50, 1040, 1030, 1720), 44, fill=DK + (255,), outline=G_ + (255,), width=4); ar = lambda y, i, z, c: d.text((540, y), AR[i], font=AM(z), fill=c, anchor="mm", direction="rtl", language="ar"); tx = lambda y, q, z, c: d.text((540, y), q, font=F(z, "Poppins-SemiBold"), fill=c, anchor="mm")
+        if j == 0: q = t >= a[1] - .05; ar(1160, 0, 98, W_ if q else G_); ar(1308, 1, 98, G_ if q else W_); tx(1430, "Allahumma inni as’aluka", 44, M_); tx(1486, "‘ilman nafi‘an,", 44, M_); tx(1562, "O Allah, I ask You for useful knowledge,", 42, W_)
+        else: ar(1230, j + 1, 132, G_); tx(1404, TL[j + 1], 54, M_); tx(1490, EN[j + 1], 54, W_)
+        tx(1660, "Sunan Ibn Majah 925 · Sahih", 34, G_)
+    if C[5] <= t < C[6]:
         card(d, t, A0); f = F(50); q = "SAY IT WITH ME"; w = d.textlength(q, font=f) / 2; d.rounded_rectangle((540 - w - 36, 334, 540 + w + 36, 416), 30, fill=(246, 208, 112, 255)); d.text((540, 375), q, font=f, fill=(16, 30, 46, 255), anchor="mm")
     c = [x for x in CAP if x[0] - .05 <= t < x[1]]
     if c:
