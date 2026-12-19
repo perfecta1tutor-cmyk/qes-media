@@ -11,7 +11,7 @@ rec = np.zeros(N)
 for t0s in (R1, R2):
     for t0, (p, q) in zip(t0s, SG):
         x = R[int(p * SR):int(q * SR)].copy(); k = int(.03 * SR); x[:k] *= np.linspace(0, 1, k); x[-k:] *= np.linspace(1, 0, k); i = int(t0 * SR); rec[i:i + len(x)] += x
-ir = rng.standard_normal(int(1.1 * SR)) * np.exp(-np.arange(int(1.1 * SR)) / SR * 5.5); ir = np.convolve(ir, np.ones(12) / 12, 'same'); ir /= np.sqrt((ir ** 2).sum()); n = 1 << int(np.ceil(np.log2(N + len(ir)))); wet = np.fft.irfft(np.fft.rfft(rec, n) * np.fft.rfft(ir, n), n)[:N]; v += rec + .13 * wet
+v += rec      # dry: no echo (Nazz 19 Dec)
 env_r = [float(np.sqrt((rec[int(i / 30 * SR):int((i + 1.5) / 30 * SR)] ** 2).mean())) for i in range(int(D * 30))]; mxr = np.percentile([e for e in env_r if e > .01], 92); env_r = [round(min(1, e / mxr), 3) for e in env_r]
 pad = np.zeros(N)
 for k, (t0, ch) in enumerate(((0, (146.8, 220, 261.6)), (3.4, (130.8, 196, 329.6)), (24.2, (174.6, 261.6, 440)), (27.6, (130.8, 261.6, 392)))):
