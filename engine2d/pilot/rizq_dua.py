@@ -10,7 +10,7 @@ J = json.load(open(os.environ.get("TL", "rizq_tl.json"))); D = J["D"]; A0 = J["a
 def tint(cr, c, a): cr.set_source_rgba(*h(c), a); cr.rectangle(-900, -900, 3500, 4200); cr.fill()
 def s1(t, u, k):      # before sunrise; money on his mind
     bg = back(lambda cr: (cam(cr, 1.35, 300, 800), living(cr, t, 1500, 0, 345), tint(cr, "1C2A5A", .48)), 12); s, cr = surf(); cam(cr, 1.02 + .07 * k, 540, 1000); glow(cr, 540, 900, 620, h("FFCB8A"), .35)
-    dad(cr, 540, 1010 + 3 * math.sin(t * 1.6), 1.95, t, math.sin(t * 1.6), tilt=.05 + .02 * math.sin(t), turn=.12, pitch=.22, lid=max(.16, blink(u, [1.3])), look=(.1, .55), smile=-.25, brow=(5, -9)); return comp(bg, s)
+    dad(cr, 540, 1010 + 3 * math.sin(t * 1.6), 1.95, t, math.sin(t * 1.6), tilt=.05 + .02 * math.sin(t), turn=.12, pitch=.22, lid=max(.16, blink(u, [1.3])), look=(.1, .45), smile=-.2, mo=mo(t, .34), mw=.9, brow=(5, -9)); return comp(bg, s)
 def coin(cr, x, y, r=46):
     ell(cr, x, y + 9, r, r * .42); cr.set_source_rgb(*h("A9761C")); cr.fill(); ell(cr, x, y, r, r * .42); paint(cr, h("F2C14E"), lw=3, hi=1.2, lo=.85); ell(cr, x, y, r * .66, r * .26); cr.set_source_rgba(*h("B9842A"), .8); cr.set_line_width(3); cr.stroke()
 def txt(cr, s_, x, y, z, c): cr.select_font_face("Poppins", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(z); e = cr.text_extents(s_); cr.move_to(x - e.x_advance / 2, y); cr.set_source_rgb(*h(c)); cr.show_text(s_); cr.new_path()
@@ -41,8 +41,9 @@ def s4(t, u, k):
     return comp(_H[0].copy(), s)
 def s6(t, u, k):      # daylight, off to work
     bg = back(lambda cr: (cam(cr, 1.16 + .10 * k, 540, 1150), mosque(cr, t, 1400)), 5); s, cr = surf(); st = abs(math.sin(t * 5.2)) * 13
-    dad(cr, 540, 930 - st, 1.62, t, 0, tilt=.02 * math.sin(t * 5.2), turn=.22, lid=blink(u, [.9, 2.2]), look=(.35, 0), smile=.75, brow=(6, 5)); dust(cr, t, 20, .5); return comp(bg, s)
+    dad(cr, 540, 930 - st, 1.62, t, 0, tilt=.02 * math.sin(t * 5.2), turn=.22, lid=blink(u, [.9, 2.2]), look=(.35, 0), smile=.5, mo=mo(t), mw=.92, brow=(6, 5)); dust(cr, t, 20, .5); return comp(bg, s)
 _B = [None]
+def mo(t, g=.42): i = t * 30; E = J["envv"]; e = lambda j: E[max(0, min(len(E) - 1, int(j)))]; m = .25 * e(i - 1) + .5 * e(i) + .25 * e(i + 1); return g * m if m > .12 else 0
 def s7(t, u, k):      # after the prayer, he says it himself; the mouth follows the recording
     if _B[0] is None: _B[0] = back(lambda cr: (cam(cr, 1.5, 540, 760), hall(cr, 17.)), 12)
     i = t * 30; E = J["env"]; e = lambda j: E[max(0, min(len(E) - 1, int(j)))]; m = .25 * e(i - 1) + .5 * e(i) + .25 * e(i + 1)
@@ -50,7 +51,7 @@ def s7(t, u, k):      # after the prayer, he says it himself; the mouth follows 
     dad(cr, 540, 700 + 2 * math.sin(t * 1.5), 1.55, t, math.sin(t * 1.5), tilt=.025 * math.sin(t * .9), turn=.06, pitch=-.10, lid=max(.30, blink(u, [1.9, 4.6])), look=(0, -.35), smile=.12, mo=.46 * m if m > .10 else 0, mw=.92, brow=(5, 2)); dust(cr, t, 26, .5); return comp(_B[0].copy(), s)
 def s8(t, u, k):
     bg = back(lambda cr: (cam(cr, 1.35, 300, 800), living(cr, t, 1500, 0, 400)), 12); s, cr = surf(); cam(cr, 1.02 + .05 * k, 540, 1000); glow(cr, 540, 900, 620, h("FFF0B8"), .7)
-    dad(cr, 540, 1010 + 4 * math.sin(t * 2), 1.95, t, math.sin(t * 2), tilt=.03 * math.sin(t * 1.2), turn=.08, lid=blink(u, [1.0, 2.9, 4.4]), smile=.9, brow=(8, 6)); dust(cr, t, 26, .6); return comp(bg, s)
+    dad(cr, 540, 1010 + 4 * math.sin(t * 2), 1.95, t, math.sin(t * 2), tilt=.03 * math.sin(t * 1.2), turn=.08, lid=blink(u, [1.0, 2.9, 4.4]), smile=.6, mo=mo(t), mw=.95, brow=(8, 6)); dust(cr, t, 26, .6); return comp(bg, s)
 SH = [(0, s2), (C[1], s1), (C[2], s3), (C[3], s3b), (C[4], s7), (C[5], s4), (C[6], s6), (C[7], s8), (99, None)]
 AR = ["اللَّهُمَّ إِنِّي أَسْأَلُكَ", "عِلْمًا نَافِعًا،", "وَرِزْقًا طَيِّبًا،", "وَعَمَلًا مُتَقَبَّلًا"]; TL = ["Allahumma inni as’aluka", "‘ilman nafi‘an,", "wa rizqan tayyiban,", "wa ‘amalan mutaqabbalan"]
 EN = ["O Allah, I ask You for", "useful knowledge,", "good provision,", "and accepted deeds."]
