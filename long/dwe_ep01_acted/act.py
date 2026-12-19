@@ -4,6 +4,7 @@ SHOW=os.path.dirname(os.path.abspath(__file__)); MV=SHOW+'/../../ep8/mv'; os.chd
 from core import *
 import cast3 as C3
 from people import nh,sleeve
+from home import text as htext
 from past import ridge,sunball,stream2
 os.chdir(SHOW+'/..'); sys.path.insert(0,SHOW+'/..')
 from scipy.io import wavfile
@@ -13,7 +14,7 @@ def vo(t,a,b): return float(_e[min(int(t*30),len(_e)-1)])*(.8+.2*math.sin(t*21))
 SK=h('C98E62'); HAIR=h('241A16'); WRAP=h('C9B68E'); TUN=h('4F7C86'); INKC=h('10131C')
 def blk(t,s=0.): return max(0,max(1-abs(t%3.4-x)/.1 for x in(.9+s,2.6+s)))
 # ------------------------------------------------ cast
-def sailor(cr,x,y,s,t,wind=.3,c=TUN,br=None,body=True,**f):
+def sailor(cr,x,y,s,t,wind=.3,c=TUN,br=None,body=True,WRAP=WRAP,**f):
     """Our young sailor (fictional): head cloth, short beard"""
     br=.5+.5*math.sin(t*2) if br is None else br; tilt=f.pop('tilt',0)+.015*math.sin(t*1.3); turn=f.pop('turn',0); f['lid']=max(f.get('lid',.05),blk(t))
     w=lambda k,a=1: a*wind*(14*math.sin(t*5+k)+8*math.sin(t*8.3+k*2))
@@ -91,7 +92,7 @@ def chain(cr,a,b,sag,t,n=14,s=1.,k=1.,amp=4):
         else: rr(cr,-L*.66,-5*s,L*1.32,10*s,5*s); cr.set_source_rgb(*h('14161C')); cr.fill_preserve(); cr.set_source_rgb(*sh(h('6A6B72'),k)); cr.fill()
         cr.restore()
 GS=h('6A412E')
-def giant(cr,x,y,s,t,head=0.,lean=0.,fl=1.,mo=0.,rimk=1.):
+def giant(cr,x,y,s,t,head=0.,lean=0.,fl=1.,mo=0.,rimk=1.,word=0.):
     """the chained man: a huge bowed shape, almost all in the dark; only edges and iron take the light. No face."""
     b=7*math.sin(t*1.25); g=h('33231C'); hy=lerp(-196,-268,head)-b; cr.save(); cr.translate(x,y+24*lean); cr.scale(s*(1+.05*lean),s*(1+.05*lean)); soft(cr,0,330,620,60,a=.8)
     for q in(-1,1): path(cr,[(q*60,200),(q*210,120),(q*330,70),(q*372,120),(q*350,250),(q*366,340),(q*230,340),(q*210,250),(q*90,300)]); paint(cr,sh(g,.85),lw=0,hi=1.3,lo=.5)
@@ -102,6 +103,8 @@ def giant(cr,x,y,s,t,head=0.,lean=0.,fl=1.,mo=0.,rimk=1.):
     for q in(-1,1): nh(cr,'left-facing-fist',q*84,-140-b,150,q*.5,(.23,.14,.10) if q<0 else (.14,.10,.09),flip=-q)
     path(cr,[(-84,hy+104),(-96,hy+20),(-78,hy-60),(-20,hy-104),(40,hy-100),(86,hy-50),(96,hy+30),(84,hy+110),(0,hy+140)]); paint(cr,sh(g,.8),lw=0,hi=1.3,lo=.5)
     for i in range(120): q=rnd(i+12); u=i/119*2-1; a=-math.pi/2+u*1.35; x0,y0=94*math.cos(a)*(.4+.6*q.random()),hy+6+104*math.sin(a)*(.6+.4*q.random()); L2=120+110*q.random(); c=mix(h('120C0C'),h('8A5636'),cl(.06+.5*max(0,-u)*q.random()*fl*rimk)); stroke(cr,[(x0,y0),(x0*1.25+4*math.sin(t*1.3+i),y0+L2*.5),(x0*1.2+9*math.sin(t*1.4+i*.6),y0+L2)],c,2.5+3*q.random(),.95)
+    if word>0:
+        k_=word*(.80+.20*math.sin(t*2.3)); soft(cr,0,hy-26,112,74,h('2A1510'),1.); soft(cr,0,hy-26,92,58,h('3A1C12'),1.); glow(cr,0,hy-28,130,h('FF5A1E'),.45*k_); htext(cr,0,hy-32,'كافر',64,'FF8A3C',k_,'Amiri-Bold','mm',True)
     rr(cr,-92,-150-b,184,34,14); paint(cr,h('3C3D44'),lw=3,hi=1.9,lo=.4)
     for q in(-1,1):
         cr.save(); cr.translate(q*134,-92-b); cr.rotate(q*.75); rr(cr,-20,-44,40,88,12); paint(cr,h('3C3D44'),lw=3,hi=2.0,lo=.4); cr.restore(); chain(cr,(q*134,-60-b),(q*30,-132-b),50,t*1.3+q,12,.95,.75*fl+.25); chain(cr,(q*150,-70-b),(q*300,330),40+14*math.sin(t*.9+q),t+q,17,1.0,.7*fl+.2)
