@@ -106,7 +106,7 @@ def s0(t, u, k):     # morning: Papa ready by the door, the little one watching
 def s1(t, u, k):     # "Papa, don't go!"
     bg = back(lambda cr: (cam(cr, 1.10, 700, 950), morning(cr, t, True)), 7); s, cr = surf(); cam(cr, 1.0 + .07 * k, 420, 1200)
     papa(cr, 800, 860, 1.30, t, 0, turn=-.85, lid=blink(u, [2.4]), look=(-.9, .7), smile=.1, brow=(9, 2)); bag(cr, 1020, 1740, .9)
-    cry = seg(u, 2.3, 2.7); todd(cr, 360, 1300 + 6 * math.sin(t * 9) * cry, 1.12, t, 0, tilt=-.06 * cry, turn=.45, lid=blink(u, [1.0]), look=(.9, -.9), smile=lerp(.2, -.7, cry), mo=.55 * cry, low=.1, brow=(lerp(6, 14, cry), lerp(5, -6, cry)), tear=cry * .6)
+    cry = seg(u, 3.4, 3.8); todd(cr, 360, 1300 + 6 * math.sin(t * 9) * cry, 1.12, t, 0, tilt=-.06 * cry, turn=.45, lid=blink(u, [1.0]), look=(.9, -.9), smile=lerp(.2, -.7, cry), mo=.55 * cry, low=.1, brow=(lerp(6, 14, cry), lerp(5, -6, cry)), tear=cry * .6)
     return comp(bg, s)
 def s2(t, u, k):     # at the window, alone, watching the door
     bg = back(lambda cr: (cam(cr, 1.0, 400, 950), morning(cr, t, False)), 3); s, cr = surf(); cam(cr, 1.0 + .06 * k, 300, 1200)
