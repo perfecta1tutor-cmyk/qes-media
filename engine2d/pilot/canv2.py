@@ -22,14 +22,14 @@ def segs():
     add("s2", 13.0, 15.0, D - e(11))                             # the hug
     return S
 def build():
-    S = segs(); ins = ["-i", "canva/canva_s1.mp4", "-i", "canva/canva_s2.mp4", "-loop", "1", "-framerate", "30", "-t", "40", "-i", "canva/still_kneel.jpg"]; fc = []
+    S = segs(); ins = ["-i", "canva/canva_s1.mp4", "-i", "canva/canva_s2.mp4", "-loop", "1", "-framerate", "30", "-t", "40", "-i", "canva/still_kneel.jpg", "-i", "canva/sujood.mp4"]; fc = []
     for i, (k, a, b, d, _) in enumerate(S):
         n = int(round(d * 30))
         if k in ("s1", "s2"):
             idx = 0 if k == "s1" else 1; f = d / (b - a)
             fc.append(f"[{idx}:v]trim={a}:{b},setpts=(PTS-STARTPTS)*{f:.4f},fps=30,scale=-2:1920:flags=lanczos,crop=1080:1920,trim=end_frame={n},setsar=1[v{i}]")
         elif k == "dark":
-            fc.append(f"color=c=0x1E0A10:s=1080x1920:r=30:d={d:.3f},trim=end_frame={n},setsar=1[v{i}]")
+            fc.append(f"[3:v]fps=30,trim=end_frame={n},setpts=PTS-STARTPTS,setsar=1[v{i}]")     # hand-drawn quiet masjid, nobody shown
         else:
             z = {"still_in": "1+0.10*on/%d" % n, "still_dark": "1.06", "still_out": "1.12-0.10*on/%d" % n}[k]
             ch = f"[2:v]trim=end_frame={n},scale=1152:2048,zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30"
