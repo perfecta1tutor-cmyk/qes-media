@@ -106,7 +106,7 @@ def s0(t, u, k):     # morning: Papa ready by the door, the little one watching
 def s1(t, u, k):     # "Papa, don't go!"
     bg = back(lambda cr: (cam(cr, 1.10, 700, 950), morning(cr, t, True)), 7); s, cr = surf(); cam(cr, 1.0 + .07 * k, 420, 1200)
     papa(cr, 800, 860, 1.30, t, 0, turn=-.85, lid=blink(u, [2.4]), look=(-.9, .7), smile=.1, brow=(9, 2)); bag(cr, 1020, 1740, .9)
-    cry = seg(u, 3.4, 3.8); todd(cr, 360, 1300 + 6 * math.sin(t * 9) * cry, 1.12, t, 0, tilt=-.06 * cry, turn=.45, lid=blink(u, [1.0]), look=(.9, -.9), smile=lerp(.2, -.7, cry), mo=.55 * cry, low=.1, brow=(lerp(6, 14, cry), lerp(5, -6, cry)), tear=cry * .6)
+    cry = seg(u, 3.5, 3.9); todd(cr, 360, 1300 + 6 * math.sin(t * 9) * cry, 1.12, t, 0, tilt=-.06 * cry, turn=.45, lid=blink(u, [1.0]), look=(.9, -.9), smile=lerp(.2, -.7, cry), mo=.55 * cry, low=.1, brow=(lerp(6, 14, cry), lerp(5, -6, cry)), tear=cry * .6)
     return comp(bg, s)
 def s2(t, u, k):     # at the window, alone, watching the door
     bg = back(lambda cr: (cam(cr, 1.0, 400, 950), morning(cr, t, False)), 3); s, cr = surf(); cam(cr, 1.0 + .06 * k, 300, 1200)
@@ -177,9 +177,17 @@ def ref(d, t, a0, b0, l1, l2, y=1500):
     if a0 < t < b0:
         a = int(255 * seg(t, a0, a0 + .4)); d.rounded_rectangle((150, y, 930, y + 134), 28, fill=(13, 20, 43, int(a * .92)), outline=(240, 201, 106, a), width=3)
         d.text((540, y + 46), l1, font=F(40), fill=(240, 201, 106, a), anchor="mm"); d.text((540, y + 98), l2, font=F(28, "Poppins-SemiBold"), fill=(255, 255, 255, a), anchor="mm")
+def bubble(d, t, a0, b0, txt, x, y):
+    if a0 < t < b0:
+        k = seg(t, a0, a0 + .25) * (1 - seg(t, b0 - .25, b0)); f = F(int(54 * (0.85 + .15 * k))); w = d.textlength(txt, font=f)
+        d.rounded_rectangle((x - w / 2 - 34, y - 50, x + w / 2 + 34, y + 50), 46, fill=(255, 255, 255, int(245 * k)), outline=(13, 20, 43, int(255 * k)), width=5)
+        d.polygon([(x - 60, y + 44), (x - 20, y + 44), (x - 70, y + 100)], fill=(255, 255, 255, int(245 * k)))
+        d.text((x, y), txt, font=f, fill=(13, 20, 43, int(255 * k)), anchor="mm")
 def overlay(im, t):
     d = ImageDraw.Draw(im, "RGBA"); d.rounded_rectangle((42, 92, 1038, 306), 34, fill=(13, 20, 43, 238), outline=(240, 201, 106, 255), width=4)
     for y, s_t, c, z in ((160, "CLINGY TODDLER?", (255, 255, 255), 60), (244, "SAY THIS BEFORE YOU LEAVE", (240, 201, 106), 46)): d.text((540, y), s_t, font=F(z), fill=c, anchor="mm")
+    bubble(d, t, T[1][0] + 3.75, T[2][0] - .1, "Papa, don't go!", 330, 880)
+    bubble(d, t, T[3][0] + 3.15, T[4][0] - .1, "Papa's home!", 330, 880)
     if s_(7) <= t < s_(9): card(d, t)
     else: caption(d, t)
     ref(d, t, T[5][0] + .4, T[6][0] - .1, "Sunan an-Nasa’i 1141 · Sahih", "Narrated by Shaddad ibn al-Had, radiyallahu anhu", 1640)
