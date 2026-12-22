@@ -48,9 +48,17 @@ def shirt(cr, x, y, s, skin, br=0.):     # office shirt and tie, no songkok, no 
     path(cr, [(-20, 196), (20, 196), (16, 236), (-16, 236)], ten=.2); paint(cr, sh(TIE, .9), lw=3)
     for q in (-1, 1): path(cr, [(q * 50, 146), (q * 18, 196), (q * 66, 262), (q * 96, 176)], ten=.15); paint(cr, h("F4F8FC"), lw=3, hi=1.0, lo=.9)
     rr(cr, 92, 330 + b, 78, 86, 10); cr.set_source_rgba(*sh(SHIRT, .78), .9); cr.set_line_width(4); cr.stroke()
+    stroke(cr, [(-60, 160), (-80, 330), (-110, 470 + b)], h("C0392B"), 9); stroke(cr, [(60, 160), (40, 330), (-60, 470 + b)], h("C0392B"), 9)
+    rr(cr, -140, 470 + b, 110, 140, 10); paint(cr, h("FFFFFF"), lw=3); rr(cr, -126, 490 + b, 40, 46, 6); cr.set_source_rgb(*h("9FB3CC")); cr.fill(); cr.rectangle(-126, 552 + b, 82, 8); cr.rectangle(-126, 570 + b, 60, 8); cr.set_source_rgb(*h("9FA6B4")); cr.fill()
     for q in (-1, 1): stroke(cr, [(q * 150 * w, 330 + b), (q * 146 * w, 480), (q * 158 * w, 700)], sh(SHIRT, .74), 5, .6)
     cr.restore()
-def romper(cr, x, y, s, skin, br=0.):     # 2-year-old: short round body, striped tee, shorts, chubby legs, socks
+def car(cr, x, y, s, t=0.):     # little red toy car
+    cr.save(); cr.translate(x, y); cr.scale(s, s)
+    path(cr, [(-80, 10), (-78, -22), (-40, -30), (-22, -62), (30, -62), (52, -30), (80, -22), (82, 10)], ten=.25); paint(cr, h("E0483C"), lw=3.2, hi=1.2)
+    path(cr, [(-14, -54), (24, -54), (40, -32), (-30, -32)], ten=.1); cr.set_source_rgb(*h("BFE6FF")); cr.fill()
+    for q in (-1, 1): ell(cr, q * 48, 12, 18, 18); paint(cr, h("2A2C36"), lw=3); ell(cr, q * 48, 12, 7, 7); cr.set_source_rgb(*h("C9CCD6")); cr.fill()
+    cr.restore()
+def romper(cr, x, y, s, skin, br=0., toy=0.):     # 2-year-old: short round body, striped tee, shorts, chubby legs, socks
     cr.save(); cr.translate(x, y); cr.scale(s, s); b = -br * 4
     for q in (-1, 1):
         rr(cr, q * 62 - 34, 400, 68, 128, 30); paint(cr, skin, lw=3)
@@ -61,10 +69,16 @@ def romper(cr, x, y, s, skin, br=0.):     # 2-year-old: short round body, stripe
     cr.save(); path(cr, [(-40, 128), (-118, 150 + b), (-150, 210 + b), (-146, 330), (146, 330), (150, 210 + b), (118, 150 + b), (40, 128), (0, 150)], ten=.5); cr.clip()
     for yy in (190, 250, 310): cr.rectangle(-170, yy, 340, 22); cr.set_source_rgba(*STRIPE, .85); cr.fill()
     cr.restore(); ell(cr, 0, 136, 46, 16); cr.set_source_rgba(*sh(TEE, .7), .9); cr.set_line_width(5); cr.stroke()
+    if toy > 0:     # stubby arms holding the car up to show Papa
+        ly = lerp(300, 236, toy)
+        for q in (-1, 1):
+            stroke(cr, [(q * 128, 176), (q * 140, 236), (q * 86, ly + 6)], sh(TEE, .62), 50); stroke(cr, [(q * 128, 176), (q * 140, 236), (q * 86, ly + 6)], TEE, 40)
+        car(cr, 0, ly - 6, 1.05)
+        for q in (-1, 1): ell(cr, q * 76, ly + 4, 26, 24); paint(cr, skin, lw=3)
     cr.restore()
 def papa(cr, x, y, s, t, br=0., **f): durood.songkok = hair; shirt(cr, x, y, s, DSK, br); dad_head(cr, x, y, s, **f)
-def todd(cr, x, y, s, t, br=0., hop=0., **f):
-    s *= .82; y = y - 120 - hop; durood.songkok = tuft; romper(cr, x, y - 18 * s, s * 1.12, CSK, br)
+def todd(cr, x, y, s, t, br=0., hop=0., toy=0., **f):
+    s *= .82; y = y - 120 - hop; durood.songkok = tuft; romper(cr, x, y - 18 * s, s * 1.12, CSK, br, toy)
     f.setdefault("es", 1.42); f.setdefault("blush", .6); boy_head(cr, x, y, s * 1.12, **f)
 def morning(cr, t, door=False, floor=1500): living(cr, t, floor, 0, 20, door)
 def night(cr, t, door=True, dark=.5, floor=1500):
@@ -99,7 +113,7 @@ def s3(t, u, k):     # evening: the door opens, "Papa's home!"
     bg = back(lambda cr: (cam(cr, 1.05, 700, 950), night(cr, t, True, .45)), 6); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1100)
     papa(cr, 800, 880, 1.30, t, math.sin(t * 2), turn=-.4, lid=blink(u, [1.2]), look=(-.7, .6), smile=.95, brow=(6, 5))
     hop = abs(math.sin(u * 7)) * 60 * seg(u, .8, 1.2)
-    todd(cr, 330, 1330, 1.12, t, 0, hop=hop, tilt=.05 * math.sin(u * 7), turn=.45, lid=blink(u, [2.6]), look=(.9, -.8), smile=1.0, mo=.45 * seg(u, 1.6, 2.0), low=.15, brow=(8, 9)); dust(cr, t, 20, .5); return comp(bg, s)
+    todd(cr, lerp(250, 400, seg(u, 1.6, 3.4)), 1330, 1.12, t, 0, hop=hop, toy=seg(u, 2.2, 3.0), tilt=.05 * math.sin(u * 7), turn=.45, lid=blink(u, [2.6]), look=(.9, -.8), smile=1.0, mo=.45 * seg(u, 1.6, 2.0), low=.15, brow=(8, 9)); dust(cr, t, 20, .5); return comp(bg, s)
 def s4(t, u, k):     # close together: that's love
     bg = back(lambda cr: (cam(cr, 1.15, 540, 900), night(cr, t, False, .35)), 9); s, cr = surf(); cam(cr, 1.02 + .05 * k, 540, 1150)
     papa(cr, 690, 1060, 1.36, t, math.sin(t * 1.8), tilt=-.10, turn=-.35, lid=blink(u, [1.9]), look=(-.6, .6), smile=.9, brow=(6, 5))
@@ -122,7 +136,8 @@ def s9(t, u, k):     # then go: the little one waves from the window, calm
 def s10(t, u, k):    # evening, the first five minutes together
     bg = back(lambda cr: (cam(cr, 1.05, 540, 1100), night(cr, t, False, .4)), 6); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1150)
     papa(cr, 700, 1180, 1.30, t, math.sin(t * 1.6), tilt=-.06, turn=-.35, lid=blink(u, [1.3, 3.1]), look=(-.6, .5), smile=.95, mo=.15 * abs(math.sin(t * 6)), brow=(6, 5))
-    todd(cr, 370, 1360, 1.08, t, math.sin(t * 2), tilt=.08 * math.sin(t * 2.5), turn=.35, lid=blink(u, [2.2]), look=(.6, -.5), smile=1.0, mo=.3 * abs(math.sin(t * 4)), low=.18, brow=(8, 9)); dust(cr, t, 20, .5); return comp(bg, s)
+    todd(cr, 370, 1360, 1.08, t, math.sin(t * 2), tilt=.08 * math.sin(t * 2.5), turn=.35, lid=blink(u, [2.2]), look=(.5, .6), smile=1.0, mo=.3 * abs(math.sin(t * 4)), low=.18, brow=(8, 9))
+    car(cr, 520 + 110 * math.sin(u * 1.6), 1680, 1.3); dust(cr, t, 20, .5); return comp(bg, s)
 s_ = lambda i: T[i][0] - .08
 SH = [(0, s0), (s_(1), s1), (s_(2), s2), (s_(3), s3), (s_(4), s4), (s_(5), s5), (s_(6), s6), (s_(7), s7), (s_(9), s9), (s_(10), s10), (99, None)]
 CAP = ["Every morning, the same thing.", "Shoes on. Bag in hand. And a little voice: “Papa, don’t go!”", "He’s two. He’s safe at home, well looked after. But he still runs to the door.",
