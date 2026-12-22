@@ -23,9 +23,34 @@ if len(sys.argv) > 1 and sys.argv[1] == "audio":
     for (a, b), x in zip(T, L): i = int(a * SR); m[i:i + len(x)] += x
     rng = np.random.default_rng(5); n = rng.standard_normal(len(m)); tt = np.arange(len(m)) / SR
     m += sosfilt(butter(2, [80, 400], "band", fs=SR, output="sos"), n) * .004
-    def knock(at, g=.10):   # door latch click (morning leave, evening return)
-        i = int(at * SR); u = np.arange(int(.09 * SR)) / SR; m[i:i + len(u)] += g * np.sin(2 * np.pi * 420 * u) * np.exp(-u * 60) + g * .6 * rng.standard_normal(len(u)) * np.exp(-u * 90)
-    knock(T[1][0] + 1.6); knock(T[3][0] + .1, .12)
+    def add(at, sig):
+        i = int(at * SR); j = min(len(m), i + len(sig)); m[i:j] += sig[:j - i]
+    def env(n, a_, d_): u = np.arange(n) / SR; return np.clip(u / a_, 0, 1) * np.exp(-u / d_)
+    def bp(x, lo, hi, o=2): return sosfilt(butter(o, [lo, hi], "band", fs=SR, output="sos"), x)
+    def keys(at):      # a bunch of keys: bright metallic tings
+        for j in range(9):
+            n = int(.25 * SR); u = np.arange(n) / SR; f = rng.uniform(2800, 7500)
+            add(at + j * rng.uniform(.03, .07), .035 * np.sin(2 * np.pi * f * u) * env(n, .001, .05) + .02 * bp(rng.standard_normal(n), 3000, 9000) * env(n, .001, .02))
+    def latch(at, g=.25):   # door handle clunk + latch click
+        n = int(.35 * SR); u = np.arange(n) / SR
+        add(at, g * (bp(rng.standard_normal(n), 120, 900) * env(n, .002, .06) + .6 * np.sin(2 * np.pi * 180 * u) * env(n, .002, .05)))
+        add(at + .09, g * .7 * bp(rng.standard_normal(int(.05 * SR)), 1500, 6000) * env(int(.05 * SR), .0005, .008))
+    def creak(at, dur=.9, g=.06):   # door swinging open
+        n = int(dur * SR); u = np.arange(n) / SR; ph = np.cumsum(2 * np.pi * (220 + 160 * np.sin(u * 3.1) + 60 * u) / SR)
+        add(at, g * np.sin(ph) * (1 + .6 * np.sin(2 * np.pi * 31 * u)) * np.clip(u / .1, 0, 1) * np.clip((dur - u) / .3, 0, 1))
+    def steps(at, k=7, gap=.17, g=.28):   # little feet on a wooden floor
+        for j in range(k):
+            n = int(.09 * SR); x = sosfilt(butter(2, 700, "low", fs=SR, output="sos"), rng.standard_normal(n)) * env(n, .002, .02); add(at + j * gap + rng.uniform(-.015, .015), g * x)
+    def wheels(at, dur=1.4, g=.05):   # toy car rolling on the floor
+        n = int(dur * SR); u = np.arange(n) / SR; x = bp(rng.standard_normal(n), 300, 2400) * (1 + .5 * np.sin(2 * np.pi * 26 * u)); add(at, g * x * np.clip(u / .2, 0, 1) * np.clip((dur - u) / .3, 0, 1))
+    def tap(at, g=.18): n = int(.12 * SR); add(at, g * bp(rng.standard_normal(n), 200, 3000) * env(n, .001, .02))
+    def office(a0, a1, g=.012):   # quiet office room tone + a few keyboard clicks
+        n = int((a1 - a0) * SR); u = np.arange(n) / SR; x = sosfilt(butter(1, 600, "low", fs=SR, output="sos"), rng.standard_normal(n)) * g * 3 * np.clip(u / .3, 0, 1) * np.clip((a1 - a0 - u) / .3, 0, 1); add(a0, x)
+        for j in range(int((a1 - a0) * 6)): tap(a0 + .3 + j / 6 + rng.uniform(0, .08), .05)
+    keys(T[1][0] + .9); latch(T[1][0] + 2.2, .18)
+    office(T[2][0] + 2.8, T[3][0] - .2)
+    creak(T[3][0] + .25); latch(T[3][0] + .15, .2); steps(T[3][0] + 1.9, 7)
+    tap(T[10][0] + .5, .2); wheels(T[10][0] + 1.5, 1.3); wheels(T[11][0] - .2, 1.3)
     sf.write(f"{W}/raw.wav", m, SR); json.dump(dict(T=T, D=D), open("abi_T.json", "w"))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{W}/raw.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", "abi_mix.wav"]); print(D, T); sys.exit()
 
@@ -138,6 +163,27 @@ def s1(t, u, k):     # Papa at the door, then the reverse shot: he looks up at P
     tx = 540; g = tgeo(tx, 1200, 1.95); sx1, sy1 = g["sh"](-1); sx2, sy2 = g["sh"](1); wob = 10 * math.sin(t * 10) * cry
     todd(cr, tx, 1200 + 5 * math.sin(t * 9) * cry, 1.95, t, 0, arms=[(sx1 - 70 + wob, sy1 - 260), (sx2 + 70 - wob, sy2 - 260)], tilt=-.03 * cry, turn=0, pitch=-.35, lid=blink(u, [4.6]), look=(0, -.95), smile=lerp(-.2, -.8, cry), mo=.6 * cry, low=.1, brow=(14, -6), tear=.4 + .5 * cry)
     return comp(bg, s)
+def office_bg(cr, t):
+    vg(cr, -100, 1400, "DDE6EE", "C9D5E0"); cr.rectangle(120, 300, 840, 620); cr.set_source_rgb(*h("9FC4E8")); cr.fill()
+    for i in range(7): cr.rectangle(150 + i * 120, 520 + (i * 53) % 160, 90, 400); cr.set_source_rgb(*h("7F9DBE")); cr.fill()
+    cr.set_source_rgb(*h("F4F7FA")); cr.rectangle(120, 600, 840, 14); cr.rectangle(532, 300, 14, 620); cr.fill()
+    vg(cr, 1400, 2200, "8E9AA8", "6E7A88")
+def s2b(t, u, k):    # at work: Papa looks at a photo of him on his phone
+    bg = back(lambda cr: (cam(cr, 1.15, 540, 900), office_bg(cr, t)), 7); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1000)
+    papa(cr, 540, 960, 1.7, t, math.sin(t * 1.5), arms=False, turn=0, pitch=.45, lid=blink(u, [1.8]), look=(0, .95), smile=lerp(.1, .6, seg(u, .6, 1.8)), brow=(9, 3))
+    cr.save(); cr.translate(540, 1560); rr(cr, -150, -230, 300, 460, 34); paint(cr, h("2A2C36"), lw=4); rr(cr, -130, -205, 260, 410, 22); cr.set_source_rgb(*h("FFE7B8")); cr.fill(); glow(cr, 0, 0, 300, h("FFF1D0"), .35)
+    ell(cr, 0, -40, 80, 84); cr.set_source_rgb(*CSK); cr.fill(); path(cr, [(-82, -60), (-70, -120), (0, -140), (70, -120), (82, -60), (40, -95), (-40, -95)]); cr.set_source_rgb(*h("3A2A20")); cr.fill()
+    for q in (-1, 1): ell(cr, q * 28, -40, 10, 12); cr.set_source_rgb(*h("2B1A16")); cr.fill()
+    cr.new_path(); cr.arc(0, -10, 26, .3, 2.84); cr.set_source_rgb(*h("8A3B2E")); cr.set_line_width(6); cr.stroke(); rr(cr, -90, 50, 180, 130, 30); cr.set_source_rgb(*TEE); cr.fill(); cr.restore()
+    return comp(bg, s)
+def s10a(t, u, k):   # evening: Papa's phone goes face down on the table
+    s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1100); vg(cr, -100, 2100, "2D2433", "3A2A2A"); glow(cr, 540, 900, 900, h("FFC978"), .45)
+    cr.rectangle(-400, 1100, 1900, 1200); cr.set_source_rgb(*h("A9714A")); cr.fill()
+    for i in range(9): cr.rectangle(-400, 1140 + i * 90, 1900, 3); cr.set_source_rgba(*h("7A4E31"), .5); cr.fill()
+    f = seg(u, .1, .55); cr.save(); cr.translate(540, lerp(1050, 1380, f)); cr.scale(1, lerp(1, .55, f))
+    rr(cr, -110, -200, 220, 400, 30); paint(cr, h("2A2C36"), lw=3)
+    if f < .5: rr(cr, -94, -182, 188, 364, 22); cr.set_source_rgb(*h("9FD3F2")); cr.fill(); glow(cr, 0, 0, 260, h("BFE6FF"), .6 * (1 - 2 * f))
+    cr.restore(); return img(s)
 def s2(t, u, k):     # at the window, alone, watching the road
     bg = back(lambda cr: (cam(cr, 1.0, 400, 950), morning(cr, t, False)), 3); s, cr = surf(); cam(cr, 1.0 + .06 * k, 300, 1200)
     todd(cr, 300, 1330, 1.25, t, math.sin(t * 1.6), tilt=.06, turn=-.45, pitch=-.2, lid=blink(u, [1.5, 4.0]), look=(-.6, -.8), smile=-.25, low=.1, brow=(12, 0)); return comp(bg, s)
@@ -181,7 +227,7 @@ def s11(t, u, k):    # last: Papa, sitting with him, happy
     bg = back(lambda cr: (cam(cr, 1.2, 540, 900), night(cr, t, False, .35)), 10); s, cr = surf(); cam(cr, 1.02 + .04 * k, 540, 1000)
     papa(cr, 540, 1000, 1.75, t, math.sin(t * 1.8), arms=False, turn=0, pitch=.25, lid=blink(u, [1.4]), look=(0, .6), smile=1.0, mo=.2 * abs(math.sin(t * 5)), brow=(6, 6)); return comp(bg, s)
 s_ = lambda i: T[i][0] - .08
-SH = [(0, s0), (s_(1), s1), (s_(2), s2), (s_(3), s3), (s_(4), s4), (s_(5), s5), (s_(6), s6), (s_(7), s7), (s_(9), s9), (s_(10), s10), (s_(11), s11), (99, None)]
+SH = [(0, s0), (s_(1), s1), (s_(2), s2), (T[2][0] + 2.8, s2b), (s_(3), s3), (s_(4), s4), (s_(5), s5), (s_(6), s6), (s_(7), s7), (s_(9), s9), (s_(10), s10a), (T[10][0] + 1.3, s10), (s_(11), s11), (99, None)]
 CAP = ["Every morning, the same thing.", "Shoes on. Bag in hand. And a little voice: “Papa, don’t go!”", "He’s two. He’s safe at home, well looked after. But he still runs to the door.",
        "And every evening, he’s the first one there. “Papa!”", "If your little one clings to you like this, that’s not a problem. That’s love.",
        "Once, the Prophet ﷺ stayed in sujood so long that people worried. He said: “My son climbed onto my back, and I didn’t want to rush him.”",
