@@ -47,17 +47,20 @@ if len(sys.argv) > 1 and sys.argv[1] == "audio":
     def office(a0, a1, g=.012):   # quiet office room tone + a few keyboard clicks
         n = int((a1 - a0) * SR); u = np.arange(n) / SR; x = sosfilt(butter(1, 600, "low", fs=SR, output="sos"), rng.standard_normal(n)) * g * 3 * np.clip(u / .3, 0, 1) * np.clip((a1 - a0 - u) / .3, 0, 1); add(a0, x)
         for j in range(int((a1 - a0) * 6)): tap(a0 + .3 + j / 6 + rng.uniform(0, .08), .05)
-    keys(T[1][0] + .9); latch(T[1][0] + 2.2, .18)
+    import os
+    FOLEY = not os.environ.get("NOFOLEY")
+    if FOLEY: keys(T[1][0] + .9); latch(T[1][0] + 2.2, .18)
     cb, _ = sf.read(f"{W}/cry_bed.wav")     # his real crying (from Nazz's video), starts just before 'Papa, don't go', ducked under it
     a0 = T[1][0] + 3.0; n = len(cb); tt2 = a0 + np.arange(n) / SR; k0, k1 = T[1][0] + 3.7, T[1][1]
     duck = np.where(tt2 < k0, 1.0, np.where(tt2 < k1, .28, .35)); duck = np.convolve(duck, np.ones(2400) / 2400, "same")
     end = T[2][0] + 1.0; duck *= np.clip((end - tt2) / .6, 0, 1)
     add(a0, .55 * cb * duck)
-    office(T[2][0] + 2.8, T[3][0] - .2)
-    creak(T[3][0] + .25); latch(T[3][0] + .15, .2); steps(T[3][0] + 1.9, 7)
-    tap(T[10][0] + .5, .2); wheels(T[10][0] + 1.5, 1.3); wheels(T[11][0] - .2, 1.3)
+    if FOLEY:
+        office(T[2][0] + 2.8, T[3][0] - .2)
+        creak(T[3][0] + .25); latch(T[3][0] + .15, .2); steps(T[3][0] + 1.9, 7)
+        tap(T[10][0] + .5, .2); wheels(T[10][0] + 1.5, 1.3); wheels(T[11][0] - .2, 1.3)
     sf.write(f"{W}/raw.wav", m, SR); json.dump(dict(T=T, D=D), open("abi_T.json", "w"))
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{W}/raw.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", "abi_mix.wav"]); print(D, T); sys.exit()
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{W}/raw.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", os.environ.get("MIXOUT", "abi_mix.wav")]); print(D, T); sys.exit()
 
 J = json.load(open("abi_T.json")); T = J["T"]; D = J["D"]
 SHIRT, TODD = h("6F93C9"), h("F2B35B")

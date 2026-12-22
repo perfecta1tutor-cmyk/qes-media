@@ -76,10 +76,16 @@ def body(x, y, s, kid=False, d=1, pose="stand", k=0., ph=0., hands=None, lift=No
         for side, q in (("f", 1), ("b", -1)):
             ft = (x + q * 26 * s * d, y); P["foot_" + side] = ft; P["knee_" + side] = ik(hip, ft, L["thigh"], L["shin"], -d)
     P.update(hip=hip, sh=shl, head=hd)
+    def clampv(a, b, ln):
+        vx, vy = b[0] - a[0], b[1] - a[1]; n = max(1e-3, math.hypot(vx, vy)); f = min(1., ln / n); return (a[0] + vx * f, a[1] + vy * f)
+    for side in ("f", "b"):     # legs keep their real length too
+        P["knee_" + side] = clampv(hip, P["knee_" + side], L["thigh"]); P["foot_" + side] = clampv(P["knee_" + side], P["foot_" + side], L["shin"])
     hands = hands or {}
     for side, q in (("f", 1), ("b", -1)):
         tgt = hands.get(side) or (shl[0] + q * 22 * s * d + d * 10 * s, shl[1] + (L["up"] + L["fore"]) * .97)
-        P["hand_" + side] = tgt; P["elb_" + side] = ik(shl, tgt, L["up"], L["fore"], d * (1 if side == "f" else 1))
+        e = ik(shl, tgt, L["up"], L["fore"], d); vx, vy = tgt[0] - e[0], tgt[1] - e[1]; n = max(1e-3, math.hypot(vx, vy))
+        f = min(1., L["fore"] / n)      # the hand never reaches past the forearm: no stretchy arms
+        P["elb_" + side] = e; P["hand_" + side] = (e[0] + vx * f, e[1] + vy * f)
     return P
 
 # ---------- the room (one wide shot) ----------
@@ -193,10 +199,14 @@ CAP = [("Every morning,", "the same thing."), ("Shoes on. Bag in hand.", "And a 
 MARK = [(0, T[1][0] + 3.0, "7:30 AM"), (T[2][0] + .5, T[2][0] + 2.9, "WEEK 1"), (T[2][0] + 2.9, T[3][0], "WEEK 3"), (T[3][0], T[5][0], "6:45 PM"), (T[6][0], T[7][0], "THE NEXT MORNING"), (T[10][0], D, "EVENING")]
 SAW = ImageFont.truetype(FONT + "Amiri-Regular.ttf", 70)
 def txt(d, xy, s, f, fill, anchor="mm"):
+    sz = f.size
+    def width(ff): return d.textlength(s.replace("ﷺ", ""), font=ff) + (d.textlength("ﷺ", font=SAW) if "ﷺ" in s else 0)
+    while width(f) > 1000 and sz > 40: sz -= 2; f = LORA(sz)
+    st = dict(stroke_width=4, stroke_fill=(28, 14, 8, fill[3] if len(fill) > 3 else 255))
     if "ﷺ" in s:
         a, b = s.split("ﷺ"); wa = d.textlength(a, font=f); ws = d.textlength("ﷺ", font=SAW); wb = d.textlength(b, font=f); x = xy[0] - (wa + ws + wb) / 2
-        d.text((x, xy[1]), a, font=f, fill=fill, anchor="lm"); d.text((x + wa, xy[1] - 6), "ﷺ", font=SAW, fill=fill, anchor="lm"); d.text((x + wa + ws, xy[1]), b, font=f, fill=fill, anchor="lm")
-    else: d.text(xy, s, font=f, fill=fill, anchor=anchor)
+        d.text((x, xy[1]), a, font=f, fill=fill, anchor="lm", **st); d.text((x + wa, xy[1] - 6), "ﷺ", font=SAW, fill=fill, anchor="lm", **st); d.text((x + wa + ws, xy[1]), b, font=f, fill=fill, anchor="lm", **st)
+    else: d.text(xy, s, font=f, fill=fill, anchor=anchor, **st)
 def bubble(d, t, a0, b0, s, x, y):
     if a0 < t < b0:
         k = seg(t, a0, a0 + .2) * (1 - seg(t, b0 - .2, b0)); f = F(46); w = d.textlength(s, font=f)
