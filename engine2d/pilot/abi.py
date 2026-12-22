@@ -48,6 +48,11 @@ if len(sys.argv) > 1 and sys.argv[1] == "audio":
         n = int((a1 - a0) * SR); u = np.arange(n) / SR; x = sosfilt(butter(1, 600, "low", fs=SR, output="sos"), rng.standard_normal(n)) * g * 3 * np.clip(u / .3, 0, 1) * np.clip((a1 - a0 - u) / .3, 0, 1); add(a0, x)
         for j in range(int((a1 - a0) * 6)): tap(a0 + .3 + j / 6 + rng.uniform(0, .08), .05)
     keys(T[1][0] + .9); latch(T[1][0] + 2.2, .18)
+    cb, _ = sf.read(f"{W}/cry_bed.wav")     # his real crying (from Nazz's video), starts just before 'Papa, don't go', ducked under it
+    a0 = T[1][0] + 3.0; n = len(cb); tt2 = a0 + np.arange(n) / SR; k0, k1 = T[1][0] + 3.7, T[1][1]
+    duck = np.where(tt2 < k0, 1.0, np.where(tt2 < k1, .28, .35)); duck = np.convolve(duck, np.ones(2400) / 2400, "same")
+    end = T[2][0] + 1.0; duck *= np.clip((end - tt2) / .6, 0, 1)
+    add(a0, .55 * cb * duck)
     office(T[2][0] + 2.8, T[3][0] - .2)
     creak(T[3][0] + .25); latch(T[3][0] + .15, .2); steps(T[3][0] + 1.9, 7)
     tap(T[10][0] + .5, .2); wheels(T[10][0] + 1.5, 1.3); wheels(T[11][0] - .2, 1.3)
@@ -154,12 +159,12 @@ def door_open(cr, t, k):     # evening: the front door swings open, warm light s
 def s0(t, u, k):     # morning: shoes and the work bag by the door, the clock
     s, cr = surf(); cam(cr, 1.15 - .08 * k, 540, 1300); morning(cr, t, True); shoes(cr, 760, 1620, 1.4); bag(cr, 470, 1580, 1.2); dust(cr, t, 16, .4); return img(s)
 def s1(t, u, k):     # Papa at the door, then the reverse shot: he looks up at Papa, arms up, crying
-    cry = seg(u, 3.6, 3.9)
-    if u < 3.55:
+    cry = seg(u, 3.0, 3.4)
+    if u < 2.95:
         bg = back(lambda cr: (cam(cr, 1.2, 700, 900), morning(cr, t, True)), 9); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1000)
         papa(cr, 560, 940, 1.75, t, math.sin(t * 2), arms=False, turn=lerp(-.6, .1, seg(u, 2.6, 3.4)), lid=blink(u, [1.4]), look=(lerp(-.8, 0, seg(u, 2.6, 3.4)), lerp(.2, .9, seg(u, 2.6, 3.4))), smile=.35, brow=(lerp(4, 9, seg(u, 2.6, 3.4)), 3))
         return comp(bg, s)
-    bg = back(lambda cr: (cam(cr, 1.25, 400, 1300), morning(cr, t, True)), 10); s, cr = surf(); cam(cr, 1.0 + .04 * seg(u, 3.55, 5.2), 540, 1100)
+    bg = back(lambda cr: (cam(cr, 1.25, 400, 1300), morning(cr, t, True)), 10); s, cr = surf(); cam(cr, 1.0 + .04 * seg(u, 2.95, 5.2), 540, 1100)
     tx = 540; g = tgeo(tx, 1200, 1.95); sx1, sy1 = g["sh"](-1); sx2, sy2 = g["sh"](1); wob = 10 * math.sin(t * 10) * cry
     todd(cr, tx, 1200 + 5 * math.sin(t * 9) * cry, 1.95, t, 0, arms=[(sx1 - 70 + wob, sy1 - 260), (sx2 + 70 - wob, sy2 - 260)], tilt=-.03 * cry, turn=0, pitch=-.35, lid=blink(u, [4.6]), look=(0, -.95), smile=lerp(-.2, -.8, cry), mo=.6 * cry, low=.1, brow=(14, -6), tear=.4 + .5 * cry)
     return comp(bg, s)
