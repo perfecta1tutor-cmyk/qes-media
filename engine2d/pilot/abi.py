@@ -67,21 +67,38 @@ def romper(cr, x, y, s, skin, br=0., toy=0.):     # 2-year-old: short round body
     cr.save(); path(cr, [(-40, 128), (-92, 146 + b), (-112, 200 + b), (-110, 330), (110, 330), (112, 200 + b), (92, 146 + b), (40, 128), (0, 150)], ten=.5); cr.clip()
     for yy in (190, 250, 310): cr.rectangle(-170, yy, 340, 22); cr.set_source_rgba(*STRIPE, .85); cr.fill()
     cr.restore(); ell(cr, 0, 136, 46, 16); cr.set_source_rgba(*sh(TEE, .7), .9); cr.set_line_width(5); cr.stroke()
-    if toy <= 0:    # arms resting at the sides
-        for q in (-1, 1):
-            stroke(cr, [(q * 96, 160), (q * 122, 220), (q * 124, 300)], sh(TEE, .62), 44); stroke(cr, [(q * 96, 160), (q * 122, 220), (q * 124, 300)], TEE, 34)
-            ell(cr, q * 124, 318, 22, 24); paint(cr, skin, lw=3)
-    if toy > 0:     # stubby arms holding the car up to show Papa
-        ly = lerp(300, 236, toy)
-        for q in (-1, 1):
-            stroke(cr, [(q * 96, 160), (q * 118, 226), (q * 80, ly + 6)], sh(TEE, .62), 44); stroke(cr, [(q * 96, 160), (q * 118, 226), (q * 80, ly + 6)], TEE, 34)
-        car(cr, 0, ly - 6, 1.05)
-        for q in (-1, 1): ell(cr, q * 76, ly + 4, 26, 24); paint(cr, skin, lw=3)
     cr.restore()
-def papa(cr, x, y, s, t, br=0., **f): durood.songkok = hair; shirt(cr, x, y, s, DSK, br); dad_head(cr, x, y, s, **f)
-def todd(cr, x, y, s, t, br=0., hop=0., toy=0., **f):
-    s *= .82; y = y - 120 - hop; durood.songkok = tuft; romper(cr, x, y - 18 * s, s * 1.12, CSK, br, toy)
-    f.setdefault("es", 1.25); f.setdefault("blush", .6); boy_head(cr, x, y, s * 1.12, **f)
+def limb(cr, P, col, w, skin, hand=True, hr=None):
+    stroke(cr, P, sh(col, .62), w + 9); stroke(cr, P, col, w)
+    if hand: x, y = P[-1]; ell(cr, x, y, hr or w * .62, (hr or w * .62) * 1.05); paint(cr, skin, lw=3)
+def papa(cr, x, y, s, t, br=0., arms=True, **f):
+    durood.songkok = hair
+    if arms:     # arms hang by his sides (drawn first, the shirt overlaps the shoulder)
+        for q in (-1, 1): limb(cr, [(x + q * 190 * s, y + 240 * s), (x + q * 226 * s, y + 520 * s), (x + q * 214 * s, y + 790 * s)], SHIRT, 74 * s, DSK, True, 40 * s)
+    shirt(cr, x, y, s, DSK, br); dad_head(cr, x, y, s, **f)
+def pgeo(x, y, s, q):     # papa's shoulder joint (q=-1 screen-left)
+    return (x + q * 180 * s, y + 226 * s)
+def tgeo(x, y, s, hop=0.):
+    s2 = s * .82; hy = y - 120 - hop; S = s2 * 1.12; by = hy - 18 * s2
+    return dict(S=S, hy=hy, by=by, sh=lambda q: (x + q * 92 * S, by + 168 * S), chest=(x, by + 240 * S))
+def todd(cr, x, y, s, t, br=0., hop=0., arms="side", reach=None, **f):
+    """arms: 'side' | 'none' | list of two hand targets [(x,y) left, (x,y) right] in world coords"""
+    g = tgeo(x, y, s, hop); S = g["S"]; durood.songkok = tuft
+    romper(cr, x, g["by"], S, CSK, br)
+    if arms == "side":
+        for q in (-1, 1):
+            sx, sy = g["sh"](q); limb(cr, [(sx, sy), (sx + q * 18 * S, sy + 70 * S), (sx + q * 14 * S, sy + 140 * S)], CSK, 34 * S, CSK, True, 22 * S)
+            ell(cr, sx, sy + 6 * S, 30 * S, 30 * S); paint(cr, TEE, lw=3)
+    f.setdefault("es", 1.25); f.setdefault("blush", .6); boy_head(cr, x, g["hy"], S, **f)
+    if isinstance(arms, (list, tuple)):     # arms reaching: drawn over the head line so hugs read clearly
+        for q, tgt in zip((-1, 1), arms):
+            if tgt is None: continue
+            sx, sy = g["sh"](q); mxp = ((sx + tgt[0]) / 2 + q * 20 * S, (sy + tgt[1]) / 2 + 30 * S)
+            limb(cr, [(sx, sy), mxp, tgt], CSK, 34 * S, CSK, True, 22 * S); ell(cr, sx, sy + 6 * S, 30 * S, 30 * S); paint(cr, TEE, lw=3)
+    return g
+def parm(cr, x, y, s, q, tgt, elbow=None):     # one of papa's arms reaching to a point
+    sx, sy = pgeo(x, y, s, q); e = elbow or ((sx + tgt[0]) / 2 + q * 60 * s, (sy + tgt[1]) / 2 + 60 * s)
+    limb(cr, [(sx, sy), e, tgt], SHIRT, 52 * s, DSK, True, 31 * s)
 def morning(cr, t, door=False, floor=1500): living(cr, t, floor, 0, 20, door)
 def night(cr, t, door=True, dark=.5, floor=1500):
     living(cr, t, floor, 0, 70, door)
@@ -103,47 +120,74 @@ def s0(t, u, k):     # morning: Papa ready by the door, the little one watching
     bg = back(lambda cr: (cam(cr, 1.05, 700, 950), morning(cr, t, True)), 7); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1100)
     papa(cr, 770, 900, 1.30, t, math.sin(t * 2), turn=-.55, lid=blink(u, [1.4]), look=(-.6, .3), smile=.5, brow=(4, 3)); bag(cr, 1010, 1760, .9)
     todd(cr, 270, 1370, .95, t, math.sin(t * 2.4), turn=.6, lid=blink(u, [.8, 2.2]), look=(.9, -.7), smile=.4, low=.1, brow=(7, 6)); dust(cr, t, 16, .4); return comp(bg, s)
-def s1(t, u, k):     # "Papa, don't go!"
-    bg = back(lambda cr: (cam(cr, 1.10, 700, 950), morning(cr, t, True)), 7); s, cr = surf(); cam(cr, 1.0 + .07 * k, 420, 1200)
-    papa(cr, 800, 860, 1.30, t, 0, turn=-.85, lid=blink(u, [2.4]), look=(-.9, .7), smile=.1, brow=(9, 2)); bag(cr, 1020, 1740, .9)
-    cry = seg(u, 3.5, 3.9); todd(cr, 360, 1300 + 6 * math.sin(t * 9) * cry, 1.12, t, 0, tilt=-.06 * cry, turn=.45, lid=blink(u, [1.0]), look=(.9, -.9), smile=lerp(.2, -.7, cry), mo=.55 * cry, low=.1, brow=(lerp(6, 14, cry), lerp(5, -6, cry)), tear=cry * .6)
+def s1(t, u, k):     # he runs to Papa and holds on: "Papa, don't go!" Papa looks down, hand on his head
+    bg = back(lambda cr: (cam(cr, 1.10, 700, 950), morning(cr, t, True)), 7); s, cr = surf(); cam(cr, 1.0 + .05 * k, 560, 1200)
+    look = seg(u, 2.0, 2.8); px, py, ps = 820, 860, 1.30
+    papa(cr, px, py, ps, t, 0, arms=False, turn=lerp(-.85, .35, look), lid=blink(u, [2.4, 4.4]), look=(lerp(-.9, -.4, look), lerp(.4, .95, look)), smile=lerp(.1, .45, look), brow=(lerp(4, 10, look), 2))
+    limb(cr, [(px + 180 * ps, py + 226 * ps), (px + 226 * ps, py + 520 * ps), (px + 214 * ps, py + 790 * ps)], SHIRT, 74 * ps, DSK, True, 40 * ps); bag(cr, px + 214 * ps, py + 860 * ps, .9)
+    run = seg(u, 0, 1.3); tx = lerp(140, 560, run); hop = abs(math.sin(u * 9)) * 40 * (1 - run); cry = seg(u, 3.75, 4.1)
+    hug = seg(u, 1.1, 1.6); g = tgeo(tx, 1300, 1.12, hop)
+    todd(cr, tx, 1300 + 5 * math.sin(t * 9) * cry, 1.12, t, 0, hop=hop, arms=[(lerp(tx - 60, 668, hug), lerp(g["by"] + 330, g["by"] + 250, hug)), (lerp(tx + 80, 720, hug), lerp(g["by"] + 330, g["by"] + 200, hug))],
+         tilt=lerp(0, .10, hug) - .04 * cry, turn=.45, lid=blink(u, [1.0]), look=(.8, -.95), smile=lerp(.4, -.7, cry), mo=.55 * cry, low=.1, brow=(lerp(7, 14, cry), lerp(5, -6, cry)), tear=cry * .6)
     return comp(bg, s)
 def s2(t, u, k):     # at the window, alone, watching the door
     bg = back(lambda cr: (cam(cr, 1.0, 400, 950), morning(cr, t, False)), 3); s, cr = surf(); cam(cr, 1.0 + .06 * k, 300, 1200)
     todd(cr, 300, 1330, 1.10, t, math.sin(t * 1.6), tilt=.06, turn=-.35, pitch=-.2, lid=blink(u, [1.5, 4.0]), look=(-.4, -.8), smile=-.2, low=.1, brow=(12, 0)); return comp(bg, s)
-def s3(t, u, k):     # evening: the door opens, "Papa's home!"
-    bg = back(lambda cr: (cam(cr, 1.05, 700, 950), night(cr, t, True, .45)), 6); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1100)
-    papa(cr, 800, 880, 1.30, t, math.sin(t * 2), turn=-.4, lid=blink(u, [1.2]), look=(-.7, .6), smile=.95, brow=(6, 5))
-    hop = abs(math.sin(u * 7)) * 60 * seg(u, .8, 1.2)
-    todd(cr, lerp(250, 400, seg(u, 1.6, 3.4)), 1330, 1.12, t, 0, hop=hop, toy=seg(u, 2.2, 3.0), tilt=.05 * math.sin(u * 7), turn=.45, lid=blink(u, [2.6]), look=(.9, -.8), smile=1.0, mo=.45 * seg(u, 1.6, 2.0), low=.15, brow=(8, 9)); dust(cr, t, 20, .5); return comp(bg, s)
-def s4(t, u, k):     # close together: that's love
-    bg = back(lambda cr: (cam(cr, 1.15, 540, 900), night(cr, t, False, .35)), 9); s, cr = surf(); cam(cr, 1.02 + .05 * k, 540, 1150)
-    papa(cr, 690, 1060, 1.36, t, math.sin(t * 1.8), tilt=-.10, turn=-.35, lid=blink(u, [1.9]), look=(-.6, .6), smile=.9, brow=(6, 5))
-    todd(cr, 380, 1300, 1.10, t, math.sin(t * 2), tilt=.12, turn=.35, lid=max(.3, blink(u, [1.0])), look=(.6, -.5), smile=.95, low=.2, brow=(8, 8)); return comp(bg, s)
+def s3(t, u, k):     # evening: Papa comes in, crouches; he runs over with his car, Papa takes it: "Papa!"
+    bg = back(lambda cr: (cam(cr, 1.05, 700, 950), night(cr, t, True, .45)), 6); s, cr = surf(); cam(cr, 1.0 + .04 * k, 560, 1150)
+    cr_ = seg(u, 1.0, 1.9); px, py, ps = 800, lerp(880, 1120, cr_), 1.30
+    papa(cr, px, py, ps, t, math.sin(t * 2), arms=False, turn=-.4, lid=blink(u, [1.2]), look=(-.7, lerp(.6, .3, cr_)), smile=.95, brow=(6, 5))
+    limb(cr, [(px + 180 * ps, py + 226 * ps), (px + 226 * ps, py + 520 * ps), (px + 214 * ps, py + 790 * ps)], SHIRT, 74 * ps, DSK, True, 40 * ps)
+    run = seg(u, .3, 2.0); tx = lerp(120, 450, run); hop = abs(math.sin(u * 8)) * 45 * (1 - seg(u, 1.8, 2.1)); up = seg(u, 3.1, 3.5); g = tgeo(tx, 1330, 1.12, hop)
+    cy = g["by"] + lerp(250, 150, up); cxp = tx + lerp(10, 90, seg(u, 2.0, 2.8))
+    todd(cr, tx, 1330, 1.12, t, 0, hop=hop, arms=[(cxp - 62, cy + 10), (cxp + 62, cy + 10)], tilt=.05 * math.sin(u * 7), turn=.45, lid=blink(u, [2.6]), look=(.9, -.8), smile=1.0, mo=.5 * up, low=.15, brow=(8, 9))
+    car(cr, cxp, cy - 4, 1.05 * g["S"] / 1.03)
+    take = seg(u, 2.4, 3.1); parm(cr, px, py, ps, -1, (lerp(560, cxp + 70, take), lerp(py + 700, cy - 10, take)))
+    dust(cr, t, 20, .5); return comp(bg, s)
+def s4(t, u, k):     # a big hug: his arms round Papa's neck, Papa's arm round him
+    bg = back(lambda cr: (cam(cr, 1.15, 540, 900), night(cr, t, False, .35)), 9); s, cr = surf(); cam(cr, 1.04 + .05 * k, 540, 1150); sw = .03 * math.sin(t * 1.4)
+    px, py, ps = 650, 1080, 1.36
+    papa(cr, px, py, ps, t, math.sin(t * 1.8), arms=False, tilt=-.14 + sw, turn=-.40, lid=max(.75, blink(u, [9])), look=(-.6, .6), smile=.95, brow=(6, 5))
+    tx = 420; g = tgeo(tx, 1310, 1.10)
+    parm(cr, px, py, ps, -1, (tx - 100 * g["S"], g["by"] + 250 * g["S"]), (px - 120 * ps, py + 560 * ps))
+    todd(cr, tx, 1310, 1.10, t, math.sin(t * 2), arms=[None, (px - 40, py + 150)], tilt=.16 + sw, turn=.35, lid=.8, look=(.6, -.5), smile=1.0, low=.2, brow=(8, 8))
+    ell(cr, tx - 112 * g["S"], g["by"] + 250 * g["S"], 31 * ps, 33 * ps); paint(cr, DSK, lw=3)
+    return comp(bg, s)
 def s5(t, u, k):     # hadith: an empty prayer mat, nobody shown
     s, cr = surf(); cam(cr, 1.0 + .12 * k, 540, 1300); mat(cr, t); dust(cr, t, 26, .5); return img(s)
-def s6(t, u, k):     # Papa kneels to his height
+def s6(t, u, k):     # Papa kneels to his height, hand on his shoulder
     bg = back(lambda cr: (cam(cr, 1.08, 700, 950), morning(cr, t, True)), 8); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1200); dn = seg(u, .4, 2.0)
-    papa(cr, 720, lerp(900, 1160, dn), 1.30, t, math.sin(t * 2), tilt=-.05 * dn, turn=-.5, lid=blink(u, [3.0]), look=(-.7, lerp(.3, .1, dn)), smile=.8, brow=(6, 5))
-    todd(cr, 340, 1330, 1.12, t, math.sin(t * 2.2), turn=.45, lid=blink(u, [1.4, 4.6]), look=(.8, lerp(-.8, -.3, dn)), smile=.5, low=.1, brow=(8, 6)); return comp(bg, s)
+    px, py, ps = 720, lerp(900, 1160, dn), 1.30
+    papa(cr, px, py, ps, t, math.sin(t * 2), arms=False, tilt=-.05 * dn, turn=-.5, lid=blink(u, [3.0]), look=(-.7, lerp(.3, .1, dn)), smile=.8, brow=(6, 5))
+    limb(cr, [(px + 180 * ps, py + 226 * ps), (px + 226 * ps, py + 520 * ps), (px + 214 * ps, py + 790 * ps)], SHIRT, 74 * ps, DSK, True, 40 * ps)
+    tx = 340; g = tgeo(tx, 1330, 1.12)
+    todd(cr, tx, 1330, 1.12, t, math.sin(t * 2.2), turn=.45, lid=blink(u, [1.4, 4.6]), look=(.8, lerp(-.8, -.3, dn)), smile=lerp(.3, .75, seg(u, 2.2, 3)), low=.1, brow=(8, 6))
+    hand = seg(u, 1.8, 2.6); sx, sy = g["sh"](1); parm(cr, px, py, ps, -1, (lerp(560, sx + 10, hand), lerp(py + 700, sy - 4, hand)))
+    return comp(bg, s)
 _B = [None]
 def s7(t, u, k):     # du'a card over a soft blurred room
     if _B[0] is None: _B[0] = back(lambda cr: (cam(cr, 1.1, 540, 1100), morning(cr, 3., True)), 16)
     s, cr = surf(); cr.set_source_rgba(.05, .10, .16, .55); cr.paint()
     for i in range(22): random.seed(i); x = random.random() * 1080; y = (random.random() * 1900 - t * (14 + 20 * random.random())) % 1900; glow(cr, x, y, 9 + 10 * random.random(), h("FFE3A0"), .45 + .35 * math.sin(t * 2 + i))
     return comp(_B[0].copy(), s)
-def s9(t, u, k):     # then go: the little one waves from the window, calm
+def s9(t, u, k):     # then go: he waves bye-bye from the window
     bg = back(lambda cr: (cam(cr, 1.0, 400, 950), morning(cr, t, False)), 3); s, cr = surf(); cam(cr, 1.0 + .05 * k, 300, 1200)
-    todd(cr, 300, 1330, 1.10, t, math.sin(t * 1.6), tilt=.05 * math.sin(t * 3), turn=-.25, lid=blink(u, [1.1]), look=(-.3, -.6), smile=.7, low=.15, brow=(7, 7)); return comp(bg, s)
-def s10(t, u, k):    # evening, the first five minutes together
+    tx = 300; g = tgeo(tx, 1330, 1.10); sx, sy = g["sh"](1); a = -1.2 + .35 * math.sin(u * 9)
+    todd(cr, tx, 1330, 1.10, t, math.sin(t * 1.6), arms=[(g["sh"](-1)[0] - 14, g["sh"](-1)[1] + 140 * g["S"]), (sx + 150 * g["S"] * math.cos(a), sy + 150 * g["S"] * math.sin(a))],
+         tilt=.05 * math.sin(t * 3), turn=-.25, lid=blink(u, [1.1]), look=(-.3, -.6), smile=.85, mo=.25, low=.15, brow=(7, 7)); return comp(bg, s)
+def s10(t, u, k):    # evening, the first five minutes: on the floor, rolling the car back and forth
     bg = back(lambda cr: (cam(cr, 1.05, 540, 1100), night(cr, t, False, .4)), 6); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1150)
-    papa(cr, 700, 1180, 1.30, t, math.sin(t * 1.6), tilt=-.06, turn=-.35, lid=blink(u, [1.3, 3.1]), look=(-.6, .5), smile=.95, mo=.15 * abs(math.sin(t * 6)), brow=(6, 5))
-    todd(cr, 370, 1360, 1.08, t, math.sin(t * 2), tilt=.08 * math.sin(t * 2.5), turn=.35, lid=blink(u, [2.2]), look=(.5, .6), smile=1.0, mo=.3 * abs(math.sin(t * 4)), low=.18, brow=(8, 9))
-    car(cr, 520 + 110 * math.sin(u * 1.6), 1680, 1.3); dust(cr, t, 20, .5); return comp(bg, s)
+    px, py, ps = 720, 1220, 1.30; ph = math.sin(u * 2.2); cx = 540 + 120 * ph; cy = 1690
+    papa(cr, px, py, ps, t, math.sin(t * 1.6), arms=False, tilt=-.08, turn=-.35, lid=blink(u, [1.3, 3.1]), look=(-.5, .9), smile=.95, mo=.15 * abs(math.sin(t * 6)), brow=(6, 5))
+    tx = 330; g = tgeo(tx, 1380, 1.08)
+    todd(cr, tx, 1380, 1.08, t, math.sin(t * 2), arms=[(tx - 40, g["by"] + 330 * g["S"]), (lerp(tx + 120, cx - 60, cl(-ph + .3)), lerp(g["by"] + 330 * g["S"], cy, cl(-ph + .3)))],
+         tilt=.08 * math.sin(t * 2.5), turn=.35, lid=blink(u, [2.2]), look=(.5, .7), smile=1.0, mo=.3 * abs(math.sin(t * 4)), low=.18, brow=(8, 9))
+    car(cr, cx, cy, 1.3); parm(cr, px, py, ps, -1, (lerp(px - 120, cx + 70, cl(ph + .3)), lerp(py + 640, cy - 6, cl(ph + .3))))
+    dust(cr, t, 20, .5); return comp(bg, s)
 s_ = lambda i: T[i][0] - .08
 SH = [(0, s0), (s_(1), s1), (s_(2), s2), (s_(3), s3), (s_(4), s4), (s_(5), s5), (s_(6), s6), (s_(7), s7), (s_(9), s9), (s_(10), s10), (99, None)]
 CAP = ["Every morning, the same thing.", "Shoes on. Bag in hand. And a little voice: “Papa, don’t go!”", "He’s two. He’s safe at home, well looked after. But he still runs to the door.",
-       "And every evening, he’s the first one there. “Papa’s home!”", "If your little one clings to you like this, that’s not a problem. That’s love.",
+       "And every evening, he’s the first one there. “Papa!”", "If your little one clings to you like this, that’s not a problem. That’s love.",
        "Once, the Prophet ﷺ stayed in sujood so long that people worried. He said: “My son climbed onto my back, and I didn’t want to rush him.”",
        "So before you leave, kneel down to his height, and say what the Prophet ﷺ said when he said goodbye:", "", "", "Then go. He’s in the best hands.",
        "And when you come home, give him the first five minutes.", "Send this to a parent whose little one does this."]
@@ -186,8 +230,8 @@ def bubble(d, t, a0, b0, txt, x, y):
 def overlay(im, t):
     d = ImageDraw.Draw(im, "RGBA"); d.rounded_rectangle((42, 92, 1038, 306), 34, fill=(13, 20, 43, 238), outline=(240, 201, 106, 255), width=4)
     for y, s_t, c, z in ((160, "CLINGY TODDLER?", (255, 255, 255), 60), (244, "SAY THIS BEFORE YOU LEAVE", (240, 201, 106), 46)): d.text((540, y), s_t, font=F(z), fill=c, anchor="mm")
-    bubble(d, t, T[1][0] + 3.75, T[2][0] - .1, "Papa, don't go!", 330, 880)
-    bubble(d, t, T[3][0] + 3.15, T[4][0] - .1, "Papa's home!", 330, 880)
+    bubble(d, t, T[1][0] + 3.72, T[2][0] - .1, "Papa, don't go!", 330, 880)
+    bubble(d, t, T[3][0] + 3.28, T[4][0] - .1, "Papa!", 330, 860)
     if s_(7) <= t < s_(9): card(d, t)
     else: caption(d, t)
     ref(d, t, T[5][0] + .4, T[6][0] - .1, "Sunan an-Nasa’i 1141 · Sahih", "Narrated by Shaddad ibn al-Had, radiyallahu anhu", 1640)
