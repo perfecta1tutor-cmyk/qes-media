@@ -54,7 +54,7 @@ if len(sys.argv) > 1 and sys.argv[1] == "audio":
     if FOLEY: keys(T[1][0] + .9); latch(T[1][0] + 2.2, .18)
     if os.environ.get("FRONT"):
         kd, _ = sf.read("/home/claude/sonvoice/kid_dontgo.wav"); add(.2, kd)
-    cb, _ = sf.read(f"{W}/cry_bed.wav")     # his real crying (from Nazz's video), starts just before 'Papa, don't go', ducked under it
+    cb, _ = sf.read(os.environ.get("CRYBED", f"{W}/cry_bed.wav"))     # his real crying (from Nazz's video), starts just before 'Papa, don't go', ducked under it
     a0 = T[1][0] + 3.0; n = len(cb); tt2 = a0 + np.arange(n) / SR; k0, k1 = T[1][0] + 3.7, T[1][1]
     duck = np.where(tt2 < k0, 1.0, np.where(tt2 < k1, .28, .35)); duck = np.convolve(duck, np.ones(2400) / 2400, "same")
     end = T[2][0] + 1.0; duck *= np.clip((end - tt2) / .6, 0, 1)
