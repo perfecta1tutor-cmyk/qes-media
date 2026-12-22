@@ -36,9 +36,36 @@ def hair(cr, w, y0, y1, o=0):     # replaces the songkok: short hair (dad) / sof
     path(cr, [(-w * .98 + o * .3, y1 * .25), (-w * .9 + o, (y0 + y1) / 2), (-w * .6 + o, y1 + 14), (o * .6, y1 - 6), (w * .6 + o, y1 + 14), (w * .9 + o, (y0 + y1) / 2), (w * .98 + o * .3, y1 * .25), (w * .7 + o * .6, y0 - 8), (o * .6, y0 - 22), (-w * .7 + o * .6, y0 - 8)], ten=.45)
     paint(cr, HAIRD, lw=2.6, hi=1.6, lo=.8)
 durood.songkok = hair
-def papa(cr, x, y, s, t, br=0., **f): baju(cr, x, y, s, DSK, SHIRT, br, 1.08); dad_head(cr, x, y, s, **f)
+SHIRT, TIE, TEE, STRIPE, SHORTS = h("D7E4F4"), h("2C3E66"), h("F6D36B"), h("E9876B"), h("5B7FB8")
+def tuft(cr, w, y0, y1, o=0):     # toddler: soft round hair with one curl on top
+    path(cr, [(-w * .96 + o * .3, y1 * .22), (-w * .86 + o, (y0 + y1) / 2 + 10), (-w * .5 + o, y1 + 24), (o * .6, y1 + 10), (w * .5 + o, y1 + 24), (w * .86 + o, (y0 + y1) / 2 + 10), (w * .96 + o * .3, y1 * .22), (w * .6 + o * .6, y0 - 4), (o * .6, y0 - 12), (-w * .6 + o * .6, y0 - 4)], ten=.5)
+    paint(cr, h("3A2A20"), lw=2.4, hi=1.5, lo=.8); cr.new_path(); cr.arc(o * .6 + 10, y1 + 2, 22, 3.6, 7.6); cr.set_source_rgb(*h("3A2A20")); cr.set_line_width(9); cr.stroke()
+def shirt(cr, x, y, s, skin, br=0.):     # office shirt and tie, no songkok, no baju
+    cr.save(); cr.translate(x, y); cr.scale(s, s); b = -br * 6; w = 1.08
+    path(cr, [(-44, 70), (-46, 170), (0, 220), (46, 170), (44, 70)]); paint(cr, sh(skin, .86), lw=3)
+    path(cr, [(-50, 150), (-150 * w, 190 + b), (-206 * w, 270 + b), (-214 * w, 560), (-222 * w, 1500), (222 * w, 1500), (214 * w, 560), (206 * w, 270 + b), (150 * w, 190 + b), (50, 150), (0, 230)], ten=.45); paint(cr, SHIRT, lw=3.4, lo=.72)
+    path(cr, [(-18, 214), (18, 214), (30, 250), (40, 700 + b), (0, 760 + b), (-40, 700 + b), (-30, 250)], ten=.2); paint(cr, TIE, lw=3, hi=1.2)
+    path(cr, [(-20, 196), (20, 196), (16, 236), (-16, 236)], ten=.2); paint(cr, sh(TIE, .9), lw=3)
+    for q in (-1, 1): path(cr, [(q * 50, 146), (q * 18, 196), (q * 66, 262), (q * 96, 176)], ten=.15); paint(cr, h("F4F8FC"), lw=3, hi=1.0, lo=.9)
+    rr(cr, 92, 330 + b, 78, 86, 10); cr.set_source_rgba(*sh(SHIRT, .78), .9); cr.set_line_width(4); cr.stroke()
+    for q in (-1, 1): stroke(cr, [(q * 150 * w, 330 + b), (q * 146 * w, 480), (q * 158 * w, 700)], sh(SHIRT, .74), 5, .6)
+    cr.restore()
+def romper(cr, x, y, s, skin, br=0.):     # 2-year-old: short round body, striped tee, shorts, chubby legs, socks
+    cr.save(); cr.translate(x, y); cr.scale(s, s); b = -br * 4
+    for q in (-1, 1):
+        rr(cr, q * 62 - 34, 400, 68, 128, 30); paint(cr, skin, lw=3)
+        ell(cr, q * 66, 538, 46, 26); paint(cr, h("FFFFFF"), lw=3); ell(cr, q * 70, 556, 52, 22); paint(cr, h("E06A55"), lw=3)
+    path(cr, [(-132, 300), (-140, 430), (-20, 440), (0, 410), (20, 440), (140, 430), (132, 300)], ten=.3); paint(cr, SHORTS, lw=3.2)
+    path(cr, [(-36, 96), (-40, 140), (0, 160), (40, 140), (36, 96)]); paint(cr, sh(skin, .9), lw=3)
+    path(cr, [(-40, 128), (-118, 150 + b), (-150, 210 + b), (-146, 330), (146, 330), (150, 210 + b), (118, 150 + b), (40, 128), (0, 150)], ten=.5); paint(cr, TEE, lw=3.2, lo=.8)
+    cr.save(); path(cr, [(-40, 128), (-118, 150 + b), (-150, 210 + b), (-146, 330), (146, 330), (150, 210 + b), (118, 150 + b), (40, 128), (0, 150)], ten=.5); cr.clip()
+    for yy in (190, 250, 310): cr.rectangle(-170, yy, 340, 22); cr.set_source_rgba(*STRIPE, .85); cr.fill()
+    cr.restore(); ell(cr, 0, 136, 46, 16); cr.set_source_rgba(*sh(TEE, .7), .9); cr.set_line_width(5); cr.stroke()
+    cr.restore()
+def papa(cr, x, y, s, t, br=0., **f): durood.songkok = hair; shirt(cr, x, y, s, DSK, br); dad_head(cr, x, y, s, **f)
 def todd(cr, x, y, s, t, br=0., hop=0., **f):
-    y -= hop; baju(cr, x, y, s * .80, CSK, TODD, br, .80); f.setdefault("es", 1.25); boy_head(cr, x, y, s, **f)
+    s *= .82; y = y - 120 - hop; durood.songkok = tuft; romper(cr, x, y - 18 * s, s * 1.12, CSK, br)
+    f.setdefault("es", 1.42); f.setdefault("blush", .6); boy_head(cr, x, y, s * 1.12, **f)
 def morning(cr, t, door=False, floor=1500): living(cr, t, floor, 0, 20, door)
 def night(cr, t, door=True, dark=.5, floor=1500):
     living(cr, t, floor, 0, 70, door)
