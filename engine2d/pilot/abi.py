@@ -1,0 +1,155 @@
+"""'Papa, Don't Go!' clingy toddler (Nasa'i 1141; Ibn Majah 2825), cinematic 2D, Sarah voice.
+python3 abi.py audio | stills out.jpg t... | render out.mp4"""
+import sys, subprocess, random, json, math
+from multiprocessing import Pool
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+import cast3 as C
+from cast3 import *
+from gentle import surf, img, blur, vg, rr, dust, cam, F, vignette
+from nappy import living, back, comp, SAW
+import durood
+from durood import dad_head, boy_head, baju, hall, DSK
+
+W = "abi_lines"; SR = 48000
+GAP = [.15, .30, .45, .70, .40, .75, .40, .50, .45, .60, .45, .60]
+if len(sys.argv) > 1 and sys.argv[1] == "audio":
+    import soundfile as sf
+    from scipy.signal import butter, sosfilt
+    t = 0; T = []; L = []
+    for i, g in enumerate(GAP):
+        x, _ = sf.read(f"{W}/l{i:02d}.wav"); t += g; T.append((round(t, 3), round(t + len(x) / SR, 3))); L.append(x); t += len(x) / SR
+    D = t + 1.2; m = np.zeros(int(D * SR))
+    for (a, b), x in zip(T, L): i = int(a * SR); m[i:i + len(x)] += x
+    rng = np.random.default_rng(5); n = rng.standard_normal(len(m)); tt = np.arange(len(m)) / SR
+    m += sosfilt(butter(2, [80, 400], "band", fs=SR, output="sos"), n) * .004
+    def knock(at, g=.10):   # door latch click (morning leave, evening return)
+        i = int(at * SR); u = np.arange(int(.09 * SR)) / SR; m[i:i + len(u)] += g * np.sin(2 * np.pi * 420 * u) * np.exp(-u * 60) + g * .6 * rng.standard_normal(len(u)) * np.exp(-u * 90)
+    knock(T[1][0] + 1.6); knock(T[3][0] + .1, .12)
+    sf.write(f"{W}/raw.wav", m, SR); json.dump(dict(T=T, D=D), open("abi_T.json", "w"))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{W}/raw.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", "abi_mix.wav"]); print(D, T); sys.exit()
+
+J = json.load(open("abi_T.json")); T = J["T"]; D = J["D"]
+SHIRT, TODD = h("6F93C9"), h("F2B35B")
+HAIRD = h("231A17")
+def hair(cr, w, y0, y1, o=0):     # replaces the songkok: short hair (dad) / soft tuft (toddler)
+    path(cr, [(-w * .98 + o * .3, y1 * .25), (-w * .9 + o, (y0 + y1) / 2), (-w * .6 + o, y1 + 14), (o * .6, y1 - 6), (w * .6 + o, y1 + 14), (w * .9 + o, (y0 + y1) / 2), (w * .98 + o * .3, y1 * .25), (w * .7 + o * .6, y0 - 8), (o * .6, y0 - 22), (-w * .7 + o * .6, y0 - 8)], ten=.45)
+    paint(cr, HAIRD, lw=2.6, hi=1.6, lo=.8)
+durood.songkok = hair
+def papa(cr, x, y, s, t, br=0., **f): baju(cr, x, y, s, DSK, SHIRT, br, 1.08); dad_head(cr, x, y, s, **f)
+def todd(cr, x, y, s, t, br=0., hop=0., **f):
+    y -= hop; baju(cr, x, y, s * .80, CSK, TODD, br, .80); f.setdefault("es", 1.25); boy_head(cr, x, y, s, **f)
+def morning(cr, t, door=False, floor=1500): living(cr, t, floor, 0, 20, door)
+def night(cr, t, door=True, dark=.5, floor=1500):
+    living(cr, t, floor, 0, 70, door)
+    cr.save(); cr.rectangle(80, 450, 380, 480); cr.clip(); vg(cr, 440, 940, "0E1838", "2A3060"); ell(cr, 330, 560, 40, 40); cr.set_source_rgb(*h("FFF4D0")); cr.fill()
+    for i in range(14): random.seed(i + 40); ell(cr, 90 + random.random() * 360, 460 + random.random() * 300, 3, 3); cr.set_source_rgba(1, 1, 1, .5 + .4 * math.sin(t * 2 + i)); cr.fill()
+    cr.restore(); cr.set_source_rgb(*h("FFFAF0")); cr.rectangle(262, 445, 14, 490); cr.rectangle(80, 680, 380, 14); cr.fill()
+    if door: cr.rectangle(650, 470, 360, floor - 470); cr.set_source_rgb(*h("1A2244")); cr.fill(); glow(cr, 830, 700, 200, h("FFE7A6"), .35)
+    cr.set_source_rgba(.07, .09, .22, max(dark, .55)); cr.rectangle(-400, -200, 1900, 2400); cr.fill(); glow(cr, 560, 1000, 700, h("FFC978"), .32)
+def bag(cr, x, y, s):
+    cr.save(); cr.translate(x, y); cr.scale(s, s); rr(cr, -90, -70, 180, 140, 18); paint(cr, h("3B3F55"), lw=3); stroke(cr, [(-40, -70), (-30, -110), (30, -110), (40, -70)], h("2A2C3A"), 10); cr.restore()
+def mat(cr, t):
+    vg(cr, -100, 1300, "E9DCC6", "F4EAD8"); glow(cr, 760, 600, 700, h("FFF1C8"), .7); vg(cr, 1300, 2200, "CFB48C", "A88A62")
+    cr.save(); cr.translate(540, 1500); cr.scale(1, .42); rr(cr, -300, -560, 600, 1120, 30); paint(cr, h("2F7F7A"), lw=4); rr(cr, -250, -510, 500, 1020, 20); cr.set_source_rgb(*h("3D9A94")); cr.fill()
+    cr.new_path(); cr.move_to(-160, -380); cr.line_to(-160, -160); cr.curve_to(-160, -330, 160, -330, 160, -160); cr.line_to(160, -380); cr.set_source_rgba(*h("F0C96A"), .9); cr.set_line_width(10); cr.stroke(); cr.restore()
+    cr.set_source_rgba(1, .95, .8, .06 + .04 * math.sin(t)); cr.paint()
+
+# ---------- shots ----------
+def s0(t, u, k):     # morning: Papa ready by the door, the little one watching
+    bg = back(lambda cr: (cam(cr, 1.05, 700, 950), morning(cr, t, True)), 7); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1100)
+    papa(cr, 770, 900, 1.30, t, math.sin(t * 2), turn=-.55, lid=blink(u, [1.4]), look=(-.6, .3), smile=.5, brow=(4, 3)); bag(cr, 920, 1560, 1.0)
+    todd(cr, 270, 1370, .95, t, math.sin(t * 2.4), turn=.6, lid=blink(u, [.8, 2.2]), look=(.9, -.7), smile=.4, low=.1, brow=(7, 6)); dust(cr, t, 16, .4); return comp(bg, s)
+def s1(t, u, k):     # "Papa, don't go!"
+    bg = back(lambda cr: (cam(cr, 1.10, 700, 950), morning(cr, t, True)), 7); s, cr = surf(); cam(cr, 1.0 + .07 * k, 420, 1200)
+    papa(cr, 800, 860, 1.30, t, 0, turn=-.85, lid=blink(u, [2.4]), look=(-.9, .7), smile=.1, brow=(9, 2)); bag(cr, 960, 1520, 1.0)
+    cry = seg(u, 2.3, 2.7); todd(cr, 360, 1300 + 6 * math.sin(t * 9) * cry, 1.12, t, 0, tilt=-.06 * cry, turn=.45, lid=blink(u, [1.0]), look=(.9, -.9), smile=lerp(.2, -.7, cry), mo=.55 * cry, low=.1, brow=(lerp(6, 14, cry), lerp(5, -6, cry)), tear=cry * .6)
+    return comp(bg, s)
+def s2(t, u, k):     # at the window, alone, watching the door
+    bg = back(lambda cr: (cam(cr, 1.0, 400, 950), morning(cr, t, False)), 3); s, cr = surf(); cam(cr, 1.0 + .06 * k, 300, 1200)
+    todd(cr, 300, 1330, 1.10, t, math.sin(t * 1.6), tilt=.06, turn=-.35, pitch=-.2, lid=blink(u, [1.5, 4.0]), look=(-.4, -.8), smile=-.2, low=.1, brow=(12, 0)); return comp(bg, s)
+def s3(t, u, k):     # evening: the door opens, "Papa's home!"
+    bg = back(lambda cr: (cam(cr, 1.05, 700, 950), night(cr, t, True, .45)), 6); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1100)
+    papa(cr, 800, 880, 1.30, t, math.sin(t * 2), turn=-.4, lid=blink(u, [1.2]), look=(-.7, .6), smile=.95, brow=(6, 5))
+    hop = abs(math.sin(u * 7)) * 60 * seg(u, .8, 1.2)
+    todd(cr, 330, 1330, 1.12, t, 0, hop=hop, tilt=.05 * math.sin(u * 7), turn=.45, lid=blink(u, [2.6]), look=(.9, -.8), smile=1.0, mo=.45 * seg(u, 1.6, 2.0), low=.15, brow=(8, 9)); dust(cr, t, 20, .5); return comp(bg, s)
+def s4(t, u, k):     # close together: that's love
+    bg = back(lambda cr: (cam(cr, 1.15, 540, 900), night(cr, t, False, .35)), 9); s, cr = surf(); cam(cr, 1.02 + .05 * k, 540, 1150)
+    papa(cr, 690, 1060, 1.36, t, math.sin(t * 1.8), tilt=-.10, turn=-.35, lid=blink(u, [1.9]), look=(-.6, .6), smile=.9, brow=(6, 5))
+    todd(cr, 380, 1300, 1.10, t, math.sin(t * 2), tilt=.12, turn=.35, lid=max(.3, blink(u, [1.0])), look=(.6, -.5), smile=.95, low=.2, brow=(8, 8)); return comp(bg, s)
+def s5(t, u, k):     # hadith: an empty prayer mat, nobody shown
+    s, cr = surf(); cam(cr, 1.0 + .12 * k, 540, 1300); mat(cr, t); dust(cr, t, 26, .5); return img(s)
+def s6(t, u, k):     # Papa kneels to his height
+    bg = back(lambda cr: (cam(cr, 1.08, 700, 950), morning(cr, t, True)), 8); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1200); dn = seg(u, .4, 2.0)
+    papa(cr, 720, lerp(900, 1160, dn), 1.30, t, math.sin(t * 2), tilt=-.05 * dn, turn=-.5, lid=blink(u, [3.0]), look=(-.7, lerp(.3, .1, dn)), smile=.8, brow=(6, 5))
+    todd(cr, 340, 1330, 1.12, t, math.sin(t * 2.2), turn=.45, lid=blink(u, [1.4, 4.6]), look=(.8, lerp(-.8, -.3, dn)), smile=.5, low=.1, brow=(8, 6)); return comp(bg, s)
+_B = [None]
+def s7(t, u, k):     # du'a card over a soft blurred room
+    if _B[0] is None: _B[0] = back(lambda cr: (cam(cr, 1.1, 540, 1100), morning(cr, 3., True)), 16)
+    s, cr = surf(); cr.set_source_rgba(.05, .10, .16, .55); cr.paint()
+    for i in range(22): random.seed(i); x = random.random() * 1080; y = (random.random() * 1900 - t * (14 + 20 * random.random())) % 1900; glow(cr, x, y, 9 + 10 * random.random(), h("FFE3A0"), .45 + .35 * math.sin(t * 2 + i))
+    return comp(_B[0].copy(), s)
+def s9(t, u, k):     # then go: the little one waves from the window, calm
+    bg = back(lambda cr: (cam(cr, 1.0, 400, 950), morning(cr, t, False)), 3); s, cr = surf(); cam(cr, 1.0 + .05 * k, 300, 1200)
+    todd(cr, 300, 1330, 1.10, t, math.sin(t * 1.6), tilt=.05 * math.sin(t * 3), turn=-.25, lid=blink(u, [1.1]), look=(-.3, -.6), smile=.7, low=.15, brow=(7, 7)); return comp(bg, s)
+def s10(t, u, k):    # evening, the first five minutes together
+    bg = back(lambda cr: (cam(cr, 1.05, 540, 1100), night(cr, t, False, .4)), 6); s, cr = surf(); cam(cr, 1.0 + .05 * k, 540, 1150)
+    papa(cr, 700, 1180, 1.30, t, math.sin(t * 1.6), tilt=-.06, turn=-.35, lid=blink(u, [1.3, 3.1]), look=(-.6, .5), smile=.95, mo=.15 * abs(math.sin(t * 6)), brow=(6, 5))
+    todd(cr, 370, 1360, 1.08, t, math.sin(t * 2), tilt=.08 * math.sin(t * 2.5), turn=.35, lid=blink(u, [2.2]), look=(.6, -.5), smile=1.0, mo=.3 * abs(math.sin(t * 4)), low=.18, brow=(8, 9)); dust(cr, t, 20, .5); return comp(bg, s)
+s_ = lambda i: T[i][0] - .08
+SH = [(0, s0), (s_(1), s1), (s_(2), s2), (s_(3), s3), (s_(4), s4), (s_(5), s5), (s_(6), s6), (s_(7), s7), (s_(9), s9), (s_(10), s10), (99, None)]
+CAP = ["Every morning, the same thing.", "Shoes on. Bag in hand. And a little voice: “Papa, don’t go!”", "He’s two. He’s safe at home, well looked after. But he still runs to the door.",
+       "And every evening, he’s the first one there. “Papa’s home!”", "If your little one clings to you like this, that’s not a problem. That’s love.",
+       "Once, the Prophet ﷺ stayed in sujood so long that people worried. He said: “My son climbed onto my back, and I didn’t want to rush him.”",
+       "So before you leave, kneel down to his height, and say what the Prophet ﷺ said when he said goodbye:", "", "", "Then go. He’s in the best hands.",
+       "And when you come home, give him the first five minutes.", "Send this to a parent whose little one does this."]
+GOLDW = {5, 6, 11}
+AM = lambda s: ImageFont.truetype("/home/claude/g13/lib/fonts/Amiri-Bold.ttf", s)
+def caption(d, t):
+    i = max([j for j, (a, b) in enumerate(T) if a - .05 <= t] or [0]); a, b = T[i]
+    if not CAP[i]: return
+    if t > b + (.9 if i + 1 >= len(T) else T[i + 1][0] - b): return
+    f = F(56 if len(CAP[i]) > 90 else 60); ws = CAP[i].split(" "); fo = lambda q: SAW if "ﷺ" in q else f; wd = lambda q: d.textlength(q, font=fo(q)); sp = d.textlength(" ", font=f)
+    lines, cur, cw = [], [], 0
+    for q in ws:
+        if cur and cw + sp + wd(q) > 880: lines.append((cur, cw)); cur, cw = [], 0
+        cw += wd(q) + (sp if cur else 0); cur.append(q)
+    lines.append((cur, cw)); y = 392
+    for L, Wd in lines:
+        d.rounded_rectangle((540 - Wd / 2 - 32, y - 42, 540 + Wd / 2 + 32, y + 42), 24, fill=(13, 20, 43, 226)); x = 540 - Wd / 2
+        for q in L: d.text((x, y - (6 if "ﷺ" in q else 0)), q, font=fo(q), fill=(250, 208, 110) if i in GOLDW else (255, 255, 255), anchor="lm"); x += wd(q) + sp
+        y += 84
+def mx(a, b, k): return tuple(int(lerp(x, y, k)) for x, y in zip(a, b))
+def card(d, t):
+    DK = (16, 30, 46); G_, W_, M_ = (246, 208, 112), (255, 252, 240), (127, 224, 200)
+    d.rounded_rectangle((50, 560, 1030, 1500), 44, fill=DK + (236,), outline=(240, 201, 106, 255), width=4)
+    on = seg(t, T[7][0] - .1, T[7][0] + .4); d.text((540, 720), "أَسْتَوْدِعُكَ اللَّهَ", font=AM(104), fill=mx(DK, G_, on), anchor="mm", direction="rtl", language="ar")
+    d.text((540, 880), "الَّذِي لَا تَضِيعُ وَدَائِعُهُ", font=AM(96), fill=mx(DK, G_, on), anchor="mm", direction="rtl", language="ar")
+    d.text((540, 1010), "Astawdi‘ukallāh, alladhī lā tadī‘u wadā’i‘uh", font=F(38, "Poppins-SemiBold"), fill=mx(DK, M_, on), anchor="mm")
+    d.line((330, 1080, 750, 1080), fill=(240, 201, 106, 130), width=3); e = seg(t, T[8][0] - .1, T[8][0] + .4)
+    for j, s_t in enumerate(["I leave you in the care of Allah,", "whose trusts are never lost."]): d.text((540, 1160 + j * 70), s_t, font=F(50, "Poppins-SemiBold"), fill=mx(mx(DK, W_, .3), W_, e), anchor="mm")
+    d.text((540, 1430), "Sunan Ibn Majah 2825 · Sahih (Darussalam)", font=F(30, "Poppins-SemiBold"), fill=mx(DK, G_, .85), anchor="mm")
+def ref(d, t, a0, b0, l1, l2, y=1500):
+    if a0 < t < b0:
+        a = int(255 * seg(t, a0, a0 + .4)); d.rounded_rectangle((150, y, 930, y + 134), 28, fill=(13, 20, 43, int(a * .92)), outline=(240, 201, 106, a), width=3)
+        d.text((540, y + 46), l1, font=F(40), fill=(240, 201, 106, a), anchor="mm"); d.text((540, y + 98), l2, font=F(28, "Poppins-SemiBold"), fill=(255, 255, 255, a), anchor="mm")
+def overlay(im, t):
+    d = ImageDraw.Draw(im, "RGBA"); d.rounded_rectangle((42, 92, 1038, 306), 34, fill=(13, 20, 43, 238), outline=(240, 201, 106, 255), width=4)
+    for y, s_t, c, z in ((160, "CLINGY TODDLER?", (255, 255, 255), 60), (244, "SAY THIS BEFORE YOU LEAVE", (240, 201, 106), 46)): d.text((540, y), s_t, font=F(z), fill=c, anchor="mm")
+    if s_(7) <= t < s_(9): card(d, t)
+    else: caption(d, t)
+    ref(d, t, T[5][0] + .4, T[6][0] - .1, "Sunan an-Nasa’i 1141 · Sahih", "Narrated by Shaddad ibn al-Had, radiyallahu anhu", 1640)
+    d.text((540, 1810), "QURAN EXPLAINED SIMPLY", font=F(30), fill=(255, 236, 190, 190), anchor="mm", stroke_width=2, stroke_fill=(60, 30, 20, 120)); return im
+def frame(t):
+    i = max(j for j, x in enumerate(SH) if x[0] <= t + 1e-6); a, fn = SH[i]; b = min(SH[i + 1][0], D); im = fn(t, t - a, cl((t - a) / max(b - a, .01))); im.putalpha(255)
+    return overlay(Image.alpha_composite(im, vignette()), t).convert("RGB")
+if __name__ == "__main__":
+    if sys.argv[1] == "stills":
+        ts = list(map(float, sys.argv[3:]))
+        with Pool(4) as P: I = P.map(frame, ts)
+        c = 6; r = (len(I) + c - 1) // c; z = (360, 640); o = Image.new("RGB", (z[0] * c, z[1] * r)); [o.paste(i.resize(z), (z[0] * (j % c), z[1] * (j // c))) for j, i in enumerate(I)]; o.save(sys.argv[2], quality=90)
+    else:
+        p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", "30", "-i", "-", "-i", "abi_mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "19", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", sys.argv[2]], stdin=subprocess.PIPE)
+        with Pool(4) as P:
+            for im in P.imap(frame, [i / 30 for i in range(int(D * 30))], chunksize=6): p.stdin.write(im.tobytes())
+        p.stdin.close(); p.wait()
