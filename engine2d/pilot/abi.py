@@ -13,6 +13,8 @@ from durood import dad_head, boy_head, baju, hall, DSK
 
 W = "abi_lines"; SR = 48000
 GAP = [.15, .30, .45, .70, .40, .75, .40, .50, .45, .60, .45, .60]
+import os as _os
+if _os.environ.get("FRONT"): GAP[0] = 1.6     # his real 'Papa, don't go!' opens the video
 if len(sys.argv) > 1 and sys.argv[1] == "audio":
     import soundfile as sf
     from scipy.signal import butter, sosfilt
@@ -50,6 +52,8 @@ if len(sys.argv) > 1 and sys.argv[1] == "audio":
     import os
     FOLEY = not os.environ.get("NOFOLEY")
     if FOLEY: keys(T[1][0] + .9); latch(T[1][0] + 2.2, .18)
+    if os.environ.get("FRONT"):
+        kd, _ = sf.read("/home/claude/sonvoice/kid_dontgo.wav"); add(.2, kd)
     cb, _ = sf.read(f"{W}/cry_bed.wav")     # his real crying (from Nazz's video), starts just before 'Papa, don't go', ducked under it
     a0 = T[1][0] + 3.0; n = len(cb); tt2 = a0 + np.arange(n) / SR; k0, k1 = T[1][0] + 3.7, T[1][1]
     duck = np.where(tt2 < k0, 1.0, np.where(tt2 < k1, .28, .35)); duck = np.convolve(duck, np.ones(2400) / 2400, "same")
@@ -59,7 +63,7 @@ if len(sys.argv) > 1 and sys.argv[1] == "audio":
         office(T[2][0] + 2.8, T[3][0] - .2)
         creak(T[3][0] + .25); latch(T[3][0] + .15, .2); steps(T[3][0] + 1.9, 7)
         tap(T[10][0] + .5, .2); wheels(T[10][0] + 1.5, 1.3); wheels(T[11][0] - .2, 1.3)
-    sf.write(f"{W}/raw.wav", m, SR); json.dump(dict(T=T, D=D), open("abi_T.json", "w"))
+    sf.write(f"{W}/raw.wav", m, SR); json.dump(dict(T=T, D=D), open(os.environ.get("TOUT", "abi_T.json"), "w"))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{W}/raw.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", os.environ.get("MIXOUT", "abi_mix.wav")]); print(D, T); sys.exit()
 
 J = json.load(open("abi_T.json")); T = J["T"]; D = J["D"]

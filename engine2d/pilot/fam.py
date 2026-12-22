@@ -8,7 +8,8 @@ from PIL import Image, ImageDraw, ImageFont
 from cast3 import h, lerp, cl, seg, spring, path, paint, stroke, ell, glow, sh, mix
 from gentle import surf, img, vg, rr, dust, cam, F, vignette, blur
 
-J = json.load(open("abi_T.json")); T = J["T"]; D = J["D"]
+import os
+J = json.load(open(os.environ.get("TJSON", "abi_T.json"))); T = J["T"]; D = J["D"]
 FONT = "/home/claude/g13/lib/fonts/"
 LORA = lambda s: ImageFont.truetype(FONT + "Lora.ttf", s)
 AMI = lambda s: ImageFont.truetype(FONT + "Amiri-Bold.ttf", s)
@@ -222,16 +223,18 @@ def overlay(im, t):
     bubble(d, t, T[1][0] + 3.72, T[2][0] - .05, "Papa, don’t go!", 470, 980); bubble(d, t, T[3][0] + 3.25, T[4][0], "Papa!", 360, 1060)
     if i == 5:      # hadith card
         k = seg(t, T[5][0], T[5][0] + .5); g = (233, 184, 98, int(255 * k)); w_ = (255, 250, 238, int(255 * k))
-        d.text((540, 620), "إِنَّ ابْنِي ارْتَحَلَنِي", font=AMI(96), fill=g, anchor="mm", direction="rtl", language="ar")
+        d.text((540, 620), "ابْنِي ارْتَحَلَنِي", font=AMI(96), fill=g, anchor="mm", direction="rtl", language="ar")
         d.text((540, 760), "فَكَرِهْتُ أَنْ أُعَجِّلَهُ", font=AMI(96), fill=g, anchor="mm", direction="rtl", language="ar")
         k2 = seg(t, T[5][0] + 6.5, T[5][0] + 7.0)
         for j, s_ in enumerate(["“My son climbed onto my back,", "and I didn’t want to rush him.”"]): d.text((540, 900 + j * 70), s_, font=LORA(52), fill=(255, 250, 238, int(255 * k2)), anchor="mm")
-        d.text((540, 1060), "SUNAN AN-NASA’I 1141 · SAHIH", font=F(28), fill=(233, 184, 98, int(200 * k)), anchor="mm")
+        d.text((540, 1050), "(his grandson, al-Hasan or al-Husayn)", font=LORA(36), fill=(255, 236, 200, int(210 * k2)), anchor="mm")
+        d.text((540, 1130), "SUNAN AN-NASA’I 1141 · SAHIH", font=F(28), fill=(233, 184, 98, int(200 * k)), anchor="mm")
     if i in (7, 8):  # du'a card
         k = seg(t, T[7][0] - .1, T[7][0] + .4); g = (233, 184, 98, int(255 * k))
         d.text((540, 600), "أَسْتَوْدِعُكَ اللَّهَ", font=AMI(104), fill=g, anchor="mm", direction="rtl", language="ar")
         d.text((540, 750), "الَّذِي لَا تَضِيعُ وَدَائِعُهُ", font=AMI(96), fill=g, anchor="mm", direction="rtl", language="ar")
-        d.text((540, 880), "Astawdi‘ukallāh, alladhī lā tadī‘u wadā’i‘uh", font=F(36, "Poppins-SemiBold"), fill=(255, 236, 200, int(220 * k)), anchor="mm")
+        d.text((540, 480), "A FAREWELL DU’A YOU CAN SAY", font=F(30), fill=(233, 184, 98, int(220 * k)), anchor="mm")
+        d.text((540, 880), "Astawdi‘uka-llāha alladhī lā taḍī‘u wadā’i‘uh", font=LORA(40), fill=(255, 236, 200, int(230 * k)), anchor="mm")
         e = seg(t, T[8][0] - .1, T[8][0] + .4)
         for j, s_ in enumerate(["“I leave you in the care of Allah,", "whose trusts are never lost.”"]): d.text((540, 1000 + j * 70), s_, font=LORA(52), fill=(255, 250, 238, int(255 * e)), anchor="mm")
         d.text((540, 1160), "SUNAN IBN MAJAH 2825 · SAHIH", font=F(28), fill=(233, 184, 98, int(200 * k)), anchor="mm")
