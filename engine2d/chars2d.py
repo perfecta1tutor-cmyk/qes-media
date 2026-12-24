@@ -186,10 +186,16 @@ class Person:
         line(cr, [(0, hy + 10), (-6, hy + 34), (4, hy + 38)], shade(self.skin, 0.7), 4)
         # beard
         if self.kind == "man" and self.beard:
-            cr.new_path(); cr.move_to(-hw + 6, hy + 34); cr.curve_to(-hw + 14, hy + 130, hw - 14, hy + 130, hw - 6, hy + 34)
-            cr.curve_to(hw - 20, hy + 60, -hw + 20, hy + 60, -hw + 6, hy + 34); col(cr, self.hair, 0.92); cr.fill()   # full beard: no skin gap under the mouth
-            cr.new_path(); cr.move_to(-32, hy + 57); cr.curve_to(-14, hy + 46, 14, hy + 46, 32, hy + 57)
-            col(cr, self.hair, 0.9); cr.set_line_width(9); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+            bc = self.hair
+            cr.new_path(); cr.move_to(-hw - 2, hy - 8)
+            cr.curve_to(-hw + 2, hy + 70, -70, hy + hh + 40, 0, hy + hh + 34)
+            cr.curve_to(70, hy + hh + 40, hw - 2, hy + 70, hw + 2, hy - 8)
+            cr.line_to(hw - 16, hy - 6); cr.curve_to(hw - 22, hy + 46, 60, hy + 40, 34, hy + 50)
+            cr.curve_to(14, hy + 44, -14, hy + 44, -34, hy + 50)
+            cr.curve_to(-60, hy + 40, -hw + 22, hy + 46, -hw + 16, hy - 6); cr.close_path()
+            col(cr, bc); cr.fill_preserve(); outline(cr, lw=5)
+            for k in range(5):
+                xx = -50 + k * 25; line(cr, [(xx, hy + 92), (xx + 4, hy + 112)], shade(bc, 1.9), 3, 0.5)
         # mouth
         curve, mw, mopen = E["mouth"]
         mo = mopen + talk * 16
