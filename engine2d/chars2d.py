@@ -197,9 +197,15 @@ class Person:
         if mo > 2:
             cr.new_path(); cr.move_to(-w2, my); cr.curve_to(-w2 / 2, my + curve * 0.6 - 2, w2 / 2, my + curve * 0.6 - 2, w2, my)
             cr.curve_to(w2 / 2, my + mo + curve * 0.3, -w2 / 2, my + mo + curve * 0.3, -w2, my); cr.close_path()
-            col(cr, h("7A2E2E")); cr.fill_preserve(); outline(cr, lw=4)
+            col(cr, h("7A2E2E")); cr.fill_preserve()
+            if self.kind == "man" and self.beard: col(cr, h("D98A78")); cr.set_line_width(7); cr.stroke()
+            else: outline(cr, lw=4)
         else:
-            line(cr, [(-w2, my), (0, my + curve), (w2, my)], INK, 5)
+            bearded = self.kind == "man" and self.beard
+            if bearded:   # lips stay visible on top of the beard
+                line(cr, [(-w2, my), (0, my + curve), (w2, my)], h("D98A78"), 9)
+            else:
+                line(cr, [(-w2, my), (0, my + curve), (w2, my)], INK, 5)
         cr.restore()
 
 def arm_phone_ear(side="R"):   # hand at the side of the head
