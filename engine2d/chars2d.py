@@ -187,7 +187,7 @@ class Person:
         # beard
         if self.kind == "man" and self.beard:
             cr.new_path(); cr.move_to(-hw + 6, hy + 34); cr.curve_to(-hw + 14, hy + 130, hw - 14, hy + 130, hw - 6, hy + 34)
-            cr.curve_to(hw - 30, hy + 100, -hw + 30, hy + 100, -hw + 6, hy + 34); col(cr, self.hair, 0.92); cr.fill()
+            cr.curve_to(hw - 20, hy + 60, -hw + 20, hy + 60, -hw + 6, hy + 34); col(cr, self.hair, 0.92); cr.fill()   # full beard: no skin gap under the mouth
             cr.new_path(); cr.move_to(-32, hy + 57); cr.curve_to(-14, hy + 46, 14, hy + 46, 32, hy + 57)
             col(cr, self.hair, 0.9); cr.set_line_width(9); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
         # mouth
