@@ -80,6 +80,11 @@ for n in range(N):
             s2='Quran 2:67-74 Explained  ·  Episode 9'; d.text((960-d.textlength(s2,font=f2)/2,560),s2,font=f2,fill=(255,255,255,int(255*a)))
         if sc in ('town','town2','field0'): chip(fr,'Tafsir Ibn Kathir 2:67-73',lt-0.5)
         if sc.startswith('door'): chip(fr,'Tafsir Ibn Kathir 2:72-73',lt-0.3)
+        if sc=='door2':
+            d=ImageDraw.Draw(fr); f1=F(A,120); s1='THE TRUTH CAME OUT'; ee=back(lt/0.5)
+            if ee>0.02:
+                L1=Image.new('RGBA',(1400,180),(0,0,0,0)); dl=ImageDraw.Draw(L1); dl.text((700-dl.textlength(s1,font=f1)/2,10),s1,font=f1,fill=GOLD,stroke_width=7,stroke_fill=(10,10,20))
+                L1=L1.resize((max(1,int(1400*ee)),max(1,int(180*ee)))); fr.alpha_composite(L1,(int(960-L1.width/2),int(150-L1.height/2+60)))
         if sc=='room0': chip(fr,'Fictional family story. Verses shown with their meaning; tafsir points labelled.',lt,y=40,x=40)
         if sc in OT:
             d=ImageDraw.Draw(fr); a1,a2=OT[sc]; f1=F(A,110); f2=F(A,80)

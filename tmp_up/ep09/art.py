@@ -107,7 +107,7 @@ def room(t,phase,lt):
     dad_talk=phase in (1,3,5,8,10,13)
     ray_talk=phase in (2,4,6,9,11,12)
     dadx=1480; dady=560
-    if phase>=7 and phase<14: dadx,dady=1380,560
+    if phase>=7 and phase<14: dadx,dady=1300,610
     person(d,rx,560,arms='shrug' if phase in (2,4,6,9) else ('carry' if phase in (14,15) and tidy<1 else 'down'),t=t,k=1.1,talk=ray_talk,hold=(60,150,90),look=1,**RAY)
     if phase<16: person(d,dadx,dady-40,arms='point' if phase==1 else 'down',t=t,k=1.25,talk=dad_talk,look=-1,**DAD)
     if phase==16:
