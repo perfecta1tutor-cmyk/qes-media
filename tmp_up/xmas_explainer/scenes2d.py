@@ -27,18 +27,27 @@ def person(d,x,y,body,skin=(224,172,122),kufi=False,beard=False,arms='down',t=0,
     # legs
     d.rounded_rectangle([S(x-30*k),S(y+120*k),S(x-8*k),S(y+230*k)],S(10*k),fill=(50,55,75)); d.rounded_rectangle([S(x+8*k),S(y+120*k),S(x+30*k),S(y+230*k)],S(10*k),fill=(50,55,75))
     d.rounded_rectangle([S(x-55*k),S(y),S(x+55*k),S(y+140*k)],S(40*k),fill=body)
-    # arms
+    # arms (round-capped limbs, small round hands)
+    def limb(p,q,w,col):
+        d.line([S(p[0]),S(p[1]),S(q[0]),S(q[1])],fill=col,width=S(w))
+        for (ux,uy) in (p,q): d.ellipse([S(ux-w/2),S(uy-w/2),S(ux+w/2),S(uy+w/2)],fill=col)
+    def hand(c,r=15):
+        d.ellipse([S(c[0]-r*k),S(c[1]-r*k),S(c[0]+r*k),S(c[1]+r*k)],fill=skin)
+    sh_l=(x-48*k,y+28*k); sh_r=(x+48*k,y+28*k); aw=24*k
     if arms=='down':
-        d.rounded_rectangle([S(x-75*k),S(y+15*k),S(x-50*k),S(y+120*k)],S(12*k),fill=body); d.rounded_rectangle([S(x+50*k),S(y+15*k),S(x+75*k),S(y+120*k)],S(12*k),fill=body)
+        for sh,sg in ((sh_l,-1),(sh_r,1)):
+            e=(x+sg*62*k,y+75*k); hd=(x+sg*60*k,y+118*k); limb(sh,e,aw,body); limb(e,hd,aw,body); hand(hd)
     elif arms=='wave':
-        d.rounded_rectangle([S(x-75*k),S(y+15*k),S(x-50*k),S(y+120*k)],S(12*k),fill=body)
-        a=-1.9+0.35*math.sin(t*7)*wave; ex=x+60*k+110*k*math.cos(a); ey=y+25*k+110*k*math.sin(a)
-        d.line([S(x+60*k),S(y+25*k),S(ex),S(ey)],fill=body,width=S(26*k)); d.ellipse([S(ex-16*k),S(ey-16*k),S(ex+16*k),S(ey+16*k)],fill=skin)
+        e=(x-62*k,y+75*k); hd=(x-58*k,y+118*k); limb(sh_l,e,aw,body); limb(e,hd,aw,body); hand(hd)
+        ang=0.35*math.sin(t*7)*wave
+        el=(x+85*k,y-5*k); hx=el[0]+55*k*math.sin(ang); hy=el[1]-55*k*math.cos(ang)
+        limb(sh_r,el,aw,body); limb(el,(hx,hy),aw,body); hand((hx,hy),16)
     elif arms=='dua':
-        for sgn in (-1,1):
-            d.line([S(x+sgn*58*k),S(y+25*k),S(x+sgn*62*k),S(y+75*k)],fill=body,width=S(24*k))
-            d.line([S(x+sgn*62*k),S(y+75*k),S(x+sgn*26*k),S(y+55*k)],fill=body,width=S(22*k))
-            d.ellipse([S(x+sgn*26*k-24*k),S(y+28*k),S(x+sgn*26*k+24*k),S(y+60*k)],fill=skin)
+        for sh,sg in ((sh_l,-1),(sh_r,1)):
+            e=(x+sg*58*k,y+85*k); hd=(x+sg*20*k,y+62*k); limb(sh,e,aw,body); limb(e,hd,aw,body)
+        # cupped hands together, palms up
+        d.chord([S(x-40*k),S(y+38*k),S(x+40*k),S(y+82*k)],0,180,fill=skin)
+        d.line([S(x),S(y+60*k),S(x),S(y+80*k)],fill=(190,140,100),width=S(3*k))
     # head
     d.ellipse([S(x-42*k),S(y-95*k),S(x+42*k),S(y-10*k)],fill=skin)
     if beard: d.chord([S(x-42*k),S(y-75*k),S(x+42*k),S(y+5*k)],0,180,fill=(60,40,30))
