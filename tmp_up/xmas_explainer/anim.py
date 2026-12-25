@@ -109,7 +109,7 @@ def title2(fr,t,t0,k1,k2,y1=330,y2=500):
     put(fr,TX[k2],540,y2,scale=back((t-t0-0.2)/0.45))
 def ref(fr,t,t0,k,y=1400):
     put(fr,TX[k],540+300*(1-ease((t-t0)/0.5)),y,alpha=ease((t-t0)/0.5))
-p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i','../x/vo.mp3','-i','pad.wav','-filter_complex','[1:a][2:a]amix=inputs=2:duration=longest:normalize=0[a]','-map','0:v','-map','[a]','-t',f'{END}','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','xmas_explainer_v4.mp4'],stdin=subprocess.PIPE)
+p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i','../x/vo.mp3','-i','pad.wav','-filter_complex','[1:a][2:a]amix=inputs=2:duration=longest:normalize=0[a]','-map','0:v','-map','[a]','-t',f'{END}','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','xmas_explainer_v5.mp4'],stdin=subprocess.PIPE)
 cur_img={}
 for n in range(N):
     t=n/FPS; fr=background(t)
@@ -123,16 +123,13 @@ for n in range(N):
             put(fr,TX['i1'],540,380,scale=1+0.03*math.sin(t*4))
             put(fr,TX['i2'],540,560,scale=back((t-2.1)/0.45))
             # calendar slides in on 2.2
-            put(fr,CAL24,540,1000,scale=0.8*(0.7+0.3*back(t/0.5)),rot=-4*math.sin(t*1.5))
+            put(fr,CAL25,540,1000,scale=0.8*(0.7+0.3*back(t/0.5)),rot=-4*math.sin(t*1.5))
         else:
             if t<7.21: title2(fr,t,4.702,'i3','i4',360,560)
             else: title2(fr,t,7.21,'i5','i6',360,560)
-            fl=(t-4.702)/0.5
-            if fl<0.5: c=CAL24; sy=1-2*fl
-            else: c=CAL25; sy=min(1,2*fl-1)
-            sy=max(0.02,sy); cc=c.resize((c.width,max(1,int(c.height*sy))))
+            cc=CAL25
             s_=0.85 if t<7.21 else 0.85-0.25*ease((t-7.21)/0.6)
-            put(fr,cc,540,1000,scale=s_,rot=-4*math.sin(t*1.5))
+            shk=10*math.sin((t-4.702)*35)*max(0,1-(t-4.702)/0.5); put(fr,cc,540+shk,1000,scale=s_,rot=-4*math.sin(t*1.5))
             if t>5.3: put(fr,QM,800,830 if t<7.21 else 900,scale=back((t-5.3)/0.4)*(1 if t<7.21 else 0.8),rot=12)
         # flash transition
         if t>9.2: fr.alpha_composite(Image.new('RGBA',(W,H),(255,240,210,int(200*ease((t-9.2)/0.2)))))
