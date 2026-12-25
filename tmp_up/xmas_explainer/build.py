@@ -50,7 +50,7 @@ bk=bokeh()
 bk.save(f'{O}/bg_bokeh.png'); calendar(bk).save(f'{O}/bg_cal.png'); navy().save(f'{O}/bg_navy.png')
 # --- scenes: (start,end,source,params)
 SC=[
- (0,9.404,'img',f'{O}/bg_bokeh.png'),
+ (0,9.404,'raw',f'{O}/intro.mp4'),
  (9.404,11.442,'vid',(f'{X}/fm.mp4',12.0,700)),
  (11.442,16.118,'vid',(f'{X}/fm.mp4',30.2,-1)),
  (16.118,20.715,'vid',(f'{X}/maryam.mp4',0.3,900)),
@@ -65,7 +65,9 @@ SC=[
 segs=[]
 for i,(a,b,kind,src) in enumerate(SC):
     dur=b-a; out=f'{O}/seg{i:02d}.mp4'; NF=round(b*FPS)-round(a*FPS)
-    if kind=='img':
+    if kind=='raw':
+        cmd=['ffmpeg','-loglevel','error','-y','-i',src,'-frames:v',str(NF),'-r',str(FPS),'-pix_fmt','yuv420p','-c:v','libx264','-preset','veryfast','-crf','18',out]
+    elif kind=='img':
         vf=f"scale=1180:-1,zoompan=z='min(1+0.0006*on,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={int(dur*FPS)+2}:s={W}x{H}:fps={FPS}"
         cmd=['ffmpeg','-loglevel','error','-y','-loop','1','-i',src,'-vf',vf,'-frames:v',str(NF),'-r',str(FPS),'-pix_fmt','yuv420p','-c:v','libx264','-preset','veryfast','-crf','18',out]
     else:
@@ -126,6 +128,6 @@ for j,(a,b,p) in enumerate(T):
     nl=f'[v{j}]'; fc.append(f"{last}[{j+1}:v]overlay=0:0:enable='between(t,{a:.3f},{b:.3f})'{nl}"); last=nl
 na=len(T)+1
 fc.append(f"[{na}:a]volume=1.0[vo];[{na+1}:a]volume=1.0[m];[vo][m]amix=inputs=2:duration=longest:normalize=0[a]")
-cmd=['ffmpeg','-loglevel','error','-y']+inp+['-filter_complex',';'.join(fc),'-map',last,'-map','[a]','-t',f'{END}','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',f'{O}/xmas_explainer_v1.mp4']
+cmd=['ffmpeg','-loglevel','error','-y']+inp+['-filter_complex',';'.join(fc),'-map',last,'-map','[a]','-t',f'{END}','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',f'{O}/xmas_explainer_v2.mp4']
 subprocess.run(cmd,check=True)
 print('done',len(CAP),'captions')
