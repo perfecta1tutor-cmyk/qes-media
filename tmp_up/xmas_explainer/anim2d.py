@@ -94,7 +94,7 @@ TX={k:tl(*v) for k,v in {
  'a1':('A MIRACULOUS BIRTH',A,130,WHITE),'a2':('Quran 19:20-21',P,54,MINT,4),
  'b1':('A MESSENGER OF ALLAH',A,120,GOLD),'b2':('NOT GOD',A,150,WHITE),'b3':('Quran 4:171',P,54,MINT,4),
  'c1':('WE WORSHIP',A,140,WHITE),'c2':('ALLAH ALONE',A,140,GOLD),'c3':('Quran 19:35-36',P,54,MINT,4),
- 'd1':('A PALM TREE. FRESH DATES.',A,105,WHITE),'d2':('NO BIRTH DATE.',A,140,GOLD),'d3':('Quran 19:23-25',P,54,MINT,4),
+ 'd1':('A PALM TREE. FRESH DATES.',A,105,WHITE),'d0a':('WHEN WAS',A,160,WHITE),'d0b':('HE BORN?',A,160,GOLD),'c4':('Christmas is not an Islamic festival',P,50,(30,30,40),0),'d2':('NO BIRTH DATE.',A,140,GOLD),'d3':('Quran 19:23-25',P,54,MINT,4),
  'e1':('EXACT DATE UNKNOWN',A,130,GOLD),'e2':('A traditional date, not a confirmed birthday',P,44,WHITE,4),
  'f1':('DID HE DIE',A,170,WHITE),'f2':('FOR OUR SINS?',A,170,GOLD),'f3':('NEITHER KILLED',A,160,WHITE),'f4':('NOR CRUCIFIED',A,160,WHITE),'f5':('Quran 4:157',P,60,MINT,4),'f6':('ALLAH RAISED',A,170,GOLD),'f7':('HIM UP',A,170,GOLD),'f8':('Quran 4:158',P,60,MINT,4),
  'g1':('NO SOUL BEARS',A,140,WHITE),'g2':("ANOTHER'S SINS",A,140,GOLD),'g3':('Quran 6:164 · 39:53',P,54,MINT,4),
@@ -117,7 +117,7 @@ def title2(fr,t,t0,k1,k2,y1=330,y2=500):
     put(fr,TX[k2],540,y2,scale=back((t-t0-0.2)/0.45))
 def ref(fr,t,t0,k,y=1400):
     put(fr,TX[k],540+300*(1-ease((t-t0)/0.5)),y,alpha=ease((t-t0)/0.5))
-p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i','../x/vo.mp3','-i','pad.wav','-filter_complex','[1:a][2:a]amix=inputs=2:duration=longest:normalize=0[a]','-map','0:v','-map','[a]','-t',f'{END}','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','xmas_explainer_v7.mp4'],stdin=subprocess.PIPE)
+p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i','../x/vo.mp3','-i','pad.wav','-filter_complex','[1:a][2:a]amix=inputs=2:duration=longest:normalize=0[a]','-map','0:v','-map','[a]','-t',f'{END}','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','xmas_explainer_v9.mp4'],stdin=subprocess.PIPE)
 cur_img={}
 for n in range(N):
     t=n/FPS; fr=background(t)
@@ -143,8 +143,16 @@ for n in range(N):
         if t<11.442: title2(fr,t,9.404,'q1','q2'); 
         elif t<16.118: put(fr,TX['a1'],540,380,scale=back((t-11.442)/0.45)); ref(fr,t,11.9,'a2')
         elif t<20.715: put(fr,TX['b1'],540,330,alpha=ease((t-16.118)/0.4)); put(fr,TX['b2'],540,510,scale=back((t-17.6)/0.4)); ref(fr,t,16.6,'b3')
-        elif t<26.122: title2(fr,t,20.715,'c1','c2'); ref(fr,t,21.2,'c3')
-        else: put(fr,TX['d1'],540,330,alpha=ease((t-26.122)/0.4)); put(fr,TX['d2'],540,500,scale=back((t-31.0)/0.45)); ref(fr,t,28.0,'d3')
+        elif t<26.122:
+            title2(fr,t,20.715,'c1','c2')
+            if t<22.9: ref(fr,t,21.2,'c3')
+            if t>22.9:
+                e=back((t-22.9)/0.45); chip=TX['c4']; bx=Image.new('RGBA',(chip.width+50,chip.height+24),(0,0,0,0)); ImageDraw.Draw(bx).rounded_rectangle([0,0,bx.width-1,bx.height-1],30,fill=GOLD); bx.alpha_composite(chip,(25,12))
+                put(fr,bx,540,1400,scale=e)
+        else:
+            if t<27.85: title2(fr,t,26.122,'d0a','d0b')
+            else: put(fr,TX['d1'],540,330,scale=back((t-27.85)/0.45)); put(fr,TX['d2'],540,500,scale=back((t-31.6)/0.45))
+            ref(fr,t,28.3,'d3')
         if t<9.6: fr.alpha_composite(Image.new('RGBA',(W,H),(255,240,210,int(200*(1-ease((t-9.404)/0.2))))))
     elif t<38.975:
         put(fr,TX['e1'],540,350,scale=back((t-33.5)/0.45))
