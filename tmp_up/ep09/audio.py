@@ -6,7 +6,7 @@ idx_intro=[i for i,(sc,tx) in enumerate(L) if sc=='INTRO'][0]  # lines before in
 starts=[l['startSeconds'] for l in lines]; dur=J['durationSeconds']
 cut=starts[idx_intro]  # VO time where part B begins
 json.dump({'starts':starts,'dur':dur,'intro_at':cut},open('timing.json','w'))
-INTRO=7.5; END=dur+INTRO+3.0
+INTRO=7.5; END=dur+INTRO+1.5+25.0
 subprocess.run(['ffmpeg','-loglevel','error','-y','-i','vo.mp3','-i','intro.mp4',
  '-f','lavfi','-i',f'sine=f=110:d={END}','-f','lavfi','-i',f'sine=f=164.8:d={END}','-f','lavfi','-i',f'sine=f=220:d={END}',
  '-filter_complex',

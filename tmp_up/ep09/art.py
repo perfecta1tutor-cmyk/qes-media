@@ -234,3 +234,13 @@ def text_card(title,body,label,lt,bg=((30,50,40),(15,30,25))):
     for ln in wrap(d,body,bf,1500): d.text((960-d.textlength(ln,font=bf)/2,y),ln,font=bf,fill=(255,255,255,int(255*ease((lt-0.4)/0.5)))); y+=72
     lf=F(P,32); d.text((960-d.textlength(label,font=lf)/2,900),label,font=lf,fill=MINT)
     return im
+
+def endscreen(t,lt):
+    im=grad((18,30,60),(10,18,40)); d=ImageDraw.Draw(im)
+    f=F(A,110); s='THANK YOU FOR WATCHING'; d.text((960-d.textlength(s,font=f)/2,110),s,font=f,fill=GOLD,stroke_width=6,stroke_fill=(10,10,20))
+    # two end-screen placeholders (YouTube elements go here)
+    for (x0,lab) in ((260,'WATCH NEXT'),(1100,'PREVIOUS: EP 8')):
+        d.rounded_rectangle([x0,360,x0+560,675],26,outline=(255,255,255),width=5); lf=F(P,40); d.text((x0+280-d.textlength(lab,font=lf)/2,700),lab,font=lf,fill=WHITE)
+    e=0.5+0.5*math.sin(lt*3)
+    d.ellipse([860,800,1060,1000],fill=(200,40,45)); sf=F(P,34); s2='SUBSCRIBE'; d.text((960-d.textlength(s2,font=sf)/2,880),s2,font=sf,fill=WHITE)
+    return im

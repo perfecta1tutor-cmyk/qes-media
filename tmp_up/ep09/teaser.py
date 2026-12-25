@@ -21,7 +21,7 @@ CAP=[]
 for s,a,dd,t0,tx in segs:
     w=tx.split(); ch=[' '.join(w[i:i+4]) for i in range(0,len(w),4)]; tot=sum(len(c) for c in ch); tt=t0
     for c in ch: d_=dd*len(c)/tot; CAP.append((tt,tt+d_,c)); tt+=d_
-p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{W2}x{H2}','-r',str(FPS),'-i','-','-i','teaser_audio.wav','-map','0:v','-map','1:a','-t',f'{END}','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','ep9_teaser_v2.mp4'],stdin=subprocess.PIPE)
+p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{W2}x{H2}','-r',str(FPS),'-i','-','-i','teaser_audio.wav','-map','0:v','-map','1:a','-t',f'{END}','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','ep9_teaser_v3.mp4'],stdin=subprocess.PIPE)
 bg=Image.new('RGBA',(W2,H2)); dbg=ImageDraw.Draw(bg)
 for y in range(H2): k=y/H2; dbg.line([0,y,W2,y],fill=(int(14+10*k),int(20+8*k),int(44+10*(1-k)),255))
 for n in range(N):
