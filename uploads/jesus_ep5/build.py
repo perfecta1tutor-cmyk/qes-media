@@ -35,7 +35,7 @@ SRC = {  # name: (file, start, end, crop_mode)
  'desert': ('new/desert.mp4', 0, 7.9, 'n'), 'arab': ('new/arab.mp4', 0, 8, 'n'), 'dawn': ('new/dawn.mp4', 0, 8, 'n'),
  'hill': (E, 0.5, 7.6, 'e'), 'village': (E, 12.2, 19.4, 'e'), 'aerial': (E, 20.2, 25.6, 'e'), 'sunrays': (E, 26.2, 37.0, 'e'),
  'darkroom': (E, 56.2, 61.6, 'e'), 'boats': (E, 88.3, 97.5, 'e'), 'lakepath': (E, 98.2, 103.6, 'e'), 'dusklake': (E, 140.3, 149.4, 'e'),
- 'storm': (E, 268.3, 281.0, 'e'), 'lamp': (E, 300.2, 305.2, 'e'), 'olivesun': (E, 306.3, 315.4, 'e'), 'lampbooks': (E, 316.3, 323.4, 'e'),
+ 'storm': (E, 268.3, 281.0, 'e'), 'lamp': (E, 300.2, 305.2, 'e'), 'olivesun': (E, 306.3, 315.4, 'e'),  # 'lampbooks' (E 316.3-323.4) banned: Ep4 burned-in text
  'quran': (E, 372.3, 385.4, 'e'), 'famdua': (E, 354.2, 359.6, 'e'), 'girlsdua': (E, 366.2, 371.6, 'e'), 'road': (E, 396.3, 408.4, 'e'),
  'milky': (E, 409.3, 413.4, 'e'),
  'cradle': (FM + 's06.mp4', 0.3, 7.8, 'n'), 'clay': (FM + 's01.mp4', 0.3, 7.8, 'n'), 'faerial': (FM + 's03.mp4', 0.3, 7.8, 'n'), 'olive_road': (FM + 's27.mp4', 0.3, 7.8, 'n'),
@@ -49,7 +49,7 @@ SHOTS = [
  (21, ['dusklake']), (22, ['olivesun']),
  (23, ['milky']), (24, ['storm']), (25, ['dusklake']),
  (26, ['dawn']), (27, ['dawn']), (28, ['road']), (29, ['lakepath', 'olivesun']), (31, ['storm']),
- (32, ['dawn']), (33, ['lamp', 'lampbooks']), (35, ['quran']),
+ (32, ['dawn']), (33, ['lamp']), (35, ['quran']),  # FIX C199: shot 33 was ['lamp','lampbooks']; lampbooks has Ep4 burned-in text
  (37, ['sunrays']), (38, ['village', 'aerial']), (40, ['storm']),
  (42, ['arab']), (43, ['arab', 'lamp']), (45, ['milky']), (46, ['road']),
  (47, ['famdua', 'girlsdua']), (48, ['olive_road']), (49, ['road']),
