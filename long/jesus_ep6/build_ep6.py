@@ -42,10 +42,10 @@ SRC = {  # name: (file, start, end, crop_mode)  -- Ep4 v6 master only (same foot
 }
 # shots: (first line index, [source names played in order within the shot span], card)
 SHOTS = [
- (0, ['milky']), (1, ['sunrays', 'hill']), (2, ['lamp', 'darkroom']), (3, ['quran']), (4, ['milky']), (5, ['village', 'aerial']),
+ (0, ['milky', 'hill']), (1, ['sunrays', 'hill']), (2, ['lamp', 'darkroom', 'village', 'boats', 'hill']), (3, ['quran']), (4, ['milky', 'storm']), (5, ['village', 'aerial']),
  (6, ['storm']), (7, ['lakepath', 'olivesun']), (8, ['road']), (9, ['storm']), (10, ['boats']), (11, ['sunrays']),
- (12, ['village']), (13, ['village']), (14, ['road']), (15, ['hill', 'aerial']), (16, ['olivesun']), (17, ['quran']),
- (18, ['boats', 'lakepath']), (19, ['sunrays']), (20, ['lamp', 'sunrays']), (21, ['milky']), (22, ['road']),
+ (12, ['village', 'boats']), (13, ['village']), (14, ['road']), (15, ['hill', 'aerial']), (16, ['olivesun', 'road']), (17, ['quran']),
+ (18, ['boats', 'lakepath']), (19, ['sunrays']), (20, ['darkroom', 'sunrays', 'quran', 'hill']), (21, ['milky', 'road']), (22, ['road']),
 ]
 
 # ---------------- cards ----------------
