@@ -229,11 +229,11 @@ def mark(cr, x, y, s="!", a=1.0):
 # ---------- living room (matches the reference's cosy set) ----------
 def living_room(cr, t, day=True, rug=True):
     wall = h("EBD9C1") if day else h("B9A48C")
-    cr.rectangle(0, 0, VW, VH); col(cr, wall); cr.fill()
-    cr.rectangle(0, 1180, VW, 740); col(cr, h("B98559") if day else h("8C6444")); cr.fill()
-    for i in range(9):
-        stroke(cr, [(0, 1180 + i * 90), (VW, 1180 + i * 90)], c=h("A07048") if day else h("74533A"), lw=3)
-    stroke(cr, [(0, 1180), (VW, 1180)], lw=6)
+    cr.rectangle(-600, -800, VW + 1200, 2000); col(cr, wall); cr.fill()
+    cr.rectangle(-600, 1180, VW + 1200, 2200); col(cr, h("B98559") if day else h("8C6444")); cr.fill()
+    for i in range(22):
+        stroke(cr, [(-600, 1180 + i * 90), (VW + 600, 1180 + i * 90)], c=h("A07048") if day else h("74533A"), lw=3)
+    stroke(cr, [(-600, 1180), (VW + 600, 1180)], lw=6)
     # window + curtains
     wx, wy, ww, wh = 330, 230, 420, 560
     rr(cr, wx, wy, ww, wh, 10); fill_ink(cr, h("F7C98B") if day else h("2E3A5E"))
@@ -268,7 +268,7 @@ def living_room(cr, t, day=True, rug=True):
         ell(cr, 540, 1560, 470, 150); fill_ink(cr, h("C9584A") if day else h("9E4A3E"))
         ell(cr, 540, 1560, 400, 115); col(cr, h("E2A23C") if day else h("B48236"), 0.6); cr.set_line_width(8); cr.stroke()
     if not day:
-        cr.rectangle(0, 0, VW, VH); col(cr, h("1B2240"), 0.16); cr.fill()
+        cr.rectangle(-600, -800, VW + 1200, 4200); col(cr, h("1B2240"), 0.16); cr.fill()
 
 def sofa(cr, x, y, day=True):
     c = h("4E7EA0") if day else h("3E6480")
