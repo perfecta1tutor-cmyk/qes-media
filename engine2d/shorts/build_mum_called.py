@@ -17,7 +17,7 @@ S = dict(band=("YOUR MUM CALLED.", "YOU WERE TOO BUSY."),
               "p5": "Your mother, three times. Before my boss. Before my deadline.",
               "p7": "When I was little and called for her, she never said “I’m busy.”",
               "p8": "So I called her back. Four minutes. She sounded so happy.",
-              "p9": "If your mum is still here, call her today."},
+              "p9": "If you can, call her today."},
     dua=dict(**{"from": "p4", "to": "p4"}, h=760, asize=56, alh=92,
              intro="A man asked the Prophet ﷺ:",
              arabic=["مَنْ أَحَقُّ النَّاسِ بِحُسْنِ صَحَابَتِي؟", "أُمُّكَ ۔ ثُمَّ أُمُّكَ ۔ ثُمَّ أُمُّكَ ۔ ثُمَّ أَبُوكَ"],
@@ -125,5 +125,5 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         for tt in sys.argv[1:]: render(S, tl, total, scene, None, None, still=float(tt)).save(f"{OUT}/still_{tt}.png")
     else:
-        print("total", total); print(render(S, tl, total, scene, f"{OUT}/mum_called_v1.mp4", f"{OUT}/mix.wav"))
+        print("total", total); print(render(S, tl, total, scene, f"{OUT}/mum_called_v2.mp4", f"{OUT}/mix.wav"))
     print({k: (round(a, 2), round(b, 2)) for k, (a, b) in tl.items()})
