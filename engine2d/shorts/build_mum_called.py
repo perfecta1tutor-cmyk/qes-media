@@ -149,5 +149,5 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         for tt in sys.argv[1:]: render(S, tl, total, scene, None, None, still=float(tt)).save(f"{OUT}/still_{tt}.png")
     else:
-        print("total", total); print(render(S, tl, total, scene, f"{OUT}/mum_called_v3.mp4", f"{OUT}/mix.wav"))
+        print("total", total); print(render(S, tl, total, scene, f"{OUT}/mum_called_v4.mp4", f"{OUT}/mix.wav"))
     print({k: (round(a, 2), round(b, 2)) for k, (a, b) in tl.items()})

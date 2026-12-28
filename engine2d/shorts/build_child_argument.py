@@ -305,6 +305,6 @@ if __name__ == "__main__":
         p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{VW}x{VH}", "-r", "30", "-i", "-",
                               "-i", f"{CA}/mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "19", "-preset", "veryfast",
                               "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-af", f"apad", "-t", str(TOTAL), "-movflags", "+faststart",
-                              f"{CA}/child_argument_v2.mp4"], stdin=subprocess.PIPE)
+                              f"{CA}/child_argument_v3.mp4"], stdin=subprocess.PIPE)
         for i in range(int(TOTAL * 30)): p.stdin.write(frame(i / 30).tobytes())
         p.stdin.close(); print(p.wait())

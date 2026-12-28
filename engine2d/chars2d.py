@@ -138,10 +138,20 @@ class Person:
         sw = 150 if not child else 105        # half shoulder width
         top = self.top if self.kind != "woman" else self.top
         body_y = 40 + br
+        shirt = self.kind in ("man", "boy") and not self.robe   # shirt/T-shirt + trousers, never a full-length tunic
+        hem = body_y + (290 if child else 380)
+        if shirt:   # trousers: two legs with a gap, drawn under the shirt
+            lg = getattr(self, "legs", None) or (h("3A4A6B") if child else h("4A4F5A"))
+            for sx in (-1, 1):
+                cr.new_path(); cr.move_to(sx * 6, hem - 20); cr.line_to(sx * (sw + 5), hem - 20)
+                cr.line_to(sx * (sw - 5), body_y + 600); cr.line_to(sx * 14, body_y + 600); cr.close_path()
+                col(cr, lg); cr.fill_preserve(); outline(cr)
         cr.new_path()
         cr.move_to(-sw, body_y + 70); cr.curve_to(-sw, body_y + 10, -60, body_y - 5, -40, body_y - 10)
         cr.line_to(40, body_y - 10); cr.curve_to(60, body_y - 5, sw, body_y + 10, sw, body_y + 70)
-        cr.line_to(sw + 25, body_y + 600); cr.line_to(-sw - 25, body_y + 600); cr.close_path()
+        if shirt: cr.line_to(sw + 12, hem); cr.line_to(-sw - 12, hem)
+        else: cr.line_to(sw + 25, body_y + 600); cr.line_to(-sw - 25, body_y + 600)
+        cr.close_path()
         col(cr, top); cr.fill_preserve(); outline(cr)
         if self.robe: self._robe(cr, sw, body_y)
         elif self.kind != "woman":
