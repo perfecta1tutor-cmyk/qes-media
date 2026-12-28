@@ -101,6 +101,12 @@ class Person:
         elif m == "frown": stroke(cr, [(mx - 22, my + 8), (mx, my - 6), (mx + 22, my + 8)], lw=6, curve=True)
         elif m == "wobble": stroke(cr, [(mx - 20, my + 4), (mx - 8, my - 2), (mx + 6, my + 4), (mx + 20, my - 2)], lw=6)
         elif m == "o": ell(cr, mx, my + 4, 14, 18); fill_ink(cr, h("7A2E2E"), lw=5)
+        elif m == "yell":   # angry shouting: corners pulled down, teeth showing
+            cr.new_path(); cr.move_to(mx - 34, my + 10); cr.curve_to(mx - 20, my - 12, mx + 20, my - 12, mx + 34, my + 10)
+            cr.curve_to(mx + 26, my + 44, mx - 26, my + 44, mx - 34, my + 10); cr.close_path(); fill_ink(cr, h("6A2222"), lw=5)
+            cr.save(); cr.new_path(); cr.move_to(mx - 34, my + 10); cr.curve_to(mx - 20, my - 12, mx + 20, my - 12, mx + 34, my + 10)
+            cr.curve_to(mx + 26, my + 44, mx - 26, my + 44, mx - 34, my + 10); cr.close_path(); cr.clip()
+            cr.rectangle(mx - 40, my - 14, 80, 16); col(cr, (1, 1, 1)); cr.fill(); ell(cr, mx, my + 34, 16, 8); col(cr, h("E87A7A")); cr.fill(); cr.restore()
         elif m == "shout":
             cr.new_path(); cr.move_to(mx - 26, my - 6); cr.line_to(mx + 26, my - 6); cr.curve_to(mx + 20, my + 26 + 8 * op, mx - 20, my + 26 + 8 * op, mx - 26, my - 6); fill_ink(cr, h("7A2E2E"), lw=5)
         else: stroke(cr, [(mx - 18, my + 2), (mx + 18, my + 2)], lw=6)
