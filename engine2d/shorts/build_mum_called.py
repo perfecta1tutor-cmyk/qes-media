@@ -18,18 +18,42 @@ S = dict(band=("YOUR MUM CALLED.", "YOU WERE TOO BUSY."),
               "p7": "When I was little and called for her, she never said “I’m busy.”",
               "p8": "So I called her back. Four minutes. She sounded so happy.",
               "p9": "If you can, call her today."},
-    dua=dict(**{"from": "p4", "to": "p4"}, h=760, asize=56, alh=92,
-             intro="A man asked the Prophet ﷺ:",
-             arabic=["مَنْ أَحَقُّ النَّاسِ بِحُسْنِ صَحَابَتِي؟", "أُمُّكَ ۔ ثُمَّ أُمُّكَ ۔ ثُمَّ أُمُّكَ ۔ ثُمَّ أَبُوكَ"],
-             translit="Man ahaqqu n-nasi bi-husni sahabati? Ummuk… thumma ummuk… thumma ummuk… thumma abuk.",
-             meaning_line="p4",
-             meaning="Who most deserves my good company? Your mother… then your mother… then your mother… then your father.",
-             ref="SAHIH · Bukhari 5971 · Muslim 2548 · meaning in our words"),
-    cards=[dict(line="p6", h=600, asize=50,
-                arabic=["وَٱخۡفِضۡ لَهُمَا جَنَاحَ ٱلذُّلِّ مِنَ ٱلرَّحۡمَةِ", "وَقُل رَّبِّ ٱرۡحَمۡهُمَا كَمَا رَبَّيَانِي صَغِيرٗا"],
-                text="Lower to them the wing of humility, out of mercy, and say: “My Lord, have mercy on them, as they raised me when I was small.”",
-                ref="Surah Al-Isra 17:24 · Meaning, in our own words")],
-    end=dict(line="p9", delay=0.3, t1="Call her back.", t2="Today.", t3="Send this to someone who needs it."))
+    )
+S["captions"]["p4"] = "“Your mother… your mother… your mother… then your father.”"
+S["captions"]["p6"] = "“My Lord, have mercy on them, as they raised me when I was small.”"
+
+import dua_short as ds
+_orig_overlay = ds.overlay
+HAD = dict(line="p4", intro="A man asked the Prophet ﷺ:", ar=["مَنْ أَحَقُّ النَّاسِ بِحُسْنِ صَحَابَتِي؟", "أُمُّكَ ۔ ثُمَّ أُمُّكَ ۔ ثُمَّ أُمُّكَ ۔ ثُمَّ أَبُوكَ"],
+           font=AB, size=62, ref="SAHIH · Bukhari 5971 · Muslim 2548", ref2="meaning in our own words")
+VER = dict(line="p6", intro=None, ar=["وَٱخۡفِضۡ لَهُمَا جَنَاحَ ٱلذُّلِّ مِنَ ٱلرَّحۡمَةِ", "وَقُل رَّبِّ ٱرۡحَمۡهُمَا كَمَا رَبَّيَانِي صَغِيرٗا"],
+           font=AQ, size=58, ref="Surah Al-Isra 17:24", ref2="Meaning, in our own words")
+SK = dict(stroke_width=5, stroke_fill=(0, 0, 0))
+def floating(im, t, C):
+    s0, e0 = tl[C["line"]]
+    a = kk(t, s0 - 0.3) * (1 - kk(t, e0 + 0.4))
+    if a <= 0.01: return im
+    im = Image.blend(im, im.filter(ImageFilter.GaussianBlur(10)), 0.6 * a).convert("RGBA")
+    d = ImageDraw.Draw(im, "RGBA"); al = int(255 * a); y = 420
+    if C["intro"]:
+        mixed(d, (VW / 2, y), C["intro"], F(PM, 40), MINT + (al,)); y += 110
+    for ln in C["ar"]:
+        d.text((VW / 2, y), ln, font=F(C["font"], C["size"]), fill=GOLD + (al,), anchor="mm", direction="rtl", language="ar", stroke_width=5, stroke_fill=(0, 0, 0, al)); y += 115
+    d.text((VW / 2, y + 10), C["ref"], font=F(PB, 36), fill=WHITE + (al,), anchor="mm", stroke_width=4, stroke_fill=(0, 0, 0, al))
+    d.text((VW / 2, y + 62), C["ref2"], font=F(PM, 30), fill=MINT + (al,), anchor="mm", stroke_width=4, stroke_fill=(0, 0, 0, al))
+    return im.convert("RGB")
+def endcard(im, t):
+    s0 = tl["p9"][0] + 0.3; a = kk(t, s0, 0.6)
+    if a <= 0.01: return im
+    im = im.convert("RGBA"); d = ImageDraw.Draw(im, "RGBA"); al = int(255 * a)
+    d.text((VW / 2, 470), "Call her back.", font=F(PB, 76), fill=WHITE + (al,), anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0, al))
+    d.text((VW / 2, 570), "Today.", font=F(PB, 76), fill=GOLD + (al,), anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0, al))
+    d.text((VW / 2, 665), "Send this to someone who needs it.", font=F(PM, 38), fill=MINT + (al,), anchor="mm", stroke_width=4, stroke_fill=(0, 0, 0, al))
+    return im.convert("RGB")
+def my_overlay(img, t, S_, tl_):
+    img = floating(floating(img, t, HAD), t, VER)
+    return endcard(_orig_overlay(img, t, S_, tl_), t)
+ds.overlay = my_overlay
 
 man = Person("man", skin="medium", top="#3B5B8C", hair="#2B211C", beard=True, seed=5)
 mum = Person("woman", skin="medium", top="#7A4E7E", hijab="#E9D6C2", seed=8)
@@ -92,8 +116,8 @@ def scene(cr, t):
         man.draw(cr, 330, 1150, 1.05, t, "stressed" if t < s1 else "neutral", look=(0.6, 0.5),
                  arms={"R": [(40, 160), (200, 230)], "L": [(-20, 170), (60, 250)]})
         desk(cr, t)
-        if t < 2.8: big_phone(cr, 540, 1000, t, "ring")
-        elif t < e0 + 0.3: big_phone(cr, 540, 1000, t, "dark")
+        if t < 2.8: big_phone(cr, 760, 1000, t, "ring")
+        elif t < e0 + 0.3: big_phone(cr, 760, 1000, t, "dark")
         elif t < tl["p2"][0]: phone(cr, 300, 1520, 0.9, 0.2, 0.0)
         else: big_phone(cr, 800, 820, t, "missed")
     elif t < s7:    # evening at home, reading the hadith on his phone
@@ -125,5 +149,5 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         for tt in sys.argv[1:]: render(S, tl, total, scene, None, None, still=float(tt)).save(f"{OUT}/still_{tt}.png")
     else:
-        print("total", total); print(render(S, tl, total, scene, f"{OUT}/mum_called_v2.mp4", f"{OUT}/mix.wav"))
+        print("total", total); print(render(S, tl, total, scene, f"{OUT}/mum_called_v3.mp4", f"{OUT}/mix.wav"))
     print({k: (round(a, 2), round(b, 2)) for k, (a, b) in tl.items()})
