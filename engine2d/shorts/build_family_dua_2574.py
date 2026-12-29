@@ -8,8 +8,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from chibi import *
 from mature import MaturePerson
 
-OUT = "/home/claude/ip/family_dua_2574_v3.mp4"; FPS = 30; SR = 48000; COVER = 0.5; TOTAL = 32.6
-NAR = {"n0": 0.7, "n1": 4.4, "ar": 10.6, "n2": 17.2, "n3": 26.8}   # Sarah (ElevenLabs v3) English; du'a in Arabic by Munsit Huda (owner instruction 29 Dec 17:32)
+OUT = "/home/claude/ip/family_dua_2574_v7.mp4"; FPS = 30; SR = 48000; COVER = 0.5; TOTAL = 47.0
+NAR = {"n0": 0.7, "e1": 4.1, "e2": 16.4, "e3": 25.5, "nsay": 33.1, "ar": 34.9, "n3": 41.0}   # Sarah (ElevenLabs v3) English; du'a in Arabic by Munsit Huda (owner instruction 29 Dec 17:32)
 HUS = MaturePerson("husband", 5, shirt=h("2F5D4E"), plaid=h("2F5D4E"), hair=h("2E211A"), beard=h("2E211A"), trousers=h("3A3F4A"))
 WIFE = MaturePerson("wife", 8, hijab=h("E9DCC6"), hijab2=h("D6C4A6"), vest=h("A85A4A"), dress=h("C9705C"))
 BOY = Person("boy", 3, tee=h("F2A33A"), shorts=h("3E6FA8"))
@@ -36,35 +36,63 @@ def F(p, s):
 YEL = (255, 213, 74); WHITE = (255, 255, 255); MINT = (127, 224, 194); GOLD = (232, 194, 106)
 def txt(d, xy, s, f, fill, sw=6, anchor="mm", **kw): d.text(xy, s, font=f, fill=fill, anchor=anchor, stroke_width=sw, stroke_fill=(20, 14, 10, fill[3] if len(fill) > 3 else 255), **kw)
 AR = ["Rabbanā hab lanā", "min azwājinā wa dhurriyyātinā", "qurrata a‘yunin", "waj‘alnā lil-muttaqīna imāmā"]
-MEAN = ["\u201cOur Lord, grant us", "from our spouses and children", "joy for our eyes,", "and make us an example", "for those who are mindful of You.\u201d"]
+MEAN = ["\u201cOur Lord, give us", "from our spouses and children", "coolness for our eyes,", "and make us an example", "for those who are mindful of You.\u201d"]
 def fade(t, a, b, d=0.4): return clamp((t - a) / d) * (1 - clamp((t - b) / d))
 def panel(d, y0, y1, al): d.rounded_rectangle((70, y0, VW - 70, y1), 40, fill=(20, 14, 10, int(185 * al / 255)))
 
 def overlay(img, t):
     im = img.convert("RGBA"); d = ImageDraw.Draw(im, "RGBA")
-    a = fade(t, 0.5, 4.3)
+    a = fade(t, 0.5, 3.9)
     if a > 0:
         al = int(255 * a); panel(d, 150, 520, al)
         txt(d, (VW / 2, 250), "BEFORE YOU SLEEP TONIGHT", F(PB, 58), WHITE + (al,), sw=6)
         txt(d, (VW / 2, 345), "SAY THIS FOR", F(PB, 64), WHITE + (al,), sw=6)
         txt(d, (VW / 2, 440), "YOUR FAMILY", F(PB, 78), YEL + (al,), sw=7)
-    a = fade(t, 4.3, 16.9)
+    a = fade(t, 3.9, 16.1)
     if a > 0:
-        al = int(255 * a); panel(d, 130, 760, al)
-        LT = [10.6, 12.0, 13.6, 14.6]   # each line lights up as it is said
-        for i, line in enumerate(AR):
-            la = int(255 * clamp((t - 4.6 - i * 0.6) / 0.5) * a)
-            on = LT[i] <= t < (LT[i + 1] if i < 3 else 16.6)
-            txt(d, (VW / 2, 240 + i * 105), line, F(PB, 50), (YEL if on else WHITE) + (la,), sw=5)
-        txt(d, (VW / 2, 700), "Quran 25:74 \u00b7 Surah Al-Furqan", F(PB, 38), MINT + (al,), sw=4)
-    a = fade(t, 16.9, 26.15)
+        al = int(255 * a); panel(d, 150, 600, al)
+        txt(d, (VW / 2, 245), "SURAH AL-FURQAN \u00b7 25:74", F(PB, 56), YEL + (al,), sw=6)
+        txt(d, (VW / 2, 345), "The servants of", F(PB, 54), WHITE + (int(al * clamp((t - 8.0) / 0.4)),), sw=5)
+        txt(d, (VW / 2, 420), "the Most Merciful", F(PB, 54), WHITE + (int(al * clamp((t - 8.0) / 0.4)),), sw=5)
+        txt(d, (VW / 2, 520), "and the du'a they make for their families", F(PM, 36), MINT + (int(al * clamp((t - 12.9) / 0.4)),), sw=4)
+    a = fade(t, 16.1, 25.2)
     if a > 0:
         al = int(255 * a); panel(d, 130, 760, al)
         for i, line in enumerate(MEAN):
-            la = int(255 * clamp((t - 17.1 - i * 0.8) / 0.5) * a)
+            la = int(255 * clamp((t - 16.4 - i * 0.8) / 0.5) * a)
             txt(d, (VW / 2, 230 + i * 92), line, F(PB, 52), (YEL if i == 2 else WHITE) + (la,), sw=5)
         txt(d, (VW / 2, 700), "meaning in our own words \u00b7 Quran 25:74", F(PM, 32), MINT + (al,), sw=4)
-    a = clamp((t - 26.6) / 0.4)
+    a = fade(t, 25.2, 32.7)
+    if a > 0:
+        al = int(255 * a); panel(d, 150, 620, al)
+        txt(d, (VW / 2, 245), "\u201cCOOLNESS OF THE EYES\u201d", F(PB, 58), YEL + (al,), sw=6)
+        txt(d, (VW / 2, 340), "= peace and comfort", F(PB, 50), WHITE + (al,), sw=5)
+        la = int(al * clamp((t - 28.8) / 0.4))
+        txt(d, (VW / 2, 450), "Early scholars: seeing your family", F(PM, 40), MINT + (la,), sw=4)
+        txt(d, (VW / 2, 510), "close to Allah", F(PB, 46), MINT + (la,), sw=4)
+    a = fade(t, 32.9, 40.55)
+    if a > 0:
+        al = int(255 * a)
+        PH = [(34.9, "رَبَّنَا هَبْ لَنَا", "Rabbanā hab lanā", "Our Lord, give us"),
+              (35.94, "مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا", "min azwājinā wa dhurriyyātinā", "from our spouses and our children"),
+              (37.54, "قُرَّةَ أَعْيُنٍ", "qurrata a‘yunin", "coolness for our eyes"),
+              (38.58, "وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا", "waj‘alnā lil-muttaqīna imāmā", "and make us an example for the mindful")]
+        d.rectangle((0, 0, VW, VH), fill=(12, 10, 18, int(150 * a)))          # dim the scene: words take the whole screen
+        if t < 34.9:
+            txt(d, (VW / 2, 760), "SAY IT WITH ME", F(PB, 60), MINT + (al,), sw=5)
+            txt(d, (VW / 2, 860), "Quran 25:74", F(PB, 44), WHITE + (al,), sw=4)
+        else:
+            k = max(i for i, p in enumerate(PH) if t >= p[0]); st, ar, tr, en = PH[k]
+            pa = int(al * clamp((t - st) / 0.18))
+            fs = 118
+            while d.textlength(ar, font=F(AB, fs), direction="rtl", language="ar") > 980 and fs > 70: fs -= 4
+            txt(d, (VW / 2, 720), ar, F(AB, fs), GOLD + (pa,), sw=6, direction="rtl", language="ar")
+            txt(d, (VW / 2, 900), tr, F(PM, 46), MINT + (pa,), sw=4)
+            fe = 58
+            while d.textlength(en, font=F(PB, fe)) > 980 and fe > 38: fe -= 2
+            txt(d, (VW / 2, 1000), en, F(PB, fe), WHITE + (pa,), sw=5)
+            txt(d, (VW / 2, 1180), "Quran 25:74 \u00b7 Surah Al-Furqan", F(PM, 34), (200, 200, 200, pa), sw=3)
+    a = clamp((t - 40.8) / 0.4)
     if a > 0:
         al = int(255 * a); panel(d, 150, 560, al)
         txt(d, (VW / 2, 260), "SAY IT TONIGHT.", F(PB, 72), YEL + (al,), sw=7)
@@ -96,11 +124,11 @@ def audio(out):
     o = np.zeros(int(TOTAL * SR), np.float32)
     rng = np.random.default_rng(3); x = rng.standard_normal(len(o)).astype(np.float32); x = np.convolve(x, np.ones(400) / 400, mode='same') * 0.05
     o += x                                                       # soft room tone (synthesised)
-    for s in (0.55, 4.35, 16.95, 26.65):
+    for s in (0.55, 3.95, 16.15, 25.25, 32.95, 40.85):
         c = chime(); i = int(s * SR); o[i:i + len(c)] += c[:len(o) - i]
     o *= 0.6
     for n, st in NAR.items():
-        v = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f'/home/claude/ip/fd/{n}.wav', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout, np.float32)
+        v = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f'/home/claude/ip/fd2/{n}.wav', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout, np.float32)
         i = int(st * SR); o[i:i + len(v)] += v[:len(o) - i] * 0.9
     fl = int(1.0 * SR); o[:fl] *= np.linspace(0.3, 1, fl); o[-fl:] *= np.linspace(1, 0, fl)
     o.tofile(out + ".f32")
