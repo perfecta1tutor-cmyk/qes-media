@@ -7,11 +7,11 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from chibi import *
 
-D = "/home/claude/hh/lines"; OUT = "/home/claude/hh/husband_helps_v2.mp4"; FPS = 30; SR = 48000; COVER = 0.5
+D = "/home/claude/hh/lines"; OUT = "/home/claude/hh/husband_helps_v3.mp4"; FPS = 30; SR = 48000; COVER = 0.5
 def load(p): return np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', p, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout, np.float32)
 SCRIPT = {"p0": "She's been on her feet all afternoon.", "p1": "Rice on the stove, dishes in the sink, laundry waiting... and dinner in twenty minutes.",
           "p2": "Dear, have you seen my charger?", "p3": "Check the drawer.", "p4": "Wait... let me do the dishes.", "p5": "You? The dishes?",
-          "p6": "Why not? It's Sunnah.", "p7": "Aisha was asked what the Prophet (peace be upon him) did at home.",
+          "p6": "Why not? It's Sunnah.", "p7": "Aisha (may Allah be pleased with her) was asked what the Prophet (peace be upon him) did at home.",
           "p8": "She said: he would help his family, and when it was time for prayer, he went out to pray.",
           "p9": "Dishes done. What's next?", "p10": "Next? You just made my whole evening.", "p11": "Help at home. It's a Sunnah many of us forget."}
 ORDER = [("p0", 0.25), ("p1", 0.25), ("p2", 0.45), ("p3", 0.3), ("p4", 0.5), ("p5", 0.25), ("p6", 0.25), ("p7", 0.55), ("p8", 0.2), ("p9", 0.6), ("p10", 0.3), ("p11", 0.5)]
